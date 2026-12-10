@@ -1,0 +1,87 @@
+{
+  "dataset": "nist-gdt-pmi-vlm",
+  "split": "validation",
+  "samples": 11,
+  "total_truth": 150,
+  "exact_recall": 0.3067,
+  "nominal_recall": 0.42,
+  "per_sample": [
+    {
+      "sample_id": "nist_ftc_06_asme1_rd_elem_ids_pg1",
+      "truth": 25,
+      "predicted": 15,
+      "exact_hits": 9,
+      "nominal_hits": 14
+    },
+    {
+      "sample_id": "nist_ftc_06_asme1_rd_elem_ids_pg2",
+      "truth": 10,
+      "predicted": 6,
+      "exact_hits": 4,
+      "nominal_hits": 4
+    },
+    {
+      "sample_id": "nist_ftc_06_asme1_rd_elem_ids_pg3",
+      "truth": 24,
+      "predicted": 16,
+      "exact_hits": 9,
+      "nominal_hits": 16
+    },
+    {
+      "sample_id": "nist_ftc_07_asme1_rd_elem_ids_pg1",
+      "truth": 17,
+      "predicted": 6,
+      "exact_hits": 4,
+      "nominal_hits": 4
+    },
+    {
+      "sample_id": "nist_ftc_07_asme1_rd_elem_ids_pg2",
+      "truth": 16,
+      "predicted": 12,
+      "exact_hits": 4,
+      "nominal_hits": 6
+    },
+    {
+      "sample_id": "nist_ftc_07_asme1_rd_elem_ids_pg3",
+      "truth": 7,
+      "predicted": 6,
+      "exact_hits": 0,
+      "nominal_hits": 0
+    },
+    {
+      "sample_id": "nist_ftc_07_asme1_rd_elem_ids_pg4",
+      "truth": 5,
+      "predicted": 2,
+      "exact_hits": 1,
+      "nominal_hits": 1
+    },
+    {
+      "sample_id": "nist_ftc_08_asme1_rc_elem_ids_pg1",
+      "truth": 11,
+      "predicted": 9,
+      "exact_hits": 0,
+      "nominal_hits": 2
+    },
+    {
+      "sample_id": "nist_ftc_08_asme1_rc_elem_ids_pg2",
+      "truth": 16,
+      "predicted": 9,
+      "exact_hits": 4,
+      "nominal_hits": 5
+    },
+    {
+      "sample_id": "nist_ftc_08_asme1_rc_elem_ids_pg3",
+      "truth": 5,
+      "predicted": 4,
+      "exact_hits": 3,
+      "nominal_hits": 3
+    },
+    {
+      "sample_id": "nist_ftc_08_asme1_rc_elem_ids_pg4",
+      "truth": 14,
+      "predicted": 7,
+      "exact_hits": 8,
+      "nominal_hits": 8
+    }
+  ]
+}

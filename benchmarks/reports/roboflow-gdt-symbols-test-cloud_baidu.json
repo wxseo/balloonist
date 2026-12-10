@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "dataset": "roboflow-gdt-symbols",
+  "split": "test",
+  "provider": "cloud_baidu",
+  "generated_at": "2026-08-29T15:32:53.316863+00:00",
+  "iou_threshold": 0.5,
+  "sample_count": 10,
+  "missing_prediction_samples": 0,
+  "overall": {
+    "truth_count": 83,
+    "prediction_count": 31,
+    "true_positives": 12,
+    "false_positives": 19,
+    "false_negatives": 71,
+    "precision": 0.387097,
+    "recall": 0.144578,
+    "f1": 0.210526,
+    "map_50": 0.081589,
+    "localization": {
+      "true_positives": 22,
+      "false_positives": 9,
+      "false_negatives": 61,
+      "precision": 0.709677,
+      "recall": 0.26506,
+      "f1": 0.385965,
+      "category_correct": 12,
+      "category_accuracy": 0.545455
+    },
+    "categories": {
+      "angularity": {
+        "truth_count": 6,
+        "prediction_count": 4,
+        "true_positives": 3,
+        "false_positives": 1,
+        "false_negatives": 3,
+        "precision": 0.75,
+        "recall": 0.5,
+        "f1": 0.6,
+        "average_precision": 0.375
+      },
+      "circularity": {
+        "truth_count": 8,
+        "prediction_count": 0,
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 8,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0
+      },
+      "concentricity": {
+        "truth_count": 3,
+        "prediction_count": 0,
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0
+      },
+      "cylindricity": {
+        "truth_count": 5,
+        "prediction_count": 0,
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0
+      },
+      "flatness": {
+        "truth_count": 11,
+        "prediction_count": 6,
+        "true_positives": 2,
+        "false_positives": 4,
+        "false_negatives": 9,
+        "precision": 0.333333,
+        "recall": 0.181818,
+        "f1": 0.235294,
+        "average_precision": 0.136364
+      },
+      "parallelism": {
+        "truth_count": 10,
+        "prediction_count": 1,
+        "true_positives": 0,
+        "false_positives": 1,
+        "false_negatives": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0
+      },
+      "perpendicularity": {
+        "truth_count": 12,
+        "prediction_count": 10,
+        "true_positives": 6,
+        "false_positives": 4,
+        "false_negatives": 6,
+        "precision": 0.6,
+        "recall": 0.5,
+        "f1": 0.545455,
+        "average_precision": 0.361111
+      },
+      "position": {
+        "truth_count": 10,
+        "prediction_count": 9,
+        "true_positives": 1,
+        "false_positives": 8,
+        "false_negatives": 9,
+        "precision": 0.111111,
+        "recall": 0.1,
+        "f1": 0.105263,
+        "average_precision": 0.025
+      },
+      "profile_of_line": {
+        "truth_count": 2,
+        "prediction_count": 0,
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0
+      },
+      "profile_of_surface": {
+        "truth_count": 8,
+        "prediction_count": 0,
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 8,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0
+      },
+      "straightness": {
+        "truth_count": 8,
+        "prediction_count": 1,
+        "true_positives": 0,
+        "false_positives": 1,
+        "false_negatives": 8,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0
+      }
+    }
+  }
+}

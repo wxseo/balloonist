@@ -1,0 +1,347 @@
+{
+  "version": 2,
+  "symbols": [
+    {
+      "key": "position",
+      "label": "位置度",
+      "kind": "control",
+      "font_glyph": "¿",
+      "symbols": ["⌖", "⨁"],
+      "aliases": ["@", "◆"],
+      "keywords": ["位置度"]
+    },
+    {
+      "key": "flatness",
+      "label": "平面度",
+      "kind": "control",
+      "font_glyph": "¸",
+      "symbols": ["⏥"],
+      "aliases": [],
+      "keywords": ["平面度"]
+    },
+    {
+      "key": "straightness",
+      "label": "直线度",
+      "kind": "control",
+      "font_glyph": "¶",
+      "symbols": ["⏤", "—"],
+      "aliases": [],
+      "keywords": ["直线度"]
+    },
+    {
+      "key": "circularity",
+      "label": "圆度",
+      "kind": "control",
+      "font_glyph": "´",
+      "symbols": ["○"],
+      "aliases": [],
+      "keywords": ["圆度"]
+    },
+    {
+      "key": "cylindricity",
+      "label": "圆柱度",
+      "kind": "control",
+      "font_glyph": "³",
+      "symbols": ["⌭"],
+      "aliases": [],
+      "keywords": ["圆柱度"]
+    },
+    {
+      "key": "profile_line",
+      "label": "线轮廓度",
+      "kind": "control",
+      "font_glyph": "¹",
+      "symbols": ["⌒"],
+      "aliases": ["~"],
+      "keywords": ["线轮廓度"]
+    },
+    {
+      "key": "profile_surface",
+      "label": "面轮廓度",
+      "kind": "control",
+      "font_glyph": "º",
+      "symbols": ["⌓"],
+      "aliases": [],
+      "keywords": ["面轮廓度", "轮廓度"]
+    },
+    {
+      "key": "parallelism",
+      "label": "平行度",
+      "kind": "control",
+      "font_glyph": "·",
+      "symbols": ["∥"],
+      "aliases": ["||"],
+      "keywords": ["平行度"]
+    },
+    {
+      "key": "perpendicularity",
+      "label": "垂直度",
+      "kind": "control",
+      "font_glyph": "¼",
+      "symbols": ["⟂", "⊥"],
+      "aliases": [],
+      "keywords": ["垂直度"]
+    },
+    {
+      "key": "inclination",
+      "label": "倾斜度",
+      "kind": "control",
+      "font_glyph": "²",
+      "symbols": ["∠"],
+      "aliases": [],
+      "keywords": ["倾斜度"]
+    },
+    {
+      "key": "concentricity",
+      "label": "同轴度",
+      "kind": "control",
+      "font_glyph": "µ",
+      "symbols": ["◎"],
+      "aliases": ["Ⓞ"],
+      "keywords": ["同轴度", "同心度"]
+    },
+    {
+      "key": "symmetry",
+      "label": "对称度",
+      "kind": "control",
+      "font_glyph": "»",
+      "symbols": ["⌯"],
+      "aliases": [],
+      "keywords": ["对称度"]
+    },
+    {
+      "key": "runout",
+      "label": "圆跳动",
+      "kind": "control",
+      "font_glyph": "½",
+      "symbols": ["↗", "⌰"],
+      "aliases": [],
+      "keywords": ["跳动", "圆跳动"]
+    },
+    {
+      "key": "total_runout",
+      "label": "全跳动",
+      "kind": "control",
+      "font_glyph": "¾",
+      "symbols": ["↗↗"],
+      "aliases": [],
+      "keywords": ["全跳动"]
+    },
+    {
+      "key": "modifier_mmc",
+      "label": "最大实体状态",
+      "kind": "modifier",
+      "font_glyph": "Ì",
+      "symbols": ["Ⓜ"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "modifier_lmc",
+      "label": "最小实体状态",
+      "kind": "modifier",
+      "font_glyph": "Ë",
+      "symbols": ["Ⓛ"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "modifier_projected",
+      "label": "投影公差带",
+      "kind": "modifier",
+      "font_glyph": "Î",
+      "symbols": ["Ⓟ"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "modifier_tangent",
+      "label": "相切平面",
+      "kind": "modifier",
+      "font_glyph": "Ò",
+      "symbols": ["Ⓣ"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "modifier_free_state",
+      "label": "自由状态",
+      "kind": "modifier",
+      "font_glyph": "Å",
+      "symbols": ["Ⓕ", "ⓕ"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "diameter_symbol",
+      "label": "直径",
+      "kind": "auxiliary",
+      "font_glyph": "Ø",
+      "symbols": ["⌀"],
+      "aliases": ["Ø", "Φ"],
+      "keywords": []
+    },
+    {
+      "key": "depth_symbol",
+      "label": "深度",
+      "kind": "auxiliary",
+      "font_glyph": "É",
+      "symbols": ["↧"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "all_around",
+      "label": "全周",
+      "kind": "auxiliary",
+      "font_glyph": "¤",
+      "symbols": ["⌾"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "between",
+      "label": "区间",
+      "kind": "auxiliary",
+      "font_glyph": "¯",
+      "symbols": ["↔"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "datum_symbol",
+      "label": "基准",
+      "kind": "auxiliary",
+      "font_glyph": "§",
+      "symbols": ["△"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "independency",
+      "label": "独立原则",
+      "kind": "auxiliary",
+      "font_glyph": "¨",
+      "symbols": ["Ⓘ"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "unilateral_tolerance",
+      "label": "单向公差",
+      "kind": "auxiliary",
+      "font_glyph": "Ó",
+      "symbols": ["Ⓤ"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "statistical_tolerance",
+      "label": "统计公差",
+      "kind": "auxiliary",
+      "font_glyph": "Æ",
+      "symbols": ["ST"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "continuous_feature",
+      "label": "连续特征",
+      "kind": "auxiliary",
+      "font_glyph": "Ç",
+      "symbols": ["CF"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "conical_taper",
+      "label": "锥度",
+      "kind": "auxiliary",
+      "font_glyph": "Í",
+      "symbols": ["⌲"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "slope",
+      "label": "斜度",
+      "kind": "auxiliary",
+      "font_glyph": "Ï",
+      "symbols": ["⌳"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "square_feature",
+      "label": "方形特征",
+      "kind": "auxiliary",
+      "font_glyph": "Ô",
+      "symbols": ["□"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "countersink",
+      "label": "埋头孔",
+      "kind": "auxiliary",
+      "font_glyph": "Õ",
+      "symbols": ["⌵"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "spotface",
+      "label": "锪平面",
+      "kind": "auxiliary",
+      "font_glyph": "Ö",
+      "symbols": ["⌴"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "radius_symbol",
+      "label": "半径",
+      "kind": "auxiliary",
+      "font_glyph": "Ù",
+      "symbols": ["R"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "spherical_radius",
+      "label": "球面半径",
+      "kind": "auxiliary",
+      "font_glyph": "Ú",
+      "symbols": ["SR"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "spherical_diameter",
+      "label": "球面直径",
+      "kind": "auxiliary",
+      "font_glyph": "Û",
+      "symbols": ["S⌀"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "controlled_radius",
+      "label": "受控半径",
+      "kind": "auxiliary",
+      "font_glyph": "Ü",
+      "symbols": ["CR"],
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "key": "degree_symbol",
+      "label": "角度",
+      "kind": "auxiliary",
+      "font_glyph": "°",
+      "symbols": ["°"],
+      "aliases": [],
+      "keywords": []
+    }
+  ]
+}

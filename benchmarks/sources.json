@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "datasets": [
+    {
+      "id": "edocr2",
+      "status": "integrated",
+      "source_url": "https://github.com/javvi51/edocr2/tree/main/tests/test_samples",
+      "revision": "f6f96517a531021ac946f6fc45063bdb77440085",
+      "license": "MIT",
+      "license_url": "https://github.com/javvi51/edocr2/blob/f6f96517a531021ac946f6fc45063bdb77440085/LICENSE",
+      "tasks": ["dimension_detection", "dimension_recognition"]
+    },
+    {
+      "id": "roboflow-gdt-symbols",
+      "status": "integrated",
+      "source_url": "https://universe.roboflow.com/buggy-yzskr/gd-t-symbol-detection/dataset/9",
+      "revision": "9",
+      "author": "Buggy",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "expected_images": 112,
+      "official_split": {"train": 87, "valid": 15, "test": 10},
+      "tasks": ["gdt_frame_detection", "gdt_characteristic_classification"]
+    },
+    {
+      "id": "roboflow-technical-drawing-regions",
+      "status": "integrated_auxiliary",
+      "source_url": "https://universe.roboflow.com/relay-vwkfm/technical-drawing-erlfu-p9kwk/dataset/2",
+      "revision": "2",
+      "author": "relay",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "expected_images": 100,
+      "official_split": {"train": 83, "valid": 12, "test": 5},
+      "tasks": ["dimension_region_detection", "drawing_layout_region_detection"],
+      "limitations": [
+        "bounding_boxes only; no OCR transcription ground truth",
+        "tutorial-drawing domain bias",
+        "official test split is too small for a headline metric"
+      ]
+    },
+    {
+      "id": "nist-mbe-pmi",
+      "status": "integrated_pending_human_review",
+      "source_url": "https://www.nist.gov/ctl/smart-connected-systems-division/smart-connected-manufacturing-systems-group/mbe-pmi-0",
+      "license": "NIST unrestricted use with acknowledgement requested",
+      "case_count": 11,
+      "page_count": 30,
+      "render_dpi": 220,
+      "tasks": ["gdt_detection", "gdt_recognition"]
+    },
+    {
+      "id": "techmb",
+      "status": "registered_auxiliary",
+      "source_url": "https://huggingface.co/datasets/WSKL/techmb",
+      "license": "CC-BY-4.0",
+      "tasks": ["drawing_ocr", "visual_question_answering"]
+    },
+    {
+      "id": "cadsy-cad-technical-drawings",
+      "status": "integrated",
+      "source_url": "https://huggingface.co/datasets/cadsy/cad-technical-drawings",
+      "revision": "01a38048c5eaf09b777d7929df8e3c8a03e36965",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/datasets/cadsy/cad-technical-drawings/blob/01a38048c5eaf09b777d7929df8e3c8a03e36965/LICENSE",
+      "expected_images": 130,
+      "split_counts": {"validation": 66, "test": 64},
+      "has_bboxes": true,
+      "tasks": ["dimension_detection", "dimension_recognition", "gdt_frame_detection"],
+      "notes": [
+        "65 STEP parts x 2 drafting styles (ASME + ISO), split strictly by part_id to avoid cross-split leakage."
+      ]
+    },
+    {
+      "id": "ecado-rfq-engineering-drawings",
+      "status": "integrated_auxiliary",
+      "source_url": "https://huggingface.co/datasets/ecado/rfq-engineering-drawings",
+      "revision": "e82f1b16deb69040645c31f33ad5321e4b0234c3",
+      "license": "unspecified on upstream card (public HuggingFace dataset)",
+      "expected_images": 120,
+      "official_split": {"validation": 60, "test": 60},
+      "has_bboxes": false,
+      "tasks": ["structured_extraction", "title_block", "tolerance_units"],
+      "limitations": [
+        "page-level structured JSON only; no bounding boxes"
+      ]
+    },
+    {
+      "id": "nist-gdt-pmi-vlm",
+      "status": "integrated",
+      "source_url": "https://huggingface.co/datasets/CLARKBENHAM/nist-gdt-pmi-vlm-benchmark",
+      "revision": "5d38ab3f4d2565bf19be23747c3352602df732f2",
+      "license": "NIST unrestricted use with acknowledgement requested",
+      "license_url": "https://huggingface.co/datasets/CLARKBENHAM/nist-gdt-pmi-vlm-benchmark/blob/5d38ab3f4d2565bf19be23747c3352602df732f2/LICENSE",
+      "expected_images": 22,
+      "expected_items": 300,
+      "split_counts": {"validation": 11, "test": 11},
+      "split_item_counts": {"validation": 150, "test": 150},
+      "has_bboxes": false,
+      "tasks": ["gdt_transcription", "pmi_transcription"],
+      "notes": [
+        "Split strictly by assembly_id (FTC-06..08 -> validation, FTC-09..11 -> test); excludes upstream leakage split."
+      ]
+    },
+    {
+      "id": "eskd-drawings-yolo",
+      "status": "integrated",
+      "source_url": "https://huggingface.co/datasets/p4ulbr4dl3y/eskd-drawings-yolo",
+      "revision": "49bb64706e7a7e87d0ddd2a10903dfc13a2da31a",
+      "author": "p4ulbr4dl3y (eskd-vision)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "expected_images": 800,
+      "split_counts": {"validation": 400, "test": 400},
+      "has_bboxes": true,
+      "tasks": [
+        "dimension_detection",
+        "dimension_recognition",
+        "gdt_frame_detection",
+        "roughness_detection",
+        "obb_layout"
+      ],
+      "notes": [
+        "Attribution: eskd-vision, p4ulbr4dl3y (CC BY 4.0).",
+        "Extracted official val (400) + test (400) splits from dataset.tar covering clean, light/heavy scan, photocopy, blueprint, and watermarked web degradations with rotated OBB polygons."
+      ]
+    },
+    {
+      "id": "title-block-engineering-docs",
+      "status": "integrated_auxiliary",
+      "source_url": "https://huggingface.co/datasets/IHateStats/Title-Block-Engineering-Docs",
+      "revision": "43e823ced505f44bf791dcba4fddbecc1c3ad3b7",
+      "license": "unspecified on upstream card (public HuggingFace dataset)",
+      "expected_images": 41,
+      "split_counts": {"validation": 20, "test": 21},
+      "has_bboxes": true,
+      "tasks": ["note_region_detection", "high_resolution_stress"],
+      "limitations": [
+        "note/annotation bounding boxes only; no OCR transcription ground truth"
+      ]
+    }
+  ]
+}

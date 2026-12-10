@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "id": "01_native_dxf_override_iso",
+      "file": "01_native_dxf_override_iso.dxf",
+      "channel": "A_native_dxf",
+      "expected_nominals": [
+        20.0,
+        38.0,
+        25.0
+      ],
+      "expected_green_min": 2
+    },
+    {
+      "id": "02_vector_pdf_shx_3layers",
+      "file": "02_vector_pdf_shx_3layers.pdf",
+      "channel": "B_vector_pdf",
+      "expected_nominals": [
+        20.0,
+        10.5,
+        38.0,
+        50.0,
+        1.6
+      ],
+      "expected_green_min": 4
+    },
+    {
+      "id": "03_rule_conflict_red_gate",
+      "file": "03_rule_conflict_red_gate.pdf",
+      "channel": "B_vector_pdf",
+      "expected_nominals": [
+        15.0,
+        25.0
+      ],
+      "expected_red_min": 1
+    },
+    {
+      "id": "04_step_ap242_pmi",
+      "file": "04_step_ap242_pmi.step",
+      "channel": "A_native_step_ap242_pmi",
+      "expected_nominals": [
+        25.0,
+        38.0,
+        0.05
+      ],
+      "expected_green_min": 2
+    }
+  ]
+}

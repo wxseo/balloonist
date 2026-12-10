@@ -1,0 +1,40 @@
+Global:
+  model: PP-YOLOE-R-L
+  mode: train
+  dataset_dir: private/training/pilot-v1/paddlex_rotated
+  device: gpu:0
+  output: training/output/ppyoloe_r
+
+CheckDataset:
+  convert:
+    enable: false
+    src_dataset_type: null
+  split:
+    enable: false
+    train_percent: null
+    val_percent: null
+
+Train:
+  num_classes: 1
+  epochs_iters: 100
+  batch_size: 4
+  learning_rate: 0.001
+  pretrain_weight_path: https://paddledet.bj.bcebos.com/models/pretrained/CSPResNetb_l_pretrained.pdparams
+  warmup_steps: 100
+  resume_path: null
+  log_interval: 10
+  eval_interval: 5
+
+Evaluate:
+  weight_path: training/output/ppyoloe_r/best_model/best_model.pdparams
+  log_interval: 10
+
+Export:
+  weight_path: training/output/ppyoloe_r/best_model/best_model.pdparams
+
+Predict:
+  batch_size: 1
+  model_dir: training/output/ppyoloe_r/best_model/inference
+  input: null
+  kernel_option:
+    run_mode: paddle

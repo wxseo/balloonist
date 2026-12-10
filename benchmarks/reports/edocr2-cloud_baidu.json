@@ -1,0 +1,482 @@
+{
+  "schema_version": "1.0",
+  "dataset": "edocr2",
+  "provider": "cloud_baidu",
+  "generated_at": "2026-08-29T13:40:19.959011+00:00",
+  "iou_threshold": 0.3,
+  "overall": {
+    "sample_count": 7,
+    "truth_count": 80,
+    "prediction_count": 22,
+    "detection_true_positives": 12,
+    "false_positives": 10,
+    "false_negatives": 68,
+    "strict_text_matches": 5,
+    "normalized_text_matches": 7,
+    "detection_precision": 0.545455,
+    "detection_recall": 0.15,
+    "detection_f1": 0.235294,
+    "mean_matched_iou": 0.743794,
+    "strict_text_accuracy": 0.416667,
+    "normalized_text_accuracy": 0.583333,
+    "end_to_end_precision": 0.318182,
+    "end_to_end_recall": 0.0875,
+    "end_to_end_f1": 0.137255,
+    "truth_categories": {
+      "dimension": {
+        "truth_count": 80,
+        "matched_count": 12,
+        "normalized_text_matches": 7,
+        "detection_recall": 0.15,
+        "end_to_end_recall": 0.0875
+      }
+    }
+  },
+  "samples": [
+    {
+      "truth_count": 12,
+      "prediction_count": 1,
+      "detection_true_positives": 1,
+      "false_positives": 0,
+      "false_negatives": 11,
+      "detection_precision": 1.0,
+      "detection_recall": 0.083333,
+      "detection_f1": 0.153846,
+      "mean_matched_iou": 0.311533,
+      "strict_text_matches": 0,
+      "strict_text_accuracy": 0.0,
+      "normalized_text_matches": 0,
+      "normalized_text_accuracy": 0.0,
+      "end_to_end_precision": 0.0,
+      "end_to_end_recall": 0.0,
+      "end_to_end_f1": 0.0,
+      "matches": [
+        {
+          "truth_id": "Adapterplatte:013",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "R10,00",
+          "prediction_text": "R10",
+          "truth_category": "dimension",
+          "iou": 0.311533,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        }
+      ],
+      "unmatched_truth": [
+        "Adapterplatte:002",
+        "Adapterplatte:003",
+        "Adapterplatte:004",
+        "Adapterplatte:005",
+        "Adapterplatte:006",
+        "Adapterplatte:007",
+        "Adapterplatte:008",
+        "Adapterplatte:009",
+        "Adapterplatte:010",
+        "Adapterplatte:011",
+        "Adapterplatte:014"
+      ],
+      "unmatched_predictions": [],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 12,
+          "matched_count": 1,
+          "normalized_text_matches": 0,
+          "detection_recall": 0.083333,
+          "end_to_end_recall": 0.0
+        }
+      },
+      "sample_id": "Adapterplatte"
+    },
+    {
+      "truth_count": 18,
+      "prediction_count": 2,
+      "detection_true_positives": 1,
+      "false_positives": 1,
+      "false_negatives": 17,
+      "detection_precision": 0.5,
+      "detection_recall": 0.055556,
+      "detection_f1": 0.1,
+      "mean_matched_iou": 0.334361,
+      "strict_text_matches": 1,
+      "strict_text_accuracy": 1.0,
+      "normalized_text_matches": 1,
+      "normalized_text_accuracy": 1.0,
+      "end_to_end_precision": 0.5,
+      "end_to_end_recall": 0.055556,
+      "end_to_end_f1": 0.1,
+      "matches": [
+        {
+          "truth_id": "BM_part:014",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "R70",
+          "prediction_text": "R70",
+          "truth_category": "dimension",
+          "iou": 0.334361,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [
+        "BM_part:001",
+        "BM_part:003",
+        "BM_part:004",
+        "BM_part:005",
+        "BM_part:006",
+        "BM_part:007",
+        "BM_part:008",
+        "BM_part:009",
+        "BM_part:010",
+        "BM_part:011",
+        "BM_part:012",
+        "BM_part:016",
+        "BM_part:017",
+        "BM_part:018",
+        "BM_part:019",
+        "BM_part:020",
+        "BM_part:028"
+      ],
+      "unmatched_predictions": [
+        "1"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 18,
+          "matched_count": 1,
+          "normalized_text_matches": 1,
+          "detection_recall": 0.055556,
+          "end_to_end_recall": 0.055556
+        }
+      },
+      "sample_id": "BM_part"
+    },
+    {
+      "truth_count": 12,
+      "prediction_count": 5,
+      "detection_true_positives": 5,
+      "false_positives": 0,
+      "false_negatives": 7,
+      "detection_precision": 1.0,
+      "detection_recall": 0.416667,
+      "detection_f1": 0.588235,
+      "mean_matched_iou": 0.874808,
+      "strict_text_matches": 0,
+      "strict_text_accuracy": 0.0,
+      "normalized_text_matches": 2,
+      "normalized_text_accuracy": 0.4,
+      "end_to_end_precision": 0.4,
+      "end_to_end_recall": 0.166667,
+      "end_to_end_f1": 0.235294,
+      "matches": [
+        {
+          "truth_id": "Candle_holder:004",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "1x45°",
+          "prediction_text": "1×45°",
+          "truth_category": "dimension",
+          "iou": 0.900769,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:005",
+          "prediction_id": "3",
+          "page": 1,
+          "truth_text": "1x45°",
+          "prediction_text": "1×45°",
+          "truth_category": "dimension",
+          "iou": 0.838202,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:006",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "45,0°",
+          "prediction_text": "0°",
+          "truth_category": "dimension",
+          "iou": 0.892542,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Candle_holder:007",
+          "prediction_id": "5",
+          "page": 1,
+          "truth_text": "60,0°",
+          "prediction_text": "0°",
+          "truth_category": "dimension",
+          "iou": 0.811688,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Candle_holder:010",
+          "prediction_id": "4",
+          "page": 1,
+          "truth_text": "⌀21,5±0,1",
+          "prediction_text": "5±0",
+          "truth_category": "dimension",
+          "iou": 0.930838,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        }
+      ],
+      "unmatched_truth": [
+        "Candle_holder:001",
+        "Candle_holder:002",
+        "Candle_holder:003",
+        "Candle_holder:008",
+        "Candle_holder:009",
+        "Candle_holder:011",
+        "Candle_holder:013"
+      ],
+      "unmatched_predictions": [],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 12,
+          "matched_count": 5,
+          "normalized_text_matches": 2,
+          "detection_recall": 0.416667,
+          "end_to_end_recall": 0.166667
+        }
+      },
+      "sample_id": "Candle_holder"
+    },
+    {
+      "truth_count": 11,
+      "prediction_count": 4,
+      "detection_true_positives": 1,
+      "false_positives": 3,
+      "false_negatives": 10,
+      "detection_precision": 0.25,
+      "detection_recall": 0.090909,
+      "detection_f1": 0.133333,
+      "mean_matched_iou": 0.842841,
+      "strict_text_matches": 0,
+      "strict_text_accuracy": 0.0,
+      "normalized_text_matches": 0,
+      "normalized_text_accuracy": 0.0,
+      "end_to_end_precision": 0.0,
+      "end_to_end_recall": 0.0,
+      "end_to_end_f1": 0.0,
+      "matches": [
+        {
+          "truth_id": "Gripper:002",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "⌀70.50±0.05",
+          "prediction_text": "70.50±0.05",
+          "truth_category": "dimension",
+          "iou": 0.842841,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        }
+      ],
+      "unmatched_truth": [
+        "Gripper:001",
+        "Gripper:003",
+        "Gripper:004",
+        "Gripper:005",
+        "Gripper:006",
+        "Gripper:009",
+        "Gripper:010",
+        "Gripper:011",
+        "Gripper:012",
+        "Gripper:013"
+      ],
+      "unmatched_predictions": [
+        "1",
+        "3",
+        "4"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 11,
+          "matched_count": 1,
+          "normalized_text_matches": 0,
+          "detection_recall": 0.090909,
+          "end_to_end_recall": 0.0
+        }
+      },
+      "sample_id": "Gripper"
+    },
+    {
+      "truth_count": 16,
+      "prediction_count": 1,
+      "detection_true_positives": 1,
+      "false_positives": 0,
+      "false_negatives": 15,
+      "detection_precision": 1.0,
+      "detection_recall": 0.0625,
+      "detection_f1": 0.117647,
+      "mean_matched_iou": 0.845735,
+      "strict_text_matches": 1,
+      "strict_text_accuracy": 1.0,
+      "normalized_text_matches": 1,
+      "normalized_text_accuracy": 1.0,
+      "end_to_end_precision": 1.0,
+      "end_to_end_recall": 0.0625,
+      "end_to_end_f1": 0.117647,
+      "matches": [
+        {
+          "truth_id": "LIU0010:017",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "20°",
+          "prediction_text": "20°",
+          "truth_category": "dimension",
+          "iou": 0.845735,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [
+        "LIU0010:001",
+        "LIU0010:002",
+        "LIU0010:003",
+        "LIU0010:004",
+        "LIU0010:005",
+        "LIU0010:006",
+        "LIU0010:007",
+        "LIU0010:008",
+        "LIU0010:009",
+        "LIU0010:010",
+        "LIU0010:011",
+        "LIU0010:013",
+        "LIU0010:014",
+        "LIU0010:015",
+        "LIU0010:016"
+      ],
+      "unmatched_predictions": [],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 16,
+          "matched_count": 1,
+          "normalized_text_matches": 1,
+          "detection_recall": 0.0625,
+          "end_to_end_recall": 0.0625
+        }
+      },
+      "sample_id": "LIU0010"
+    },
+    {
+      "truth_count": 5,
+      "prediction_count": 3,
+      "detection_true_positives": 1,
+      "false_positives": 2,
+      "false_negatives": 4,
+      "detection_precision": 0.333333,
+      "detection_recall": 0.2,
+      "detection_f1": 0.25,
+      "mean_matched_iou": 0.631579,
+      "strict_text_matches": 1,
+      "strict_text_accuracy": 1.0,
+      "normalized_text_matches": 1,
+      "normalized_text_accuracy": 1.0,
+      "end_to_end_precision": 0.333333,
+      "end_to_end_recall": 0.2,
+      "end_to_end_f1": 0.25,
+      "matches": [
+        {
+          "truth_id": "example_dwg:001",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "6.144",
+          "prediction_text": "6.144",
+          "truth_category": "dimension",
+          "iou": 0.631579,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [
+        "example_dwg:002",
+        "example_dwg:003",
+        "example_dwg:004",
+        "example_dwg:005"
+      ],
+      "unmatched_predictions": [
+        "2",
+        "3"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 5,
+          "matched_count": 1,
+          "normalized_text_matches": 1,
+          "detection_recall": 0.2,
+          "end_to_end_recall": 0.2
+        }
+      },
+      "sample_id": "example_dwg"
+    },
+    {
+      "truth_count": 6,
+      "prediction_count": 6,
+      "detection_true_positives": 2,
+      "false_positives": 4,
+      "false_negatives": 4,
+      "detection_precision": 0.333333,
+      "detection_recall": 0.333333,
+      "detection_f1": 0.333333,
+      "mean_matched_iou": 0.792717,
+      "strict_text_matches": 2,
+      "strict_text_accuracy": 1.0,
+      "normalized_text_matches": 2,
+      "normalized_text_accuracy": 1.0,
+      "end_to_end_precision": 0.333333,
+      "end_to_end_recall": 0.333333,
+      "end_to_end_f1": 0.333333,
+      "matches": [
+        {
+          "truth_id": "halter:002",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "45°",
+          "prediction_text": "45°",
+          "truth_category": "dimension",
+          "iou": 0.812808,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "halter:004",
+          "prediction_id": "4",
+          "page": 1,
+          "truth_text": "45°",
+          "prediction_text": "45°",
+          "truth_category": "dimension",
+          "iou": 0.772627,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [
+        "halter:001",
+        "halter:003",
+        "halter:005",
+        "halter:006"
+      ],
+      "unmatched_predictions": [
+        "2",
+        "3",
+        "5",
+        "6"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 6,
+          "matched_count": 2,
+          "normalized_text_matches": 2,
+          "detection_recall": 0.333333,
+          "end_to_end_recall": 0.333333
+        }
+      },
+      "sample_id": "halter"
+    }
+  ]
+}

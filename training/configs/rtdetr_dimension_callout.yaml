@@ -1,0 +1,40 @@
+Global:
+  model: RT-DETR-R18
+  mode: train
+  dataset_dir: private/training/pilot-v1/paddlex_horizontal
+  device: gpu:0
+  output: training/output/rtdetr
+
+CheckDataset:
+  convert:
+    enable: false
+    src_dataset_type: null
+  split:
+    enable: false
+    train_percent: null
+    val_percent: null
+
+Train:
+  num_classes: 1
+  epochs_iters: 100
+  batch_size: 8
+  learning_rate: 0.0002
+  pretrain_weight_path: https://paddle-model-ecology.bj.bcebos.com/paddlex/official_pretrained_model/RT-DETR-R18_pretrained.pdparams
+  warmup_steps: 100
+  resume_path: null
+  log_interval: 10
+  eval_interval: 5
+
+Evaluate:
+  weight_path: training/output/rtdetr/best_model/best_model.pdparams
+  log_interval: 10
+
+Export:
+  weight_path: training/output/rtdetr/best_model/best_model.pdparams
+
+Predict:
+  batch_size: 1
+  model_dir: training/output/rtdetr/best_model/inference
+  input: null
+  kernel_option:
+    run_mode: paddle

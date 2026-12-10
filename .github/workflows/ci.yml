@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-regression:
+    name: Unit Tests & Offline Regression Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install system libraries for OpenCV & PyMuPDF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglib2.0-0 libgomp1
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip uninstall -y opencv-python
+          pip install --force-reinstall --no-deps "opencv-python-headless>=4.9.0"
+
+      - name: Run full unit test suite
+        env:
+          AUTH_REQUIRED: "false"
+          DEFAULT_OCR_PROVIDER: rapidocr
+        run: pytest -q
+
+      - name: Run offline regression suite (DXF / Vector PDF / Red Gate / STEP)
+        env:
+          AUTH_REQUIRED: "false"
+          DEFAULT_OCR_PROVIDER: rapidocr
+        run: python scripts/run_regression_suite.py
+
+  oss-export-check:
+    name: Open-Source Release Sanitization Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglib2.0-0 libgomp1
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip uninstall -y opencv-python
+          pip install --force-reinstall --no-deps "opencv-python-headless>=4.9.0"
+
+      - name: Export and verify OSS release tree
+        run: |
+          python scripts/export_oss_release.py --output /tmp/drawing-ocr-oss
+          python - <<'PY'
+          from pathlib import Path
+          out = Path("/tmp/drawing-ocr-oss")
+          forbidden = [
+              "saas_private",
+              "static/admin.html",
+              "static/baidu-analytics.js",
+              "app/user_center.py",
+              "app/wechat_notifications.py",
+              "benchmarks/data",
+              "cloudfunctions",
+              "data",
+              ".env.docker",
+          ]
+          leaked = [p for p in forbidden if (out / p).exists()]
+          assert not leaked, f"Leaked private/runtime paths in OSS export: {leaked}"
+          assert "saas_private" not in (out / "pyproject.toml").read_text(encoding="utf-8")
+          required = [
+              "app/main.py",
+              "Dockerfile",
+              "docker-compose.yml",
+              "requirements.txt",
+              "assets/sample.jpg",
+              "docs/templates/图纸名称_标准版_YYYYMMDD.xlsx",
+              "docs/templates/图纸名称_尺寸报告_YYYYMMDD.xlsx",
+          ]
+          missing = [p for p in required if not (out / p).exists()]
+          assert not missing, f"Missing required OSS files: {missing}"
+          print("OSS export tree verified cleanly.")
+          PY
+          cd /tmp/drawing-ocr-oss && AUTH_REQUIRED=false pytest -q
+
+  docker-build:
+    name: Docker Image Build & Health Smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build Docker image
+        run: docker build -t drawing-ocr:ci .
+
+      - name: Run container health check
+        run: |
+          docker run -d --name drawing-ocr-ci -p 18000:8000 drawing-ocr:ci
+          trap "docker logs drawing-ocr-ci || true; docker rm -f drawing-ocr-ci || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18000/api/health; then
+              echo ""
+              curl -fsS http://127.0.0.1:18000/api/config | grep -q '"rapidocr"'
+              echo "Docker container health and config verified."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Container failed health check within 30s"
+          exit 1

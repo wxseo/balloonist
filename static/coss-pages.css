@@ -1,0 +1,1083 @@
+/* ==========================================================================
+   coss/ui Shared Design System for /admin, /help, and Marketing/Guide Pages
+   Tokens derived from @coss/style (https://coss.com/ui/r/style.json)
+   ========================================================================== */
+
+:root {
+  /* Core coss/ui Light Tokens (Default) */
+  --coss-bg: #ffffff;
+  --coss-bg-subtle: #fafafa;
+  --coss-canvas: #f4f4f5;
+  --coss-surface: #ffffff;
+  --coss-surface-subtle: #fafafa;
+  --coss-muted: rgba(0, 0, 0, 0.04);
+  --coss-accent: rgba(0, 0, 0, 0.05);
+
+  --coss-fg: #262626;
+  --coss-fg-strong: #171717;
+  --coss-muted-fg: #6b6b6b;
+  --coss-subtle-fg: #8c8c8c;
+
+  --coss-border: rgba(0, 0, 0, 0.08);
+  --coss-border-strong: rgba(0, 0, 0, 0.14);
+  --coss-input: rgba(0, 0, 0, 0.12);
+  --coss-ring: #a3a3a3;
+
+  --coss-primary: #262626;
+  --coss-primary-hover: #171717;
+  --coss-primary-fg: #fafafa;
+
+  --coss-info: #2563eb;
+  --coss-info-bg: rgba(37, 99, 235, 0.08);
+  --coss-info-border: rgba(37, 99, 235, 0.22);
+  --coss-info-fg: #1d4ed8;
+
+  --coss-success: #10b981;
+  --coss-success-bg: rgba(16, 185, 129, 0.09);
+  --coss-success-border: rgba(16, 185, 129, 0.24);
+  --coss-success-fg: #047857;
+
+  --coss-warning: #f59e0b;
+  --coss-warning-bg: rgba(245, 158, 11, 0.1);
+  --coss-warning-border: rgba(245, 158, 11, 0.28);
+  --coss-warning-fg: #b45309;
+
+  --coss-destructive: #ef4444;
+  --coss-destructive-bg: rgba(239, 68, 68, 0.08);
+  --coss-destructive-border: rgba(239, 68, 68, 0.24);
+  --coss-destructive-fg: #b91c1c;
+
+  --coss-radius-sm: 4px;
+  --coss-radius-md: 6px;
+  --coss-radius-lg: 8px;
+  --coss-radius-xl: 12px;
+  --coss-radius-2xl: 16px;
+
+  --coss-font-sans: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --coss-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --coss-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --coss-shadow-btn: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --coss-shadow-primary: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+  --coss-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --coss-shadow-popover: 0 14px 36px -6px rgba(0, 0, 0, 0.14), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
+  --coss-shadow-dialog: 0 24px 64px -12px rgba(0, 0, 0, 0.22), 0 4px 14px -4px rgba(0, 0, 0, 0.08);
+
+  /* Remap legacy tokens for seamless fallback */
+  --wb-bg: var(--coss-bg);
+  --wb-panel: var(--coss-surface);
+  --wb-panel-solid: var(--coss-surface);
+  --wb-panel-soft: var(--coss-bg-subtle);
+  --wb-line: var(--coss-border);
+  --wb-line-strong: var(--coss-border-strong);
+  --wb-cyan: var(--coss-info);
+  --wb-sky: var(--coss-info);
+  --wb-indigo: var(--coss-info);
+  --wb-success: var(--coss-success);
+  --wb-text: var(--coss-fg);
+  --wb-muted: var(--coss-muted-fg);
+  --wb-muted-2: var(--coss-subtle-fg);
+  --wb-gradient: linear-gradient(135deg, #262626 0%, #404040 100%);
+  --wb-radius: var(--coss-radius-2xl);
+
+  --bg: var(--coss-bg-subtle);
+  --panel: var(--coss-surface);
+  --panel-solid: var(--coss-surface);
+  --line: var(--coss-border);
+  --line-strong: var(--coss-border-strong);
+  --text: var(--coss-fg);
+  --muted: var(--coss-muted-fg);
+  --cyan: var(--coss-info);
+  --blue: var(--coss-info);
+  --green: var(--coss-success);
+  --yellow: var(--coss-warning);
+  --red: var(--coss-destructive);
+  --gradient: linear-gradient(135deg, #262626 0%, #404040 100%);
+
+  color-scheme: light;
+}
+
+body.theme-dark {
+  --coss-bg: #131314;
+  --coss-bg-subtle: #0e0e0f;
+  --coss-canvas: #0b0b0c;
+  --coss-surface: #18181a;
+  --coss-surface-subtle: #141416;
+  --coss-muted: rgba(255, 255, 255, 0.04);
+  --coss-accent: rgba(255, 255, 255, 0.065);
+
+  --coss-fg: #f5f5f5;
+  --coss-fg-strong: #ffffff;
+  --coss-muted-fg: #a1a1aa;
+  --coss-subtle-fg: #71717a;
+
+  --coss-border: rgba(255, 255, 255, 0.08);
+  --coss-border-strong: rgba(255, 255, 255, 0.16);
+  --coss-input: rgba(255, 255, 255, 0.12);
+  --coss-ring: #525252;
+
+  --coss-primary: #f5f5f5;
+  --coss-primary-hover: #e5e5e5;
+  --coss-primary-fg: #171717;
+
+  --coss-info: #60a5fa;
+  --coss-info-bg: rgba(59, 130, 246, 0.14);
+  --coss-info-border: rgba(59, 130, 246, 0.3);
+  --coss-info-fg: #93c5fd;
+
+  --coss-success: #34d399;
+  --coss-success-bg: rgba(16, 185, 129, 0.14);
+  --coss-success-border: rgba(16, 185, 129, 0.3);
+  --coss-success-fg: #6ee7b7;
+
+  --coss-warning: #fbbf24;
+  --coss-warning-bg: rgba(245, 158, 11, 0.15);
+  --coss-warning-border: rgba(245, 158, 11, 0.32);
+  --coss-warning-fg: #fcd34d;
+
+  --coss-destructive: #f87171;
+  --coss-destructive-bg: rgba(239, 68, 68, 0.15);
+  --coss-destructive-border: rgba(239, 68, 68, 0.32);
+  --coss-destructive-fg: #fca5a5;
+
+  --coss-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --coss-shadow-btn: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --coss-shadow-primary: inset 0 1px 0 0 rgba(255, 255, 255, 0.25), 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+  --coss-shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 2px 6px 0 rgba(0, 0, 0, 0.35);
+  --coss-shadow-popover: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 16px 40px -6px rgba(0, 0, 0, 0.65);
+  --coss-shadow-dialog: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 28px 72px -12px rgba(0, 0, 0, 0.75);
+
+  --wb-bg: var(--coss-bg);
+  --wb-panel: var(--coss-surface);
+  --wb-panel-solid: var(--coss-surface);
+  --wb-panel-soft: var(--coss-bg-subtle);
+  --wb-line: var(--coss-border);
+  --wb-line-strong: var(--coss-border-strong);
+  --wb-text: var(--coss-fg);
+  --wb-muted: var(--coss-muted-fg);
+  --wb-muted-2: var(--coss-subtle-fg);
+  --wb-gradient: linear-gradient(135deg, #f5f5f5 0%, #d4d4d4 100%);
+
+  --bg: var(--coss-bg);
+  --panel: var(--coss-surface);
+  --panel-solid: var(--coss-surface);
+  --line: var(--coss-border);
+  --line-strong: var(--coss-border-strong);
+  --text: var(--coss-fg);
+  --muted: var(--coss-muted-fg);
+  --gradient: linear-gradient(135deg, #f5f5f5 0%, #d4d4d4 100%);
+
+  color-scheme: dark;
+}
+
+/* Global Base Cleanup: remove cyberpunk grids, neon glows & sheen animations */
+body,
+body.theme-light,
+body.theme-dark {
+  background: var(--coss-bg) !important;
+  color: var(--coss-fg) !important;
+  font-family: var(--coss-font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before,
+body::after,
+.hero::after,
+.cta-band::before,
+.cta-band::after {
+  display: none !important;
+  content: none !important;
+}
+
+::selection {
+  background: var(--coss-info-bg);
+  color: var(--coss-fg-strong);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+  background-color: var(--coss-border-strong);
+}
+
+/* Brand Logo Light/Dark Switch */
+body.theme-light .brand-logo-dark,
+body.theme-light .admin-logo-dark {
+  display: none !important;
+}
+
+body.theme-light .brand-logo-light,
+body.theme-light .admin-logo-light {
+  display: block !important;
+}
+
+body.theme-dark .brand-logo-dark,
+body.theme-dark .admin-logo-dark {
+  display: block !important;
+}
+
+body.theme-dark .brand-logo-light,
+body.theme-dark .admin-logo-light {
+  display: none !important;
+}
+
+body.theme-light .theme-icon-moon {
+  display: block !important;
+}
+
+body.theme-light .theme-icon-sun {
+  display: none !important;
+}
+
+body.theme-dark .theme-icon-sun {
+  display: block !important;
+}
+
+body.theme-dark .theme-icon-moon {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Shared Sticky Header for /help & Marketing/Guide Pages
+   ========================================================================== */
+
+.site-header,
+body.theme-light .site-header,
+body.theme-dark .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--coss-border) !important;
+  background: color-mix(in srgb, var(--coss-surface) 92%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: none !important;
+}
+
+.site-header .nav {
+  min-height: 58px !important;
+  gap: 20px;
+}
+
+.brand-mark {
+  width: 34px !important;
+  height: 34px !important;
+  filter: none !important;
+}
+
+.brand-name {
+  color: var(--coss-fg-strong) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.brand-subtitle {
+  color: var(--coss-muted-fg) !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em !important;
+}
+
+.nav-links {
+  gap: 22px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--coss-muted-fg);
+}
+
+.nav-links a {
+  color: var(--coss-muted-fg);
+  padding: 5px 8px;
+  border-radius: var(--coss-radius-md);
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.nav-links a:hover {
+  background: var(--coss-accent);
+  color: var(--coss-fg-strong) !important;
+}
+
+/* Utility & Action Buttons */
+.utility-toggle,
+.help-user-button,
+.marketing-menu-toggle,
+.help-menu-toggle,
+body.theme-light .utility-toggle,
+body.theme-light .help-user-button {
+  min-height: 32px !important;
+  height: 32px !important;
+  border: 1px solid var(--coss-input) !important;
+  border-radius: var(--coss-radius-lg) !important;
+  background: var(--coss-surface) !important;
+  color: var(--coss-fg) !important;
+  box-shadow: var(--coss-shadow-btn) !important;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.utility-toggle {
+  width: 32px !important;
+  padding: 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  cursor: pointer;
+}
+
+.utility-toggle.language {
+  width: auto !important;
+  padding: 0 9px !important;
+  gap: 4px;
+}
+
+.utility-toggle svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.utility-toggle:hover,
+.help-user-button:hover {
+  transform: none !important;
+  border-color: var(--coss-border-strong) !important;
+  background: var(--coss-surface-subtle) !important;
+  color: var(--coss-fg-strong) !important;
+  box-shadow: var(--coss-shadow-btn) !important;
+}
+
+.help-user-avatar {
+  background: var(--coss-primary) !important;
+  color: var(--coss-primary-fg) !important;
+}
+
+.help-user-dropdown {
+  border: 1px solid var(--coss-border) !important;
+  border-radius: var(--coss-radius-xl) !important;
+  background: var(--coss-surface) !important;
+  box-shadow: var(--coss-shadow-popover) !important;
+}
+
+.help-user-dropdown button {
+  border-radius: var(--coss-radius-md) !important;
+  color: var(--coss-destructive-fg) !important;
+}
+
+.help-user-dropdown button:hover {
+  background: var(--coss-destructive-bg) !important;
+}
+
+/* Primary & Secondary CTAs (coss/ui Button) */
+.nav-cta,
+.primary-button,
+.app-link,
+.site-header .nav-cta,
+main .button:not(.button-secondary):not(.ghost),
+body.theme-light .nav-cta,
+body.theme-light .primary-button,
+body.theme-light .app-link,
+body.theme-light main .button:not(.button-secondary):not(.ghost) {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--coss-primary) !important;
+  border-radius: var(--coss-radius-lg) !important;
+  background: var(--coss-primary) !important;
+  color: var(--coss-primary-fg) !important;
+  box-shadow: var(--coss-shadow-primary) !important;
+  font-size: 13.5px;
+  font-weight: 500 !important;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.nav-cta,
+.app-link {
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+}
+
+main .button:not(.button-secondary):not(.ghost),
+.primary-button {
+  min-height: 40px !important;
+  padding: 0 18px !important;
+}
+
+.nav-cta:hover,
+.primary-button:hover,
+.app-link:hover,
+main .button:not(.button-secondary):not(.ghost):hover {
+  transform: none !important;
+  background: var(--coss-primary-hover) !important;
+  border-color: var(--coss-primary-hover) !important;
+  color: var(--coss-primary-fg) !important;
+  box-shadow: var(--coss-shadow-primary) !important;
+}
+
+.button-secondary,
+body.theme-light .button-secondary {
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border: 1px solid var(--coss-input) !important;
+  border-radius: var(--coss-radius-lg) !important;
+  background: var(--coss-surface) !important;
+  color: var(--coss-fg) !important;
+  box-shadow: var(--coss-shadow-btn) !important;
+  font-size: 13.5px;
+  font-weight: 500 !important;
+}
+
+.button-secondary:hover,
+body.theme-light .button-secondary:hover {
+  transform: none !important;
+  border-color: var(--coss-border-strong) !important;
+  background: var(--coss-surface-subtle) !important;
+  color: var(--coss-fg-strong) !important;
+  box-shadow: var(--coss-shadow-btn) !important;
+}
+
+/* ==========================================================================
+   Marketing & Guide Pages (/ , /fai-report, /drawing-*, /why-human-review)
+   ========================================================================== */
+
+.hero,
+.article-hero {
+  border-bottom: 1px solid var(--coss-border) !important;
+  background: var(--coss-bg) !important;
+}
+
+.hero-grid {
+  min-height: 0 !important;
+  padding-block: 56px 64px !important;
+}
+
+.eyebrow,
+.eyebrow.light {
+  color: var(--coss-muted-fg) !important;
+  font-family: var(--coss-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+}
+
+.free-badge {
+  min-height: 24px !important;
+  height: 24px !important;
+  padding: 0 9px !important;
+  border: 1px solid var(--coss-success-border) !important;
+  background: var(--coss-success-bg) !important;
+  color: var(--coss-success-fg) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+}
+
+.free-badge::before,
+.hero-free-note::before {
+  background: var(--coss-success) !important;
+  box-shadow: none !important;
+}
+
+.hero h1,
+.article-hero h1 {
+  color: var(--coss-fg-strong) !important;
+  font-size: clamp(32px, 4vw, 52px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.14 !important;
+}
+
+.hero h1 em,
+body.theme-light .hero h1 em {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: var(--coss-info) !important;
+  font-style: normal;
+}
+
+.hero-lead,
+.lead,
+.article-hero p:last-child {
+  color: var(--coss-muted-fg) !important;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+}
+
+.hero-proof span {
+  border-top: 1px solid var(--coss-border) !important;
+  color: var(--coss-muted-fg) !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  padding-top: 12px;
+}
+
+/* Video Demo Showcase Card */
+.hero-demo,
+body.theme-light .hero-demo {
+  border: 1px solid var(--coss-border) !important;
+  border-radius: var(--coss-radius-2xl) !important;
+  background: var(--coss-surface) !important;
+  box-shadow: var(--coss-shadow-dialog) !important;
+}
+
+.hero-demo-bar {
+  color: var(--coss-muted-fg) !important;
+  font-family: var(--coss-font-mono) !important;
+}
+
+.hero-demo-status i {
+  background: var(--coss-success) !important;
+  box-shadow: none !important;
+}
+
+.hero-demo-duration {
+  color: var(--coss-fg-strong) !important;
+}
+
+.hero-demo-screen {
+  border: 1px solid var(--coss-border) !important;
+  border-radius: var(--coss-radius-xl) !important;
+}
+
+.hero-demo-copy strong {
+  color: var(--coss-fg-strong) !important;
+}
+
+.hero-demo-copy span {
+  color: var(--coss-muted-fg) !important;
+}
+
+.hero-demo-steps li {
+  border: 1px solid var(--coss-border) !important;
+  border-radius: var(--coss-radius-lg) !important;
+  background: var(--coss-surface-subtle) !important;
+  color: var(--coss-fg) !important;
+}
+
+.hero-demo-steps li b {
+  color: var(--coss-info) !important;
+  font-family: var(--coss-font-mono);
+}
+
+/* Sections, Cards, Steps, FAQ & Article Blocks */
+.section {
+  padding-block: 64px;
+}
+
+.section-muted,
+.privacy-section,
+body.theme-light .section-muted,
+body.theme-light .privacy-section {
+  background: var(--coss-bg-subtle) !important;
+  border-top: 1px solid var(--coss-border) !important;
+  border-bottom: 1px solid var(--coss-border) !important;
+}
+
+.section-heading h2,
+.split h2,
+.privacy-intro h2,
+.cta-band h2 {
+  color: var(--coss-fg-strong) !important;
+  letter-spacing: -0.025em !important;
+  font-weight: 700 !important;
+}
+
+.section-heading p,
+.split p,
+.privacy-intro p,
+.cta-band p {
+  color: var(--coss-muted-fg) !important;
+}
+
+.feature-card,
+.step-card,
+.faq-card,
+.faq-card-free,
+.hero-card,
+.checklist li,
+.article-card,
+.prose-card,
+.guide-card,
+.privacy-content > article,
+.feature-list > article,
+.third-party-grid > div,
+.faq-list details,
+body.theme-light .feature-card,
+body.theme-light .step-card,
+body.theme-light .faq-card,
+body.theme-light .hero-card,
+body.theme-light .privacy-content > article {
+  border: 1px solid var(--coss-border) !important;
+  border-radius: var(--coss-radius-2xl) !important;
+  background: var(--coss-surface) !important;
+  color: var(--coss-fg) !important;
+  box-shadow: var(--coss-shadow-card) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.privacy-content > article {
+  padding: 20px 24px !important;
+}
+
+.steps-grid {
+  box-shadow: none !important;
+}
+
+.feature-card:hover,
+.step-card:hover,
+.faq-card:hover {
+  transform: none !important;
+  border-color: var(--coss-border-strong) !important;
+  box-shadow: var(--coss-shadow-card) !important;
+}
+
+.feature-icon,
+.step-symbol,
+.round-icon,
+.party-icon,
+.shield {
+  border: 1px solid var(--coss-border) !important;
+  border-radius: var(--coss-radius-lg) !important;
+  background: var(--coss-surface-subtle) !important;
+  color: var(--coss-fg-strong) !important;
+  box-shadow: none !important;
+}
+
+.feature-card strong,
+.step-card h3,
+.step-card strong,
+.faq-card h3,
+.hero-card h2,
+.privacy-content h3,
+.feature-list h3,
+.third-party-grid strong {
+  color: var(--coss-fg-strong) !important;
+  font-weight: 600 !important;
+}
+
+.feature-card p,
+.step-card p,
+.faq-card p,
+.hero-card p,
+.privacy-content p,
+.privacy-content li,
+.feature-list p,
+.third-party-grid p {
+  color: var(--coss-muted-fg) !important;
+}
+
+.faq-card a,
+.third-party-grid a,
+.text-link {
+  color: var(--coss-info) !important;
+  font-weight: 500;
+}
+
+.faq-card a:hover,
+.third-party-grid a:hover,
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.system-line {
+  color: var(--coss-muted-fg) !important;
+  border-color: var(--coss-border) !important;
+  font-family: var(--coss-font-mono);
+}
+
+.system-line span {
+  background: var(--coss-success) !important;
+  box-shadow: none !important;
+}
+
+.card-index {
+  border: 1px solid var(--coss-border) !important;
+  border-radius: 999px !important;
+  background: var(--coss-surface-subtle) !important;
+  color: var(--coss-muted-fg) !important;
+}
+
+.format-row {
+  border-top: 1px solid var(--coss-border) !important;
+}
+
+.format-row span {
+  color: var(--coss-muted-fg) !important;
+}
+
+.format-row strong {
+  color: var(--coss-fg-strong) !important;
+}
+
+.data-table > div {
+  border-color: var(--coss-border) !important;
+  background: var(--coss-surface-subtle) !important;
+  border-radius: var(--coss-radius-lg) !important;
+}
+
+.data-table strong {
+  color: var(--coss-fg-strong) !important;
+}
+
+.data-table span {
+  color: var(--coss-muted-fg) !important;
+}
+
+.cta-band,
+body.theme-light .cta-band {
+  background: var(--coss-surface) !important;
+  border-top: 1px solid var(--coss-border) !important;
+  border-bottom: 1px solid var(--coss-border) !important;
+}
+
+.site-footer,
+body.theme-light .site-footer {
+  border-top: 1px solid var(--coss-border) !important;
+  background: var(--coss-bg-subtle) !important;
+  color: var(--coss-muted-fg) !important;
+}
+
+.footer-links a:hover {
+  color: var(--coss-fg-strong) !important;
+}
+
+/* ==========================================================================
+   Admin Operations Console (/admin) — coss/ui Dashboard & Tables
+   ========================================================================== */
+
+body.coss-admin-page {
+  background: var(--coss-bg-subtle) !important;
+}
+
+.admin-shell {
+  width: min(1440px, calc(100% - 36px));
+  padding-bottom: 48px;
+}
+
+.admin-header {
+  min-height: 56px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--coss-border) !important;
+  background: color-mix(in srgb, var(--coss-bg-subtle) 92%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.admin-brand img {
+  width: 30px;
+  height: 30px;
+}
+
+.admin-brand strong {
+  color: var(--coss-fg-strong);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.admin-brand small {
+  color: var(--coss-muted-fg);
+  font-family: var(--coss-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.admin-identity {
+  padding: 4px 10px;
+  border: 1px solid var(--coss-border);
+  border-radius: 999px;
+  background: var(--coss-surface);
+  color: var(--coss-muted-fg);
+  font-size: 12px;
+}
+
+/* Admin Buttons */
+.admin-shell .button,
+dialog .button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--coss-primary);
+  border-radius: var(--coss-radius-lg);
+  background: var(--coss-primary);
+  color: var(--coss-primary-fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--coss-shadow-primary);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.admin-shell .button:hover,
+dialog .button:hover {
+  background: var(--coss-primary-hover);
+  border-color: var(--coss-primary-hover);
+}
+
+.admin-shell .button.ghost,
+dialog .button.ghost {
+  border-color: var(--coss-input);
+  background: var(--coss-surface);
+  color: var(--coss-fg);
+  box-shadow: var(--coss-shadow-btn);
+}
+
+.admin-shell .button.ghost:hover,
+dialog .button.ghost:hover {
+  background: var(--coss-surface-subtle);
+  border-color: var(--coss-border-strong);
+  color: var(--coss-fg-strong);
+}
+
+.admin-shell .text-button {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--coss-input);
+  border-radius: var(--coss-radius-md);
+  background: var(--coss-surface);
+  color: var(--coss-fg);
+  font-size: 11.5px;
+  font-weight: 500;
+  box-shadow: var(--coss-shadow-xs);
+}
+
+.admin-shell .text-button:hover {
+  background: var(--coss-accent);
+  border-color: var(--coss-border-strong);
+}
+
+.admin-shell .text-button.danger {
+  border-color: var(--coss-destructive-border);
+  background: var(--coss-destructive-bg);
+  color: var(--coss-destructive-fg);
+}
+
+/* Admin Segmented Tabs */
+.admin-tabs {
+  margin: 20px 0 24px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--coss-border);
+  border-radius: var(--coss-radius-xl);
+  background: var(--coss-muted);
+}
+
+.admin-tabs .tab {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--coss-radius-lg);
+  color: var(--coss-muted-fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.admin-tabs .tab:hover {
+  color: var(--coss-fg-strong);
+}
+
+.admin-tabs .tab.active {
+  background: var(--coss-surface);
+  color: var(--coss-fg-strong);
+  box-shadow: var(--coss-shadow-xs);
+}
+
+/* Admin Section Heading & Inputs */
+.admin-shell .section-heading h1 {
+  color: var(--coss-fg-strong);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.admin-shell select,
+.admin-shell input,
+dialog select,
+dialog textarea {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  line-height: 1.25;
+  border: 1px solid var(--coss-input);
+  border-radius: var(--coss-radius-lg);
+  background: var(--coss-surface);
+  color: var(--coss-fg);
+  font-size: 12.5px;
+  box-shadow: var(--coss-shadow-xs);
+}
+
+dialog textarea {
+  height: auto;
+  padding: 10px 12px;
+}
+
+.admin-shell select:focus,
+.admin-shell input:focus,
+dialog select:focus,
+dialog textarea:focus {
+  outline: none;
+  border-color: var(--coss-ring);
+  box-shadow: 0 0 0 1px var(--coss-bg), 0 0 0 3px var(--coss-ring);
+}
+
+/* Admin Metric Cards, Cards & Status Bars */
+.state-panel,
+.metric-card,
+.admin-shell .card,
+.admin-shell .table-shell {
+  border: 1px solid var(--coss-border);
+  border-radius: var(--coss-radius-2xl);
+  background: var(--coss-surface);
+  box-shadow: var(--coss-shadow-card);
+}
+
+.metric-card strong {
+  color: var(--coss-fg-strong);
+  font-family: var(--coss-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.admin-shell .card h2 {
+  color: var(--coss-fg-strong);
+  font-weight: 600;
+}
+
+.status-track {
+  background: var(--coss-muted);
+}
+
+.status-fill {
+  background: var(--coss-primary);
+}
+
+/* Admin Table & Badges */
+.admin-shell table {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell th {
+  background: var(--coss-bg-subtle);
+  color: var(--coss-muted-fg);
+  border-bottom: 1px solid var(--coss-border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.admin-shell td {
+  border-top: 1px solid var(--coss-border);
+  color: var(--coss-fg);
+}
+
+.admin-shell tbody tr:hover {
+  background: var(--coss-muted);
+}
+
+.avatar-fallback {
+  background: var(--coss-primary);
+  color: var(--coss-primary-fg);
+}
+
+.admin-shell .badge {
+  border: 1px solid var(--coss-border);
+  border-radius: var(--coss-radius-sm);
+  background: var(--coss-muted);
+  color: var(--coss-muted-fg);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+}
+
+.admin-shell .badge.done,
+.admin-shell .badge.active {
+  border-color: var(--coss-success-border);
+  background: var(--coss-success-bg);
+  color: var(--coss-success-fg);
+}
+
+.admin-shell .badge.failed,
+.admin-shell .badge.disabled {
+  border-color: var(--coss-destructive-border);
+  background: var(--coss-destructive-bg);
+  color: var(--coss-destructive-fg);
+}
+
+.admin-shell .badge.running {
+  border-color: var(--coss-info-border);
+  background: var(--coss-info-bg);
+  color: var(--coss-info-fg);
+}
+
+.admin-shell .badge.queued {
+  border-color: var(--coss-warning-border);
+  background: var(--coss-warning-bg);
+  color: var(--coss-warning-fg);
+}
+
+/* Admin Native Dialogs & Toast */
+dialog {
+  border: 1px solid var(--coss-border);
+  border-radius: var(--coss-radius-2xl);
+  background: var(--coss-surface);
+  color: var(--coss-fg);
+  box-shadow: var(--coss-shadow-dialog);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-heading {
+  border-bottom: 1px solid var(--coss-border);
+  background: var(--coss-surface);
+}
+
+.dialog-heading h2 {
+  color: var(--coss-fg-strong);
+  font-weight: 600;
+}
+
+dialog pre {
+  background: var(--coss-bg-subtle);
+  color: var(--coss-fg);
+  font-family: var(--coss-font-mono);
+}
+
+.feedback-message {
+  border: 1px solid var(--coss-border);
+  background: var(--coss-bg-subtle);
+}
+
+.feedback-message.admin {
+  border-color: var(--coss-info-border);
+  background: var(--coss-info-bg);
+}
+
+.feedback-message.internal {
+  border-color: var(--coss-warning-border);
+  background: var(--coss-warning-bg);
+  color: var(--coss-warning-fg);
+}
+
+.toast {
+  border: 1px solid var(--coss-border);
+  border-radius: var(--coss-radius-xl);
+  background: var(--coss-surface);
+  color: var(--coss-fg-strong);
+  box-shadow: var(--coss-shadow-popover);
+}
+
+.toast.error {
+  border-color: var(--coss-destructive-border);
+  background: var(--coss-destructive-bg);
+  color: var(--coss-destructive-fg);
+}

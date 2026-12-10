@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工程图纸 GD&T 气泡标注工作台 · 视觉概念原型</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05080F;
+  --panel:rgba(13,20,34,.62);
+  --line:rgba(56,189,248,.14);
+  --line-strong:rgba(56,189,248,.32);
+  --cyan:#22D3EE;
+  --sky:#38BDF8;
+  --grad:linear-gradient(135deg,#22D3EE 0%,#38BDF8 45%,#6366F1 100%);
+  --radius:18px;
+  --txt:#E7EEF8;
+  --muted:#8296B0;
+  --muted2:#5B6B82;
+  --font-num:'Rajdhani','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'PingFang SC','Microsoft YaHei','Helvetica Neue',sans-serif;
+  background:var(--bg);color:var(--txt);
+  min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(34,211,238,.28)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(56,189,248,.18);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 背景：蓝图网格 + 辉光 */
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(56,189,248,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.045) 1px,transparent 1px),
+    linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
+  background-size:36px 36px,36px 36px,180px 180px,180px 180px;
+  mask-image:radial-gradient(ellipse 90% 80% at 50% 0%,#000 40%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 0%,#000 40%,transparent 100%);
+}
+.bg-glow{position:fixed;border-radius:50%;filter:blur(120px);z-index:0;pointer-events:none;opacity:.5}
+.glow-a{width:560px;height:560px;top:-220px;left:-120px;background:radial-gradient(circle,rgba(34,211,238,.20),transparent 65%)}
+.glow-b{width:640px;height:640px;bottom:-280px;right:-160px;background:radial-gradient(circle,rgba(99,102,241,.18),transparent 65%)}
+.glow-c{width:420px;height:420px;top:30%;left:44%;background:radial-gradient(circle,rgba(56,189,248,.07),transparent 65%)}
+
+/* 顶栏 */
+header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:20px;
+  padding:14px 28px;
+  background:rgba(6,10,18,.72);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.logo{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.logo-mark{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(34,211,238,.35))}
+.title-block h1{font-size:17px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.title-block h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.title-block p{font-size:11.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+.header-status{flex:1;display:flex;justify-content:center}
+.status-pill{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 20px;border-radius:999px;
+  background:rgba(34,211,238,.06);
+  border:1px solid var(--line);
+  font-size:13px;color:var(--muted);
+  transition:all .4s;max-width:420px;
+}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--sky);position:relative;flex-shrink:0}
+.status-dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--sky);animation:ripple 1.8s ease-out infinite}
+@keyframes ripple{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.status-pill.busy{color:var(--cyan);border-color:var(--line-strong);background:rgba(34,211,238,.09)}
+.status-pill.done{color:#34D399;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
+.status-pill.done .status-dot{background:#34D399}
+.status-pill.done .status-dot::after{border-color:#34D399}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.icon-btn{
+  height:38px;min-width:38px;padding:0 12px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);
+  border-radius:10px;color:var(--muted);font-size:12.5px;cursor:pointer;
+  transition:all .25s;font-family:inherit;
+}
+.icon-btn:hover{border-color:var(--line-strong);color:var(--txt);box-shadow:0 0 16px rgba(34,211,238,.12)}
+.user-chip{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 6px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:pointer;transition:all .25s}
+.user-chip:hover{border-color:var(--line-strong)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#04121C}
+.user-chip span{font-size:12.5px;color:var(--muted)}
+.btn-primary{
+  height:38px;padding:0 20px;border:none;border-radius:10px;
+  background:var(--grad);color:#04121C;font-weight:700;font-size:13px;
+  cursor:pointer;letter-spacing:.5px;position:relative;overflow:hidden;
+  box-shadow:0 4px 20px rgba(34,211,238,.28);
+  transition:all .25s;font-family:inherit;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(34,211,238,.42)}
+.btn-primary::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:sheen 3.2s ease-in-out infinite}
+@keyframes sheen{0%,60%{left:-80%}100%{left:160%}}
+
+/* 布局 */
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:312px 1fr;gap:22px;padding:24px 28px 40px;max-width:1560px;margin:0 auto}
+
+/* 玻璃卡片 */
+.glass{
+  background:var(--panel);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  position:relative;
+}
+.corner{position:absolute;width:14px;height:14px;pointer-events:none;opacity:.55}
+.corner.tl{top:-1px;left:-1px;border-top:1.5px solid var(--cyan);border-left:1.5px solid var(--cyan);border-top-left-radius:var(--radius)}
+.corner.tr{top:-1px;right:-1px;border-top:1.5px solid var(--cyan);border-right:1.5px solid var(--cyan);border-top-right-radius:var(--radius)}
+.corner.bl{bottom:-1px;left:-1px;border-bottom:1.5px solid var(--cyan);border-left:1.5px solid var(--cyan);border-bottom-left-radius:var(--radius)}
+.corner.br{bottom:-1px;right:-1px;border-bottom:1.5px solid var(--cyan);border-right:1.5px solid var(--cyan);border-bottom-right-radius:var(--radius)}
+
+/* 侧栏 */
+aside{display:flex;flex-direction:column;gap:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}
+.card-title{font-size:14px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:9px}
+.card-title::before{content:'';width:3px;height:14px;background:var(--grad);border-radius:2px;box-shadow:0 0 8px rgba(34,211,238,.6)}
+.ghost-btn{
+  padding:6px 13px;border-radius:8px;border:1px solid var(--line-strong);
+  background:rgba(34,211,238,.06);color:var(--cyan);font-size:12px;cursor:pointer;
+  transition:all .25s;font-family:inherit;
+}
+.ghost-btn:hover{background:rgba(34,211,238,.14);box-shadow:0 0 14px rgba(34,211,238,.18)}
+
+/* 工作流步骤条 */
+.steps{padding:20px 20px 22px;display:flex;flex-direction:column}
+.step{display:flex;gap:15px;cursor:pointer;position:relative;padding-bottom:26px}
+.step:last-child{padding-bottom:0}
+.step-rail{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.step-node{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-num);font-size:15px;font-weight:700;
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(130,150,176,.28);
+  color:var(--muted);transition:all .35s;position:relative;z-index:1;
+}
+.step-line{width:2px;flex:1;margin:4px 0;background:rgba(130,150,176,.18);border-radius:2px;position:relative;overflow:hidden}
+.step-line::after{content:'';position:absolute;inset:0;background:var(--grad);transform:scaleY(0);transform-origin:top;transition:transform .5s ease}
+.step.done .step-line::after{transform:scaleY(1)}
+.step-body{padding-top:6px}
+.step-name{font-size:13.5px;font-weight:600;color:var(--muted);transition:color .3s}
+.step-desc{font-size:11px;color:var(--muted2);margin-top:3px}
+.step.active .step-node{
+  background:var(--grad);color:#04121C;border-color:transparent;
+  box-shadow:0 0 0 4px rgba(34,211,238,.12),0 0 20px rgba(34,211,238,.45);
+}
+.step.active .step-name{color:var(--txt)}
+.step.done .step-node{background:rgba(34,211,238,.12);border-color:var(--line-strong);color:var(--cyan)}
+
+/* 上传前检查 */
+.check-card{padding-bottom:20px}
+.check-intro{display:flex;gap:12px;padding:16px 20px 14px;align-items:flex-start}
+.shield-box{width:38px;height:38px;border-radius:11px;background:rgba(34,211,238,.1);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 16px rgba(34,211,238,.12)}
+.check-intro h3{font-size:14px;font-weight:700}
+.check-intro p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.tag-label{font-size:11px;color:var(--muted2);letter-spacing:1.5px;padding:0 20px;margin-bottom:9px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 16px}
+.tag{
+  padding:5px 13px;border-radius:999px;font-size:12px;
+  background:rgba(34,211,238,.07);border:1px solid var(--line);
+  color:#9FD9EA;cursor:default;transition:all .25s;
+}
+.tag:hover{border-color:var(--line-strong);background:rgba(34,211,238,.13);box-shadow:0 0 12px rgba(34,211,238,.15);transform:translateY(-1px)}
+.check-list{list-style:none;padding:0 20px;display:flex;flex-direction:column;gap:11px;border-top:1px solid rgba(56,189,248,.08);margin:0 0 2px;padding-top:16px}
+.check-list li{display:flex;gap:10px;font-size:12.5px;color:var(--muted);line-height:1.55;align-items:flex-start}
+.check-ico{width:17px;height:17px;border-radius:50%;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#34D399;font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* 侧栏 CTA */
+.side-cta{display:flex;flex-direction:column;gap:11px}
+.cta-main{
+  display:flex;align-items:center;gap:13px;padding:15px 17px;
+  border:none;border-radius:14px;background:var(--grad);
+  color:#04121C;cursor:pointer;text-align:left;width:100%;
+  box-shadow:0 6px 24px rgba(34,211,238,.26);
+  transition:all .28s;font-family:inherit;position:relative;overflow:hidden;
+}
+.cta-main:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(34,211,238,.4)}
+.cta-main::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:sheen 3.6s ease-in-out infinite}
+.cta-ico{width:36px;height:36px;border-radius:10px;background:rgba(4,18,28,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cta-main b{font-size:13.5px;display:block}
+.cta-main small{font-size:11px;opacity:.75;display:block;margin-top:2px}
+.cta-arrow{margin-left:auto;font-size:18px;font-weight:700}
+.cta-ghost{
+  display:flex;align-items:center;gap:12px;padding:14px 17px;
+  border-radius:14px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);color:var(--muted);
+  cursor:pointer;font-size:13px;transition:all .28s;font-family:inherit;text-align:left;width:100%;
+}
+.cta-ghost:hover{border-color:var(--line-strong);color:var(--cyan);background:rgba(34,211,238,.05)}
+.cta-ghost .cta-arrow{margin-left:auto;color:var(--muted2)}
+
+/* 主区域 */
+main{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+/* Hero */
+.hero{padding:10px 14px;display:flex;align-items:center;gap:30px;overflow:hidden}
+.hero-left{flex:1;min-width:0;position:relative;z-index:2}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 16px;border-radius:999px;
+  background:rgba(69, 83, 85, 0.08);border:1px solid var(--line-strong);
+  font-size:12.5px;color:var(--cyan);letter-spacing:.5px;
+}
+.hero-badge i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.hero-badge em{font-style:normal;color:var(--muted2)}
+.hero h2{font-size:29px;font-weight:800;margin:18px 0 12px;letter-spacing:.5px;line-height:1.35}
+.hero h2 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:13.5px;color:var(--muted);line-height:1.7}
+.hero-metrics{display:flex;gap:26px;margin-top:22px}
+.metric b{font-family:var(--font-num);font-size:22px;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px}
+.metric span{display:block;font-size:11px;color:var(--muted2);margin-top:2px;letter-spacing:.5px}
+.hero-art{width:400px;flex-shrink:0;position:relative}
+.hero-art svg{width:100%;height:auto;display:block}
+#part3d{position:absolute;inset:0;z-index:2;cursor:grab;touch-action:none}
+#part3d:active{cursor:grabbing}
+#part3d canvas{display:block}
+@keyframes scanY{0%{top:-60px;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:105%;opacity:0}}
+
+/* 上传区 */
+.dropzone{
+  padding:52px 30px;text-align:center;cursor:pointer;
+  border:1.5px dashed rgba(56,189,248,.35)!important;
+  background:rgba(10,16,28,.5)!important;
+  transition:all .3s;overflow:hidden;
+}
+.dropzone:hover,.dropzone.dragover{border-color:var(--cyan)!important;border-style:solid!important;background:rgba(34,211,238,.05)!important;box-shadow:0 0 40px rgba(34,211,238,.1) inset}
+.dz-scan{position:absolute;left:0;right:0;height:70px;top:-80px;background:linear-gradient(180deg,transparent,rgba(34,211,238,.1),transparent);animation:scanY 5.5s ease-in-out infinite;pointer-events:none}
+.dz-icon{
+  width:76px;height:76px;margin:0 auto 20px;border-radius:22px;
+  background:rgba(34,211,238,.08);border:1px solid var(--line-strong);
+  display:flex;align-items:center;justify-content:center;position:relative;
+  box-shadow:0 0 30px rgba(34,211,238,.15);
+}
+.dz-icon::before,.dz-icon::after{content:'';position:absolute;border-radius:50%;border:1px solid rgba(34,211,238,.25);animation:ringPulse 3s ease-out infinite}
+.dz-icon::before{inset:-9px}
+.dz-icon::after{inset:-18px;animation-delay:1.5s}
+@keyframes ringPulse{0%{transform:scale(.85);opacity:0}35%{opacity:.8}100%{transform:scale(1.15);opacity:0}}
+.dz-title{font-size:19px;font-weight:700;letter-spacing:.5px}
+.dz-title .hl{color:var(--cyan)}
+.dz-sub{font-size:12.5px;color:var(--muted);margin-top:10px;letter-spacing:.3px}
+.dz-sub b{color:#9FD9EA;font-weight:600}
+.dz-formats{display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap}
+.fmt{font-family:var(--font-num);font-size:11px;font-weight:600;letter-spacing:1px;padding:4px 11px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(130,150,176,.2);color:var(--muted)}
+
+/* 识别进度覆盖层 */
+.dz-progress{position:absolute;inset:0;background:rgba(6,10,18,.92);backdrop-filter:blur(8px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5;border-radius:var(--radius)}
+.dz-progress.show{display:flex}
+.dz-progress .ring{width:64px;height:64px;border-radius:50%;border:2.5px solid rgba(34,211,238,.15);border-top-color:var(--cyan);animation:spin 1s linear infinite;box-shadow:0 0 24px rgba(34,211,238,.2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dz-progress .p-step{font-size:14px;color:var(--cyan);letter-spacing:.5px;min-height:20px}
+.dz-progress .p-bar{width:min(380px,70%);height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.dz-progress .p-bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;box-shadow:0 0 12px rgba(34,211,238,.6);transition:width .4s ease}
+.dz-progress .p-pct{font-family:var(--font-num);font-size:13px;color:var(--muted);letter-spacing:1px}
+
+/* 快捷卡片 */
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.quick-card{display:flex;align-items:center;gap:17px;padding:21px 23px;cursor:pointer;transition:all .3s;overflow:hidden}
+.quick-card::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(34,211,238,.07),transparent 55%);opacity:0;transition:opacity .3s}
+.quick-card:hover{transform:translateY(-3px);border-color:var(--line-strong);box-shadow:0 12px 34px rgba(3,6,12,.5),0 0 24px rgba(34,211,238,.08)}
+.quick-card:hover::before{opacity:1}
+.q-ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(34,211,238,.09);border:1px solid var(--line-strong);box-shadow:0 0 18px rgba(34,211,238,.1)}
+.q-ico.indigo{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.35);box-shadow:0 0 18px rgba(99,102,241,.12)}
+.q-body{flex:1;min-width:0}
+.q-body h4{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:9px}
+.q-body p{font-size:12px;color:var(--muted);margin-top:5px}
+.q-tag{font-size:10.5px;padding:2.5px 9px;border-radius:99px;background:rgba(99,102,241,.14);border:1px solid rgba(99,102,241,.4);color:#A5B4FC;letter-spacing:.5px}
+.q-arrow{color:var(--muted2);font-size:19px;transition:all .3s;flex-shrink:0}
+.quick-card:hover .q-arrow{color:var(--cyan);transform:translateX(4px)}
+
+/* 指南按钮 */
+.guide-btn{
+  align-self:stretch;display:flex;align-items:center;justify-content:center;gap:11px;
+  padding:13px 30px;border-radius:13px;
+  background:rgba(255,255,255,.02);border:1px solid var(--line);
+  color:var(--muted);font-size:13.5px;cursor:pointer;transition:all .28s;font-family:inherit;
+}
+.guide-btn:hover{border-color:var(--line-strong);color:var(--cyan);box-shadow:0 0 20px rgba(34,211,238,.1)}
+.guide-btn svg{transition:transform .3s}
+.guide-btn:hover svg{transform:rotate(180deg)}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translate(-50%,80px);
+  padding:13px 24px;border-radius:12px;z-index:99;
+  background:rgba(8,20,18,.92);border:1px solid rgba(52,211,153,.4);
+  color:#34D399;font-size:13.5px;letter-spacing:.3px;
+  backdrop-filter:blur(10px);box-shadow:0 8px 32px rgba(0,0,0,.5),0 0 20px rgba(52,211,153,.12);
+  opacity:0;transition:all .45s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;
+  display:flex;align-items:center;gap:10px;
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ============ 明亮模式 ============ */
+body.light{
+  --bg:#F1F5FA;
+  --panel:rgba(255,255,255,.74);
+  --line:rgba(18,55,110,.10);
+  --line-strong:rgba(8,145,178,.38);
+  --cyan:#0891B2;
+  --sky:#0284C7;
+  --grad:linear-gradient(135deg,#06B6D4 0%,#3B82F6 50%,#6366F1 100%);
+  --txt:#0D1B2E;
+  --muted:#4C5F7A;
+  --muted2:#8496AD;
+}
+body.light::selection{background:rgba(8,145,178,.18)}
+body.light .bg-grid{
+  background-image:
+    linear-gradient(rgba(37,99,235,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(37,99,235,.05) 1px,transparent 1px),
+    linear-gradient(rgba(37,99,235,.09) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(37,99,235,.09) 1px,transparent 1px);
+}
+body.light .bg-glow{opacity:.3}
+body.light .glass{box-shadow:0 10px 30px rgba(15,40,80,.08)}
+body.light header{background:rgba(255,255,255,.8)}
+body.light ::-webkit-scrollbar-thumb{background:rgba(8,145,178,.25)}
+body.light .icon-btn{background:rgba(13,30,55,.04)}
+body.light .user-chip{background:rgba(13,30,55,.04)}
+body.light .avatar{color:#fff}
+body.light .btn-primary{color:#fff;box-shadow:0 4px 16px rgba(59,130,246,.3)}
+body.light .btn-primary:hover{box-shadow:0 6px 24px rgba(59,130,246,.4)}
+body.light .status-pill{background:rgba(8,145,178,.06)}
+body.light .status-pill.done{color:#059669;border-color:rgba(5,150,105,.3);background:rgba(5,150,105,.06)}
+body.light .status-pill.done .status-dot{background:#059669}
+body.light .status-pill.done .status-dot::after{border-color:#059669}
+body.light .ghost-btn{background:rgba(8,145,178,.07)}
+body.light .step-node{background:#fff;border-color:rgba(76,95,122,.3)}
+body.light .step-line{background:rgba(76,95,122,.18)}
+body.light .step.active .step-node{color:#fff;box-shadow:0 0 0 4px rgba(8,145,178,.12),0 0 18px rgba(8,145,178,.35)}
+body.light .step.done .step-node{background:rgba(8,145,178,.1)}
+body.light .shield-box{background:rgba(8,145,178,.09)}
+body.light .shield-box svg [stroke]{stroke:#0891B2}
+body.light .tag{background:rgba(8,145,178,.07);color:#0E7490}
+body.light .check-ico{color:#059669;background:rgba(5,150,105,.1);border-color:rgba(5,150,105,.35)}
+body.light .cta-main{color:#fff;box-shadow:0 6px 20px rgba(59,130,246,.26)}
+body.light .cta-main:hover{box-shadow:0 10px 28px rgba(59,130,246,.36)}
+body.light .cta-ico{background:rgba(255,255,255,.2)}
+body.light .cta-ico svg path{stroke:#fff}
+body.light .cta-ghost{background:#fff}
+body.light .hero-badge{background:rgba(8,145,178,.07)}
+body.light .dz-scan{background:linear-gradient(180deg,transparent,rgba(8,145,178,.1),transparent);border-top-color:rgba(8,145,178,.3);border-bottom-color:rgba(8,145,178,.3)}
+body.light .dropzone{background:rgba(255,255,255,.55)!important;border-color:rgba(8,145,178,.4)!important}
+body.light .dropzone:hover,body.light .dropzone.dragover{background:rgba(8,145,178,.05)!important;box-shadow:0 0 40px rgba(8,145,178,.08) inset}
+body.light .dz-icon{background:rgba(8,145,178,.08)}
+body.light .dz-icon svg [stroke]{stroke:#0891B2}
+body.light .dz-sub b{color:#0E7490}
+body.light .fmt{background:#fff;border-color:rgba(76,95,122,.25)}
+body.light .dz-progress{background:rgba(244,248,253,.94)}
+body.light .dz-progress .p-bar{background:rgba(13,30,55,.08)}
+body.light .quick-card:hover{box-shadow:0 12px 30px rgba(15,40,80,.12)}
+body.light .q-ico{background:rgba(8,145,178,.08)}
+body.light .q-ico svg [stroke]{stroke:#0891B2}
+body.light .q-ico svg text{fill:#0891B2}
+body.light .q-ico.indigo svg [stroke]{stroke:#4F46E5}
+body.light .q-tag{background:rgba(79,70,229,.1);border-color:rgba(79,70,229,.3);color:#4F46E5}
+body.light .guide-btn{background:#fff}
+body.light .toast{background:rgba(255,255,255,.96);color:#059669;border-color:rgba(5,150,105,.35);box-shadow:0 10px 30px rgba(15,40,80,.15)}
+body.light .toast svg [stroke]{stroke:#059669}
+
+@media (max-width:1180px){
+  .layout{grid-template-columns:1fr}
+  aside{flex-direction:row;flex-wrap:wrap}
+  aside>*{flex:1;min-width:280px}
+  .hero{flex-direction:column}
+  .hero-art{width:100%;max-width:420px}
+  .quick-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow glow-a"></div>
+<div class="bg-glow glow-b"></div>
+<div class="bg-glow glow-c"></div>
+
+<header>
+  <div class="logo">
+    <img class="logo-mark" src="logo.png" alt="AI Bubble Logo">
+    <div class="title-block">
+      <h1>工程图纸 <span class="grad">GD&amp;T</span> 气泡标注工作台</h1>
+      <p>图纸 OCR · GD&amp;T 候选审核 · 气泡编号 · Excel 检测表导出</p>
+    </div>
+  </div>
+
+  <div class="header-status">
+    <div class="status-pill" id="statusPill">
+      <span class="status-dot"></span>
+      <span id="statusText">等待上传图纸</span>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <button class="icon-btn">文 / EN</button>
+    <button class="icon-btn" id="themeBtn" title="切换明亮模式">☀</button>
+    <div class="user-chip">
+      <div class="avatar">调</div>
+      <span>本地调试用户</span>
+      <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#8296B0" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <button class="btn-primary">使用帮助</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <section class="glass">
+      <i class="corner tl"></i><i class="corner br"></i>
+      <div class="card-head">
+        <div class="card-title">工作流程</div>
+        <button class="ghost-btn">+ 新图纸</button>
+      </div>
+      <div class="steps" id="steps">
+        <div class="step active">
+          <div class="step-rail"><div class="step-node">1</div><div class="step-line"></div></div>
+          <div class="step-body"><div class="step-name">选择图纸</div><div class="step-desc">上传 PDF / 图片格式图纸</div></div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-node">2</div><div class="step-line"></div></div>
+          <div class="step-body"><div class="step-name">提取尺寸</div><div class="step-desc">AI 识别尺寸 / 公差 / 形位</div></div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-node">3</div><div class="step-line"></div></div>
+          <div class="step-body"><div class="step-name">气泡标注</div><div class="step-desc">自动生成气泡编号图</div></div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-node">4</div><div class="step-line"></div></div>
+          <div class="step-body"><div class="step-name">核对标注</div><div class="step-desc">逐项核对编号与量具</div></div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-node">5</div></div>
+          <div class="step-body"><div class="step-name">导出 Excel</div><div class="step-desc">生成 FAI 检测报告</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass check-card">
+      <i class="corner tr"></i><i class="corner bl"></i>
+      <div class="check-intro">
+        <div class="shield-box">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 11.3-4.6-1.9-8-6.3-8-11.3V5.5L12 2z" stroke="#22D3EE" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4L15.5 9.5" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h3>上传前检查</h3>
+          <p>清晰、完整的原图能让识别更稳定</p>
+        </div>
+      </div>
+      <div class="tag-label">可识别标注</div>
+      <div class="tags">
+        <span class="tag">尺寸</span><span class="tag">公差</span><span class="tag">形位公差</span><span class="tag">螺纹</span><span class="tag">角度</span>
+      </div>
+      <ul class="check-list">
+        <li><span class="check-ico">✓</span>上传整张图纸，保留尺寸与引线的对应关系</li>
+        <li><span class="check-ico">✓</span>优先使用正向、清晰的原始 PDF 或扫描图</li>
+        <li><span class="check-ico">✓</span>识别完成后，请逐项核对气泡编号与量具</li>
+      </ul>
+    </section>
+
+    <div class="side-cta">
+      <button class="cta-main" onclick="location.href='viewer.html'">
+        <span class="cta-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V9l-6-6z" stroke="#04121C" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 3v6h6" stroke="#04121C" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <span><b>打开示例图纸体验</b><small>一键体验气泡图全流程</small></span>
+        <span class="cta-arrow">›</span>
+      </button>
+      <button class="cta-ghost">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 19V5a2 2 0 012-2h13v16H6.5A2.5 2.5 0 004 19zm0 0A2.5 2.5 0 006.5 21H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        查看图纸上传规范
+        <span class="cta-arrow">→</span>
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <section class="glass hero">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="hero-left">
+        <span class="hero-badge"><i></i>在线工具 · 立即使用 <em>/ 无需安装 · 直接使用</em></span>
+        <h2>选择图纸 · 自动生成<br><span class="grad">气泡图 &amp; 检测表</span></h2>
+        <p class="sub">AI 自动识别尺寸 / 公差 / 直径 / 角度，一键导出专业 Excel FAI 报告</p>
+        <div class="hero-metrics">
+          <div class="metric"><b>6+</b><span>支持文件格式</span></div>
+          <div class="metric"><b>100MB</b><span>单文件上限</span></div>
+          <div class="metric"><b>FAI</b><span>专业检测报告</span></div>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div id="part3d"></div>
+        <svg id="bp2d" viewBox="0 0 520 360" fill="none">
+          <defs>
+            <linearGradient id="bg1" x1="0" y1="0" x2="520" y2="360">
+              <stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#6366F1"/>
+            </linearGradient>
+            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <line x1="108" y1="180" x2="412" y2="180" stroke="#38BDF8" stroke-width=".8" stroke-dasharray="14 5 3 5" opacity=".4"/>
+          <line x1="260" y1="48" x2="260" y2="312" stroke="#38BDF8" stroke-width=".8" stroke-dasharray="14 5 3 5" opacity=".4"/>
+          <rect x="140" y="80" width="240" height="200" rx="16" stroke="#38BDF8" stroke-width="1.6" opacity=".85"/>
+          <circle cx="260" cy="180" r="42" stroke="#38BDF8" stroke-width="1.5" opacity=".85"/>
+          <circle cx="260" cy="180" r="30" stroke="#38BDF8" stroke-width="1" stroke-dasharray="4 4" opacity=".45"/>
+          <circle cx="185" cy="122" r="14" stroke="#38BDF8" stroke-width="1.4" opacity=".8"/>
+          <circle cx="335" cy="122" r="14" stroke="#38BDF8" stroke-width="1.4" opacity=".8"/>
+          <circle cx="185" cy="238" r="14" stroke="#38BDF8" stroke-width="1.4" opacity=".8"/>
+          <circle cx="335" cy="238" r="14" stroke="#38BDF8" stroke-width="1.4" opacity=".8"/>
+          <line x1="160" y1="122" x2="360" y2="122" stroke="#38BDF8" stroke-width=".7" stroke-dasharray="10 4 2 4" opacity=".28"/>
+          <line x1="160" y1="238" x2="360" y2="238" stroke="#38BDF8" stroke-width=".7" stroke-dasharray="10 4 2 4" opacity=".28"/>
+          <line x1="140" y1="300" x2="140" y2="322" stroke="#38BDF8" stroke-width=".9" opacity=".6"/>
+          <line x1="380" y1="300" x2="380" y2="322" stroke="#38BDF8" stroke-width=".9" opacity=".6"/>
+          <line x1="140" y1="316" x2="380" y2="316" stroke="#38BDF8" stroke-width=".9" opacity=".6"/>
+          <path d="M140 316l8-3v6l-8-3zM380 316l-8-3v6l8-3z" fill="#38BDF8" opacity=".75"/>
+          <text x="260" y="310" text-anchor="middle" font-size="13" fill="#7DD3FC" font-family="Rajdhani,sans-serif" font-weight="600" letter-spacing="1">240</text>
+          <line x1="118" y1="80" x2="96" y2="80" stroke="#38BDF8" stroke-width=".9" opacity=".6"/>
+          <line x1="118" y1="280" x2="96" y2="280" stroke="#38BDF8" stroke-width=".9" opacity=".6"/>
+          <line x1="102" y1="80" x2="102" y2="280" stroke="#38BDF8" stroke-width=".9" opacity=".6"/>
+          <path d="M102 80l3 8h-6l3-8zM102 280l-3-8h6l-3 8z" fill="#38BDF8" opacity=".75"/>
+          <text x="88" y="185" text-anchor="middle" font-size="13" fill="#7DD3FC" font-family="Rajdhani,sans-serif" font-weight="600" letter-spacing="1" transform="rotate(-90 88 185)">200</text>
+          <line x1="288" y1="152" x2="360" y2="60" stroke="#22D3EE" stroke-width="1.1" opacity=".9"/>
+          <text x="378" y="56" font-size="13.5" fill="#A5F3FC" font-family="Rajdhani,sans-serif" font-weight="600">Ø84 H7</text>
+          <line x1="360" y1="60" x2="372" y2="60" stroke="#22D3EE" stroke-width="1.1" opacity=".9"/>
+          <line x1="347" y1="110" x2="420" y2="86" stroke="#22D3EE" stroke-width="1.1" opacity=".9"/>
+          <text x="404" y="112" font-size="13.5" fill="#A5F3FC" font-family="Rajdhani,sans-serif" font-weight="600" text-anchor="middle">4×Ø28</text>
+          <g filter="url(#glow)">
+            <circle cx="420" cy="60" r="14" fill="#0B1220" stroke="url(#bg1)" stroke-width="2"/>
+            <text x="420" y="65" text-anchor="middle" font-size="14" fill="#22D3EE" font-family="Rajdhani,sans-serif" font-weight="700">1</text>
+          </g>
+          <g filter="url(#glow)">
+            <circle cx="452" cy="108" r="14" fill="#0B1220" stroke="url(#bg1)" stroke-width="2"/>
+            <text x="452" y="113" text-anchor="middle" font-size="14" fill="#22D3EE" font-family="Rajdhani,sans-serif" font-weight="700">2</text>
+          </g>
+          <g filter="url(#glow)">
+            <circle cx="120" cy="330" r="14" fill="#0B1220" stroke="url(#bg1)" stroke-width="2"/>
+            <text x="120" y="335" text-anchor="middle" font-size="14" fill="#22D3EE" font-family="Rajdhani,sans-serif" font-weight="700">3</text>
+          </g>
+          <line x1="150" y1="322" x2="106" y2="330" stroke="#22D3EE" stroke-width="1.1" opacity=".9"/>
+          <g filter="url(#glow)">
+            <circle cx="62" cy="120" r="14" fill="#0B1220" stroke="url(#bg1)" stroke-width="2"/>
+            <text x="62" y="125" text-anchor="middle" font-size="14" fill="#22D3EE" font-family="Rajdhani,sans-serif" font-weight="700">4</text>
+          </g>
+          <line x1="90" y1="128" x2="76" y2="122" stroke="#22D3EE" stroke-width="1.1" opacity=".9"/>
+          <g stroke="#38BDF8" stroke-width="1" opacity=".5">
+            <line x1="30" y1="40" x2="30" y2="56"/><line x1="22" y1="48" x2="38" y2="48"/>
+            <line x1="486" y1="300" x2="486" y2="316"/><line x1="478" y1="308" x2="494" y2="308"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="glass dropzone" id="dropzone">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="dz-scan"></div>
+      <div class="dz-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M13 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V9l-6-6z" stroke="#22D3EE" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M13 3v6h6" stroke="#22D3EE" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M12 12v6M9 15l3-3 3 3" stroke="#22D3EE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="dz-title">点击或<span class="hl">拖拽文件</span>到此处</div>
+      <div class="dz-sub">支持 <b>PDF、PNG、JPG、TIFF、BMP、WebP</b>，单文件最大 <b>100MB</b></div>
+      <div class="dz-formats">
+        <span class="fmt">PDF</span><span class="fmt">PNG</span><span class="fmt">JPG</span><span class="fmt">TIFF</span><span class="fmt">BMP</span><span class="fmt">WEBP</span>
+      </div>
+      <div class="dz-progress" id="dzProgress">
+        <div class="ring"></div>
+        <div class="p-step" id="pStep">正在解析图纸结构…</div>
+        <div class="p-bar"><i id="pBar"></i></div>
+        <div class="p-pct" id="pPct">0%</div>
+      </div>
+    </section>
+
+    <div class="quick-row">
+      <div class="glass quick-card" onclick="location.href='viewer.html'">
+        <i class="corner tl"></i><i class="corner br"></i>
+        <div class="q-ico">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M13 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V9l-6-6z" stroke="#22D3EE" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 3v6h6" stroke="#22D3EE" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="2.6" stroke="#22D3EE" stroke-width="1.4"/><text x="12" y="16.6" text-anchor="middle" font-size="4.6" fill="#22D3EE" font-weight="700">1</text></svg>
+        </div>
+        <div class="q-body">
+          <h4>使用示例图纸体验</h4>
+          <p>打开示例图纸，立即体验完整识别流程</p>
+        </div>
+        <span class="q-arrow">›</span>
+      </div>
+      <div class="glass quick-card">
+        <i class="corner tr"></i><i class="corner bl"></i>
+        <div class="q-ico indigo">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 012-2h4l2 2.5h8a2 2 0 012 2V17a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" stroke="#A5B4FC" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 11v5M9.5 13.5h5" stroke="#A5B4FC" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="q-body">
+          <h4>历史图纸库 <span class="q-tag">暂无</span></h4>
+          <p>查看当前账号上传过的图纸任务</p>
+        </div>
+        <span class="q-arrow">›</span>
+      </div>
+    </div>
+
+    <button class="guide-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
+      查看完整使用指南
+      <svg width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </main>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#34D399" stroke-width="1.6"/><path d="M8 12.2l2.6 2.6L16 9.5" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="toastText">识别完成，已生成 28 个气泡编号，请核对标注</span>
+</div>
+
+<script>
+var steps = document.querySelectorAll('#steps .step');
+steps.forEach(function(s, i){
+  s.addEventListener('click', function(){
+    steps.forEach(function(el, j){
+      el.classList.toggle('active', j === i);
+      el.classList.toggle('done', j < i);
+      el.querySelector('.step-node').textContent = (j < i) ? '✓' : (j + 1);
+    });
+  });
+});
+
+var dz = document.getElementById('dropzone');
+var prog = document.getElementById('dzProgress');
+var pStep = document.getElementById('pStep');
+var pBar = document.getElementById('pBar');
+var pPct = document.getElementById('pPct');
+var pill = document.getElementById('statusPill');
+var statusText = document.getElementById('statusText');
+var toast = document.getElementById('toast');
+var running = false;
+
+var phaseText = [
+  [0,  '正在解析图纸结构…'],
+  [22, 'OCR 提取尺寸标注…'],
+  [48, '匹配 GD&T 候选…'],
+  [72, '生成气泡编号…'],
+  [92, '准备检测结果…']
+];
+
+function setStatus(state, text){
+  pill.classList.remove('busy','done');
+  if (state) pill.classList.add(state);
+  statusText.textContent = text;
+}
+
+function simulate(){
+  if (running) return;
+  running = true;
+  prog.classList.add('show');
+  setStatus('busy', 'AI 识别中 · flange_plate_v3.pdf');
+  var p = 0;
+  var timer = setInterval(function(){
+    p += Math.random() * 7 + 3;
+    if (p >= 100) p = 100;
+    pBar.style.width = p + '%';
+    pPct.textContent = Math.floor(p) + '%';
+    for (var i = phaseText.length - 1; i >= 0; i--){
+      if (p >= phaseText[i][0]){ pStep.textContent = phaseText[i][1]; break; }
+    }
+    if (p >= 100){
+      clearInterval(timer);
+      setTimeout(function(){
+        prog.classList.remove('show');
+        setStatus('done', '识别完成 · 待核对标注');
+        toast.classList.add('show');
+        steps.forEach(function(el, j){
+          el.classList.toggle('active', j === 3);
+          el.classList.toggle('done', j < 3);
+          el.querySelector('.step-node').textContent = (j < 3) ? '✓' : (j + 1);
+        });
+        setTimeout(function(){ toast.classList.remove('show'); }, 3800);
+        running = false;
+      }, 500);
+    }
+  }, 160);
+}
+
+dz.addEventListener('click', simulate);
+dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', function(){ dz.classList.remove('dragover'); });
+dz.addEventListener('drop', function(e){ e.preventDefault(); dz.classList.remove('dragover'); simulate(); });
+
+/* ---- 明暗主题切换 ---- */
+var themeBtn = document.getElementById('themeBtn');
+function applyTheme(mode){
+  document.body.classList.toggle('light', mode === 'light');
+  themeBtn.textContent = mode === 'light' ? '☾' : '☀';
+  themeBtn.title = mode === 'light' ? '切换深色模式' : '切换明亮模式';
+  try { localStorage.setItem('gdt-theme', mode); } catch(e) {}
+  if (window.setTheme3d) window.setTheme3d(mode);
+}
+themeBtn.addEventListener('click', function(){
+  applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+});
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem('gdt-theme'); } catch(e) {}
+  var fromUrl = new URLSearchParams(location.search).get('theme');
+  var initial = fromUrl || saved;
+  if (initial === 'light') applyTheme('light');
+})();
+</script>
+
+<!-- ============ 3D 蓝图线框零件（Three.js） ============ -->
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const container = document.getElementById('part3d');
+const svgFallback = document.getElementById('bp2d');
+
+try {
+  const W = () => container.clientWidth || 400;
+  const H = () => container.clientHeight || 300;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, W() / H(), 0.1, 500);
+  camera.position.set(0, 36, 108);
+  camera.lookAt(0, -2, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W(), H());
+  container.appendChild(renderer.domElement);
+
+  const CYAN = 0x22d3ee, SKY = 0x38bdf8, INDIGO = 0x6366f1;
+  const group = new THREE.Group();
+  scene.add(group);
+
+  /* ---- 主题材质注册 ---- */
+  const PAL = {
+    dark:  { sky: 0x38bdf8, cyan: 0x22d3ee, indigo: 0x6366f1 },
+    light: { sky: 0x2563eb, cyan: 0x0891b2, indigo: 0x4f46e5 }
+  };
+  const matReg = [];
+  const reg = (m, role) => { m.userData.role = role; matReg.push(m); return m; };
+
+  /* ---- 工具函数 ---- */
+  const edges = (geo, role, opacity) => {
+    const e = new THREE.EdgesGeometry(geo, 14);
+    const m = reg(new THREE.LineBasicMaterial({ color: PAL.dark[role], transparent: true, opacity }), role);
+    return new THREE.LineSegments(e, m);
+  };
+  const ghost = (geo, opacity) => {
+    const m = reg(new THREE.MeshBasicMaterial({ color: PAL.dark.indigo, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }), 'ghost');
+    return new THREE.Mesh(geo, m);
+  };
+  const ring = (r, y, role, opacity, seg = 72) => {
+    const pts = [];
+    for (let i = 0; i <= seg; i++) {
+      const a = i / seg * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+    }
+    const m = reg(new THREE.LineBasicMaterial({ color: PAL.dark[role], transparent: true, opacity }), role);
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m);
+  };
+  const dashed = (a, b, role, opacity) => {
+    const m = reg(new THREE.LineDashedMaterial({ color: PAL.dark[role], dashSize: 2.6, gapSize: 1.8, transparent: true, opacity }), role);
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), m);
+    l.computeLineDistances();
+    return l;
+  };
+
+  /* ---- 法兰零件 ---- */
+  const plate = new THREE.CylinderGeometry(34, 34, 8, 64);
+  group.add(edges(plate, 'sky', 0.9));
+  group.add(ghost(plate, 0.045));
+
+  const bore = new THREE.CylinderGeometry(13, 13, 11, 48, 1, true);
+  group.add(edges(bore, 'cyan', 0.95));
+  group.add(ring(13, 5.5, 'cyan', 0.9));
+  group.add(ring(13, -5.5, 'cyan', 0.45));
+
+  const holeGeo = new THREE.CylinderGeometry(5, 5, 9.5, 24, 1, true);
+  const holePos = [];
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4;
+    const x = Math.cos(a) * 22, z = Math.sin(a) * 22;
+    holePos.push([x, z]);
+    const h = edges(holeGeo, 'sky', 0.85);
+    h.position.set(x, 0, z);
+    group.add(h);
+    const hr = ring(5, 4.8, 'sky', 0.75, 32);
+    hr.position.set(x, 0, z);
+    group.add(hr);
+    const hr2 = ring(5, -4.8, 'sky', 0.35, 32);
+    hr2.position.set(x, 0, z);
+    group.add(hr2);
+  }
+
+  /* 中心线（虚线，图纸语言） */
+  group.add(dashed(new THREE.Vector3(-48, 0, 0), new THREE.Vector3(48, 0, 0), 'sky', 0.32));
+  group.add(dashed(new THREE.Vector3(0, 0, -48), new THREE.Vector3(0, 0, 48), 'sky', 0.32));
+  group.add(dashed(new THREE.Vector3(0, -16, 0), new THREE.Vector3(0, 22, 0), 'sky', 0.28));
+
+  /* 极坐标网格底座（随主题重建） */
+  let grid = null;
+  const buildGrid = (mode) => {
+    if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+    const c1 = mode === 'light' ? 0x8ba3c4 : PAL.dark.sky;
+    const c2 = mode === 'light' ? 0xa5b0f0 : PAL.dark.indigo;
+    grid = new THREE.PolarGridHelper(54, 12, 6, 72, c1, c2);
+    grid.material.transparent = true;
+    grid.material.opacity = mode === 'light' ? 0.22 : 0.12;
+    grid.position.y = -18;
+    scene.add(grid);
+  };
+  buildGrid('dark');
+
+  /* ---- 3D 气泡标注 ---- */
+  const bubbleTexture = (num, mode) => {
+    const light = mode === 'light';
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 128, 128);
+    if (light) { g.addColorStop(0, '#0891b2'); g.addColorStop(1, '#4f46e5'); }
+    else { g.addColorStop(0, '#22d3ee'); g.addColorStop(1, '#6366f1'); }
+    ctx.beginPath(); ctx.arc(64, 64, 50, 0, Math.PI * 2);
+    ctx.fillStyle = light ? 'rgba(255,255,255,.96)' : 'rgba(7,14,26,.94)';
+    ctx.fill();
+    ctx.lineWidth = 7; ctx.strokeStyle = g; ctx.stroke();
+    ctx.fillStyle = light ? '#0e7490' : '#8ff4ff';
+    ctx.font = '700 60px Rajdhani, Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(num, 64, 67);
+    const t = new THREE.CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  };
+
+  const bubbleDefs = [
+    { n: '1', anchor: new THREE.Vector3(0, 6, 10),  pos: new THREE.Vector3(22, 26, 16) },
+    { n: '2', anchor: new THREE.Vector3(holePos[0][0], 5, holePos[0][1]), pos: new THREE.Vector3(40, 12, -2) },
+    { n: '3', anchor: new THREE.Vector3(-32, 0, 6), pos: new THREE.Vector3(-42, 12, 14) },
+    { n: '4', anchor: new THREE.Vector3(-6, -5, 0), pos: new THREE.Vector3(-18, -26, 20) }
+  ];
+  const bubbles = [], leaders = [];
+  bubbleDefs.forEach(d => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTexture(d.n, 'dark'), transparent: true, depthWrite: false }));
+    sp.userData.n = d.n;
+    sp.position.copy(d.pos);
+    sp.scale.set(9.5, 9.5, 1);
+    group.add(sp); bubbles.push(sp);
+    const line = dashed(d.anchor, d.pos, 'cyan', 0.55);
+    group.add(line); leaders.push(line);
+  });
+
+  /* ---- 扫描扩散环 ---- */
+  const scanRing = ring(1, -17.5, 'cyan', 0.6, 96);
+  scanRing.material.blending = THREE.AdditiveBlending;
+  scene.add(scanRing);
+
+  /* ---- 交互：拖拽旋转 + 自动旋转 ---- */
+  let dragging = false, px = 0, py = 0;
+  let tilt = 0.22, tiltTarget = 0.22;
+  group.rotation.x = tilt;
+  container.addEventListener('pointerdown', e => {
+    dragging = true; px = e.clientX; py = e.clientY;
+    container.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = e.clientX; py = e.clientY;
+    group.rotation.y += dx * 0.01;
+    tiltTarget = Math.max(-0.35, Math.min(0.85, tiltTarget + dy * 0.006));
+  });
+  window.addEventListener('pointerup', () => dragging = false);
+
+  /* ---- 动画循环 ---- */
+  const clock = new THREE.Clock();
+  (function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    if (!dragging) group.rotation.y += 0.005;
+    tilt += (tiltTarget - tilt) * 0.08;
+    group.rotation.x = tilt;
+    bubbles.forEach((b, i) => {
+      b.position.y = bubbleDefs[i].pos.y + Math.sin(t * 1.4 + i * 1.7) * 1.1;
+      const p = leaders[i].geometry.attributes.position;
+      p.setXYZ(1, b.position.x, b.position.y, b.position.z);
+      p.needsUpdate = true;
+    });
+    const s = (t * 0.32) % 1;
+    const r = 4 + s * 48;
+    scanRing.scale.set(r, 1, r);
+    scanRing.material.opacity = 0.5 * (1 - s);
+    renderer.render(scene, camera);
+  })();
+
+  window.addEventListener('resize', () => {
+    if (!W() || !H()) return;
+    camera.aspect = W() / H();
+    camera.updateProjectionMatrix();
+    renderer.setSize(W(), H());
+  });
+
+  /* ---- 主题切换 ---- */
+  const setTheme3d = (mode) => {
+    const p = PAL[mode] || PAL.dark;
+    matReg.forEach(m => {
+      const role = m.userData.role;
+      if (role === 'ghost') {
+        if (mode === 'light') {
+          m.color.setHex(0x93c5fd);
+          m.blending = THREE.NormalBlending;
+          m.opacity = 0.38;
+        } else {
+          m.color.setHex(PAL.dark.indigo);
+          m.blending = THREE.AdditiveBlending;
+          m.opacity = 0.045;
+        }
+        m.needsUpdate = true;
+        return;
+      }
+      if (p[role] !== undefined) m.color.setHex(p[role]);
+    });
+    bubbles.forEach(b => {
+      const old = b.material.map;
+      b.material.map = bubbleTexture(b.userData.n, mode);
+      b.material.needsUpdate = true;
+      if (old) old.dispose();
+    });
+    buildGrid(mode);
+  };
+  window.setTheme3d = setTheme3d;
+  if (document.body.classList.contains('light')) setTheme3d('light');
+
+  /* 3D 就绪：隐藏 2D 降级图 */
+  svgFallback.style.visibility = 'hidden';
+} catch (err) {
+  /* WebGL / 网络不可用 → 保留 2D 示意图 */
+  console.warn('3D 初始化失败，使用 2D 示意图', err);
+}
+</script>
+</body>
+</html>

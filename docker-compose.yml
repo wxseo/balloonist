@@ -1,0 +1,95 @@
+services:
+  drawing-ocr:
+    build:
+      context: .
+      args:
+        APT_MIRROR: ${APT_MIRROR:-}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+    container_name: drawing-ocr
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
+    environment:
+      - DEPLOYMENT_EDITION
+      - APP_EXTENSION_MODULE
+      - AUTH_REQUIRED
+      - AUTH_MODE
+      - API_KEY
+      - DEFAULT_OCR_PROVIDER
+      - RECOGNITION_ENGINE
+      - QUALITY_GATE_GREEN_THRESHOLD
+      - QUALITY_GATE_YELLOW_THRESHOLD
+      - VLM_BASE_URL
+      - VLM_API_KEY
+      - VLM_MODEL
+      - JOB_EXECUTION_BACKEND
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+    restart: unless-stopped
+
+  worker-gpu:
+    profiles: ["vnext"]
+    build: .
+    command: celery -A app.tasks.celery_app worker --loglevel=INFO --queues=gpu --concurrency=1
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
+    environment:
+      - JOB_EXECUTION_BACKEND=celery
+      - CELERY_BROKER_URL=${CELERY_BROKER_URL:-redis://redis:6379/0}
+      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      - DETECTOR_DEVICE=${DETECTOR_DEVICE:-gpu:0}
+      - DATABASE_URL=${DATABASE_URL:-postgresql://drawing_ocr:drawing_ocr_change_me@postgres:5432/drawing_ocr}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT:-minio:9000}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-drawing_ocr}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-drawing_ocr_change_me}
+      - MINIO_BUCKET=${MINIO_BUCKET:-drawing-ocr}
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+    depends_on:
+      - redis
+      - minio
+    restart: unless-stopped
+
+  redis:
+    profiles: ["vnext"]
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  postgres:
+    profiles: ["vnext"]
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=drawing_ocr
+      - POSTGRES_USER=drawing_ocr
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-drawing_ocr_change_me}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  minio:
+    profiles: ["vnext"]
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-drawing_ocr}
+      - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-drawing_ocr_change_me}
+    volumes:
+      - minio-data:/data
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  postgres-data:
+  minio-data:

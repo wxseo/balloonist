@@ -1,0 +1,26 @@
+# Open-Core lightweight runtime dependencies (100% offline capable)
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20
+pydantic==2.10.4
+pypdfium2==5.12.1
+pdfplumber==0.11.8
+PyMuPDF>=1.24.0
+ezdxf>=1.3.0
+rapidocr-onnxruntime>=1.4.0
+opencv-python-headless>=4.9.0
+pillow==11.1.0
+openpyxl==3.1.5
+pytest==8.3.4
+httpx>=0.27.0
+
+# Optional high-accuracy local PaddleOCR (install via: pip install -e ".[paddle]")
+# paddleocr==3.6.0
+# paddlepaddle==3.2.2
+# paddlex==3.6.1
+
+# Optional distributed SaaS worker stack (install via: pip install -e ".[worker]")
+# celery==5.5.3
+# redis==6.4.0
+# minio==7.2.16
+# psycopg[binary]==3.2.10

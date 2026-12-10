@@ -1,0 +1,19 @@
+[
+  {
+    "name": "dimension_callout",
+    "color": "#3B82F6",
+    "type": "rectangle",
+    "attributes": [
+      {"name": "subtype", "mutable": true, "input_type": "select", "values": ["linear", "diameter", "radius", "angle", "quantity", "hole", "thread", "tolerance", "fit", "basic", "reference", "other"]},
+      {"name": "raw_text", "mutable": true, "input_type": "text", "values": []},
+      {"name": "normalized_text", "mutable": true, "input_type": "text", "values": []},
+      {"name": "source_family", "mutable": false, "input_type": "text", "values": []},
+      {"name": "review_status", "mutable": true, "input_type": "select", "values": ["confirmed", "needs_review", "rejected"]}
+    ]
+  },
+  {"name": "gdt_frame", "color": "#8B5CF6", "type": "rectangle", "attributes": [{"name": "subtype", "mutable": true, "input_type": "select", "values": ["gdt", "other"]}, {"name": "raw_text", "mutable": true, "input_type": "text", "values": []}]},
+  {"name": "surface_roughness", "color": "#F59E0B", "type": "rectangle", "attributes": [{"name": "subtype", "mutable": true, "input_type": "select", "values": ["surface_roughness", "other"]}, {"name": "raw_text", "mutable": true, "input_type": "text", "values": []}]},
+  {"name": "note_block", "color": "#10B981", "type": "rectangle", "attributes": [{"name": "subtype", "mutable": true, "input_type": "select", "values": ["technical_requirement", "process_note", "inspection_note", "other"]}, {"name": "raw_text", "mutable": true, "input_type": "text", "values": []}]},
+  {"name": "datum_feature", "color": "#EC4899", "type": "rectangle", "attributes": [{"name": "subtype", "mutable": true, "input_type": "select", "values": ["datum_feature", "other"]}]},
+  {"name": "title_block", "color": "#64748B", "type": "rectangle", "attributes": [{"name": "subtype", "mutable": true, "input_type": "select", "values": ["title_block", "other"]}, {"name": "raw_text", "mutable": true, "input_type": "text", "values": []}]}
+]

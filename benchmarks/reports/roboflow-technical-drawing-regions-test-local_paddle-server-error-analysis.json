@@ -1,0 +1,3481 @@
+{
+  "schema_version": "1.0",
+  "dataset": "roboflow-technical-drawing-regions",
+  "provider": "local_paddle",
+  "split": "test",
+  "generated_at": "2026-08-30T12:06:51.878277+00:00",
+  "iou_threshold": 0.5,
+  "method_note": "Failure reasons are evidence-based heuristics using predictions, OCR Raw, and GD&T Candidates. They identify the failing pipeline stage but are not additional human annotations.",
+  "sample_count": 20,
+  "truth_count": 283,
+  "prediction_count": 174,
+  "true_positive_count": 30,
+  "false_negative_count": 253,
+  "false_positive_count": 144,
+  "reason_counts": {
+    "bbox_mismatch": 21,
+    "category_mismatch": 4,
+    "ocr_not_detected": 24,
+    "region_not_proposed": 3,
+    "rule_filtered": 114,
+    "timeout": 87
+  },
+  "reason_detail_counts": {
+    "bbox_mismatch": 21,
+    "category_mismatch": 4,
+    "ocr_not_detected": 24,
+    "region_not_proposed": 3,
+    "rule_no_candidate": 113,
+    "rule_rejected_candidate": 1,
+    "timeout": 87
+  },
+  "category_truth_counts": {
+    "dimension_region": 233,
+    "gdt_region": 5,
+    "note": 5,
+    "part_type": 1,
+    "surface_roughness": 13,
+    "table": 9,
+    "thread_callout": 3,
+    "tolerance_region": 14
+  },
+  "category_reason_counts": {
+    "dimension_region": {
+      "bbox_mismatch": 16,
+      "category_mismatch": 2,
+      "ocr_not_detected": 23,
+      "rule_filtered": 99,
+      "timeout": 70
+    },
+    "gdt_region": {
+      "category_mismatch": 1
+    },
+    "note": {
+      "bbox_mismatch": 1,
+      "rule_filtered": 3,
+      "timeout": 1
+    },
+    "part_type": {
+      "rule_filtered": 1
+    },
+    "surface_roughness": {
+      "ocr_not_detected": 1,
+      "rule_filtered": 7,
+      "timeout": 5
+    },
+    "table": {
+      "region_not_proposed": 3,
+      "timeout": 3
+    },
+    "thread_callout": {
+      "category_mismatch": 1,
+      "rule_filtered": 1,
+      "timeout": 1
+    },
+    "tolerance_region": {
+      "bbox_mismatch": 4,
+      "rule_filtered": 3,
+      "timeout": 7
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7",
+      "source_split": "test",
+      "image": "images/test/342555115424183841_jpeg.rf.a1cd9f099f40be3c9a9467909b0563e7.jpg",
+      "overlay": "overlays/test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7.jpg",
+      "truth_count": 17,
+      "prediction_count": 20,
+      "true_positive_count": 2,
+      "false_negative_count": 15,
+      "false_positive_count": 18,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 1,
+        "category_mismatch": 1,
+        "rule_filtered": 13
+      },
+      "errors": [
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:47",
+          "category": "dimension_region",
+          "bbox": [
+            192.25,
+            555.5,
+            208.75,
+            565.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 72"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:48",
+          "category": "dimension_region",
+          "bbox": [
+            192.25,
+            537.5,
+            206.75,
+            548.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 10"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:49",
+          "category": "dimension_region",
+          "bbox": [
+            472.25,
+            555.25,
+            487.75,
+            566.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 35"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:50",
+          "category": "dimension_region",
+          "bbox": [
+            562.25,
+            507.75,
+            573.75,
+            517.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 6"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:51",
+          "category": "dimension_region",
+          "bbox": [
+            545.5,
+            479.0,
+            554.5,
+            486.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 5"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:52",
+          "category": "dimension_region",
+          "bbox": [
+            455.25,
+            473.5,
+            472.75,
+            489.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 600"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:54",
+          "category": "dimension_region",
+          "bbox": [
+            349.0,
+            445.5,
+            365.0,
+            463.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: S"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:55",
+          "category": "dimension_region",
+          "bbox": [
+            327.0,
+            501.25,
+            338.0,
+            513.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 10"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:56",
+          "category": "dimension_region",
+          "bbox": [
+            561.75,
+            381.0,
+            574.25,
+            399.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 012"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:57",
+          "category": "dimension_region",
+          "bbox": [
+            586.5,
+            379.5,
+            600.5,
+            399.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 000, 030"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:58",
+          "category": "dimension_region",
+          "bbox": [
+            104.0,
+            344.0,
+            128.0,
+            360.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.422"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:59",
+          "category": "dimension_region",
+          "bbox": [
+            190.75,
+            306.25,
+            208.25,
+            315.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 30"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:60",
+          "category": "dimension_region",
+          "bbox": [
+            344.75,
+            269.0,
+            382.25,
+            280.0
+          ],
+          "reason": "category_mismatch",
+          "detail": "tolerance_region"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:61",
+          "category": "dimension_region",
+          "bbox": [
+            191.5,
+            285.5,
+            208.5,
+            295.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 48"
+        },
+        {
+          "truth_id": "test-00003-342555115424183841_jpeg-rf-a1cd9f099f40be3c9a9467909b0563e7:62",
+          "category": "dimension_region",
+          "bbox": [
+            38.5,
+            219.0,
+            49.5,
+            230.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 23"
+        }
+      ]
+    },
+    {
+      "sample_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4",
+      "source_split": "test",
+      "image": "images/test/ind_jpeg.rf.1d038a5e6071c2af869ab38d0f9d0cf4.jpg",
+      "overlay": "overlays/test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4.jpg",
+      "truth_count": 16,
+      "prediction_count": 4,
+      "true_positive_count": 0,
+      "false_negative_count": 16,
+      "false_positive_count": 4,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 1,
+        "ocr_not_detected": 3,
+        "region_not_proposed": 1,
+        "rule_filtered": 11
+      },
+      "errors": [
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:63",
+          "category": "dimension_region",
+          "bbox": [
+            48.5,
+            237.0,
+            73.5,
+            253.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:64",
+          "category": "dimension_region",
+          "bbox": [
+            42.0,
+            307.0,
+            64.0,
+            326.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:65",
+          "category": "dimension_region",
+          "bbox": [
+            224.25,
+            356.75,
+            239.75,
+            366.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 40"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:66",
+          "category": "dimension_region",
+          "bbox": [
+            174.75,
+            375.5,
+            197.25,
+            385.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 100"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:67",
+          "category": "dimension_region",
+          "bbox": [
+            367.5,
+            229.0,
+            390.5,
+            244.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:68",
+          "category": "dimension_region",
+          "bbox": [
+            34.75,
+            506.0,
+            47.25,
+            519.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 8"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:69",
+          "category": "dimension_region",
+          "bbox": [
+            220.5,
+            416.75,
+            244.5,
+            436.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 12"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:70",
+          "category": "dimension_region",
+          "bbox": [
+            300.5,
+            422.0,
+            324.5,
+            438.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.280"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:71",
+          "category": "dimension_region",
+          "bbox": [
+            352.5,
+            486.25,
+            365.5,
+            496.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 5"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:72",
+          "category": "dimension_region",
+          "bbox": [
+            373.25,
+            479.25,
+            384.75,
+            492.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 3"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:73",
+          "category": "dimension_region",
+          "bbox": [
+            373.0,
+            513.25,
+            386.0,
+            526.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 25"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:74",
+          "category": "dimension_region",
+          "bbox": [
+            442.25,
+            407.0,
+            456.75,
+            417.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 12"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:75",
+          "category": "dimension_region",
+          "bbox": [
+            493.0,
+            406.75,
+            507.0,
+            417.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 54"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:76",
+          "category": "dimension_region",
+          "bbox": [
+            544.0,
+            406.75,
+            557.0,
+            417.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 12"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:77",
+          "category": "dimension_region",
+          "bbox": [
+            599.0,
+            481.75,
+            611.0,
+            493.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 8"
+        },
+        {
+          "truth_id": "test-00004-ind_jpeg-rf-1d038a5e6071c2af869ab38d0f9d0cf4:78",
+          "category": "table",
+          "bbox": [
+            133.75,
+            584.75,
+            626.25,
+            630.25
+          ],
+          "reason": "region_not_proposed",
+          "detail": "no matching layout proposal"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00002-412S-Zda51L_jpg-rf-a55c7b3e333ad5b398e80ed86405ffcd",
+      "source_split": "train",
+      "image": "images/train/412S-Zda51L_jpg.rf.a55c7b3e333ad5b398e80ed86405ffcd.jpg",
+      "overlay": "overlays/train-00002-412S-Zda51L_jpg-rf-a55c7b3e333ad5b398e80ed86405ffcd.jpg",
+      "truth_count": 1,
+      "prediction_count": 1,
+      "true_positive_count": 0,
+      "false_negative_count": 1,
+      "false_positive_count": 1,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 1
+      },
+      "errors": [
+        {
+          "truth_id": "train-00002-412S-Zda51L_jpg-rf-a55c7b3e333ad5b398e80ed86405ffcd:55",
+          "category": "dimension_region",
+          "bbox": [
+            6.75,
+            480.25,
+            634.25,
+            571.75
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.162"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45",
+      "source_split": "train",
+      "image": "images/train/indir-2-_jpeg.rf.f5381454047e37faeae8c4ee1aedec45.jpg",
+      "overlay": "overlays/train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45.jpg",
+      "truth_count": 15,
+      "prediction_count": 25,
+      "true_positive_count": 1,
+      "false_negative_count": 14,
+      "false_positive_count": 24,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 1,
+        "ocr_not_detected": 3,
+        "region_not_proposed": 1,
+        "rule_filtered": 9
+      },
+      "errors": [
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:56",
+          "category": "table",
+          "bbox": [
+            132.5,
+            584.25,
+            624.5,
+            628.75
+          ],
+          "reason": "region_not_proposed",
+          "detail": "no matching layout proposal"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:57",
+          "category": "dimension_region",
+          "bbox": [
+            256.5,
+            230.75,
+            276.5,
+            241.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 100"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:58",
+          "category": "dimension_region",
+          "bbox": [
+            62.25,
+            266.0,
+            84.75,
+            285.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:59",
+          "category": "dimension_region",
+          "bbox": [
+            200.5,
+            277.75,
+            241.5,
+            301.25
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:60",
+          "category": "dimension_region",
+          "bbox": [
+            418.75,
+            312.75,
+            433.25,
+            327.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: S"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:61",
+          "category": "dimension_region",
+          "bbox": [
+            43.75,
+            345.25,
+            66.25,
+            370.75
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.443"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:62",
+          "category": "dimension_region",
+          "bbox": [
+            143.0,
+            390.5,
+            160.0,
+            403.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 32"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:63",
+          "category": "dimension_region",
+          "bbox": [
+            289.75,
+            393.0,
+            306.25,
+            404.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 30"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:64",
+          "category": "dimension_region",
+          "bbox": [
+            344.75,
+            391.75,
+            358.25,
+            403.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 20"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:65",
+          "category": "dimension_region",
+          "bbox": [
+            509.75,
+            395.5,
+            538.25,
+            408.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: (40)"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:66",
+          "category": "dimension_region",
+          "bbox": [
+            32.75,
+            436.5,
+            49.25,
+            448.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:67",
+          "category": "dimension_region",
+          "bbox": [
+            34.5,
+            484.75,
+            47.5,
+            505.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 88"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:68",
+          "category": "dimension_region",
+          "bbox": [
+            202.0,
+            483.5,
+            219.0,
+            494.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 12"
+        },
+        {
+          "truth_id": "train-00003-indir-2-_jpeg-rf-f5381454047e37faeae8c4ee1aedec45:69",
+          "category": "dimension_region",
+          "bbox": [
+            397.0,
+            524.25,
+            411.0,
+            535.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 12"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00017-41gC6wnD8UL_jpg-rf-feb0054c4796c88fc48d9b8e74a95376",
+      "source_split": "train",
+      "image": "images/train/41gC6wnD8UL_jpg.rf.feb0054c4796c88fc48d9b8e74a95376.jpg",
+      "overlay": "overlays/train-00017-41gC6wnD8UL_jpg-rf-feb0054c4796c88fc48d9b8e74a95376.jpg",
+      "truth_count": 2,
+      "prediction_count": 2,
+      "true_positive_count": 0,
+      "false_negative_count": 2,
+      "false_positive_count": 2,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 2
+      },
+      "errors": [
+        {
+          "truth_id": "train-00017-41gC6wnD8UL_jpg-rf-feb0054c4796c88fc48d9b8e74a95376:181",
+          "category": "dimension_region",
+          "bbox": [
+            522.0,
+            163.0,
+            640.0,
+            482.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.073"
+        },
+        {
+          "truth_id": "train-00017-41gC6wnD8UL_jpg-rf-feb0054c4796c88fc48d9b8e74a95376:182",
+          "category": "dimension_region",
+          "bbox": [
+            0.25,
+            468.0,
+            536.75,
+            538.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.085"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00019-413sUKKlyLL_jpg-rf-64273aa2b24ce885bb044414d5fa6534",
+      "source_split": "train",
+      "image": "images/train/413sUKKlyLL_jpg.rf.64273aa2b24ce885bb044414d5fa6534.jpg",
+      "overlay": "overlays/train-00019-413sUKKlyLL_jpg-rf-64273aa2b24ce885bb044414d5fa6534.jpg",
+      "truth_count": 3,
+      "prediction_count": 2,
+      "true_positive_count": 0,
+      "false_negative_count": 3,
+      "false_positive_count": 2,
+      "processing_error": null,
+      "reason_counts": {
+        "rule_filtered": 3
+      },
+      "errors": [
+        {
+          "truth_id": "train-00019-413sUKKlyLL_jpg-rf-64273aa2b24ce885bb044414d5fa6534:185",
+          "category": "dimension_region",
+          "bbox": [
+            497.5,
+            344.0,
+            558.5,
+            391.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: I3}cm"
+        },
+        {
+          "truth_id": "train-00019-413sUKKlyLL_jpg-rf-64273aa2b24ce885bb044414d5fa6534:186",
+          "category": "dimension_region",
+          "bbox": [
+            65.75,
+            135.25,
+            236.25,
+            388.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 20cm"
+        },
+        {
+          "truth_id": "train-00019-413sUKKlyLL_jpg-rf-64273aa2b24ce885bb044414d5fa6534:187",
+          "category": "dimension_region",
+          "bbox": [
+            96.5,
+            412.5,
+            438.5,
+            527.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 18cm"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00025-41iqGXFBkvS_jpg-rf-fefa70456ffc13877168994699f3cfa0",
+      "source_split": "train",
+      "image": "images/train/41iqGXFBkvS_jpg.rf.fefa70456ffc13877168994699f3cfa0.jpg",
+      "overlay": "overlays/train-00025-41iqGXFBkvS_jpg-rf-fefa70456ffc13877168994699f3cfa0.jpg",
+      "truth_count": 3,
+      "prediction_count": 3,
+      "true_positive_count": 0,
+      "false_negative_count": 3,
+      "false_positive_count": 3,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 2,
+        "rule_filtered": 1
+      },
+      "errors": [
+        {
+          "truth_id": "train-00025-41iqGXFBkvS_jpg-rf-fefa70456ffc13877168994699f3cfa0:243",
+          "category": "dimension_region",
+          "bbox": [
+            461.5,
+            143.5,
+            605.5,
+            355.5
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.127"
+        },
+        {
+          "truth_id": "train-00025-41iqGXFBkvS_jpg-rf-fefa70456ffc13877168994699f3cfa0:244",
+          "category": "dimension_region",
+          "bbox": [
+            14.25,
+            248.0,
+            291.75,
+            520.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 5.9in/15cm"
+        },
+        {
+          "truth_id": "train-00025-41iqGXFBkvS_jpg-rf-fefa70456ffc13877168994699f3cfa0:245",
+          "category": "dimension_region",
+          "bbox": [
+            319.25,
+            361.75,
+            577.75,
+            530.25
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.092"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00028-41GQIfxieHL_jpg-rf-742503fe66bf1460ac8ccc98dd9c6f04",
+      "source_split": "train",
+      "image": "images/train/41GQIfxieHL_jpg.rf.742503fe66bf1460ac8ccc98dd9c6f04.jpg",
+      "overlay": "overlays/train-00028-41GQIfxieHL_jpg-rf-742503fe66bf1460ac8ccc98dd9c6f04.jpg",
+      "truth_count": 2,
+      "prediction_count": 3,
+      "true_positive_count": 0,
+      "false_negative_count": 2,
+      "false_positive_count": 3,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 2
+      },
+      "errors": [
+        {
+          "truth_id": "train-00028-41GQIfxieHL_jpg-rf-742503fe66bf1460ac8ccc98dd9c6f04:250",
+          "category": "dimension_region",
+          "bbox": [
+            162.75,
+            141.0,
+            211.25,
+            530.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.186"
+        },
+        {
+          "truth_id": "train-00028-41GQIfxieHL_jpg-rf-742503fe66bf1460ac8ccc98dd9c6f04:251",
+          "category": "dimension_region",
+          "bbox": [
+            213.75,
+            119.0,
+            436.25,
+            147.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.452"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00030-413dqkOFEML_jpg-rf-bf1314266a52824aa1884b0c13e8d017",
+      "source_split": "train",
+      "image": "images/train/413dqkOFEML_jpg.rf.bf1314266a52824aa1884b0c13e8d017.jpg",
+      "overlay": "overlays/train-00030-413dqkOFEML_jpg-rf-bf1314266a52824aa1884b0c13e8d017.jpg",
+      "truth_count": 4,
+      "prediction_count": 5,
+      "true_positive_count": 1,
+      "false_negative_count": 3,
+      "false_positive_count": 4,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 2,
+        "rule_filtered": 1
+      },
+      "errors": [
+        {
+          "truth_id": "train-00030-413dqkOFEML_jpg-rf-bf1314266a52824aa1884b0c13e8d017:283",
+          "category": "dimension_region",
+          "bbox": [
+            129.75,
+            110.75,
+            223.25,
+            588.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 150cm"
+        },
+        {
+          "truth_id": "train-00030-413dqkOFEML_jpg-rf-bf1314266a52824aa1884b0c13e8d017:285",
+          "category": "dimension_region",
+          "bbox": [
+            275.5,
+            581.25,
+            347.5,
+            625.75
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.316"
+        },
+        {
+          "truth_id": "train-00030-413dqkOFEML_jpg-rf-bf1314266a52824aa1884b0c13e8d017:286",
+          "category": "dimension_region",
+          "bbox": [
+            222.5,
+            216.5,
+            296.5,
+            474.5
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.078"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00036-41MmjwKARCL_jpg-rf-d393b5ced611da8b161b2794b748cf19",
+      "source_split": "train",
+      "image": "images/train/41MmjwKARCL_jpg.rf.d393b5ced611da8b161b2794b748cf19.jpg",
+      "overlay": "overlays/train-00036-41MmjwKARCL_jpg-rf-d393b5ced611da8b161b2794b748cf19.jpg",
+      "truth_count": 1,
+      "prediction_count": 1,
+      "true_positive_count": 0,
+      "false_negative_count": 1,
+      "false_positive_count": 1,
+      "processing_error": null,
+      "reason_counts": {
+        "rule_filtered": 1
+      },
+      "errors": [
+        {
+          "truth_id": "train-00036-41MmjwKARCL_jpg-rf-d393b5ced611da8b161b2794b748cf19:313",
+          "category": "dimension_region",
+          "bbox": [
+            559.25,
+            2.75,
+            639.75,
+            509.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 13in"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292",
+      "source_split": "train",
+      "image": "images/train/GD-T-Runout_jpeg.rf.3722652dd524b83d136db52069368292.jpg",
+      "overlay": "overlays/train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292.jpg",
+      "truth_count": 32,
+      "prediction_count": 27,
+      "true_positive_count": 8,
+      "false_negative_count": 24,
+      "false_positive_count": 19,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 4,
+        "category_mismatch": 1,
+        "ocr_not_detected": 1,
+        "rule_filtered": 18
+      },
+      "errors": [
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:326",
+          "category": "dimension_region",
+          "bbox": [
+            308.25,
+            35.0,
+            333.75,
+            59.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 316"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:327",
+          "category": "dimension_region",
+          "bbox": [
+            235.0,
+            77.75,
+            258.0,
+            100.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 228"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:328",
+          "category": "dimension_region",
+          "bbox": [
+            317.5,
+            123.5,
+            351.5,
+            149.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 117,5"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:329",
+          "category": "dimension_region",
+          "bbox": [
+            105.25,
+            128.0,
+            126.75,
+            147.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 63"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:330",
+          "category": "dimension_region",
+          "bbox": [
+            90.25,
+            167.5,
+            122.75,
+            187.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 57,65(H11)"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:331",
+          "category": "dimension_region",
+          "bbox": [
+            264.75,
+            170.25,
+            282.25,
+            190.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 40"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:332",
+          "category": "dimension_region",
+          "bbox": [
+            319.0,
+            165.5,
+            348.0,
+            189.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 37,5"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:334",
+          "category": "dimension_region",
+          "bbox": [
+            204.5,
+            246.75,
+            222.5,
+            263.25
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:335",
+          "category": "dimension_region",
+          "bbox": [
+            321.0,
+            225.0,
+            342.0,
+            250.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 3.2"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:338",
+          "category": "dimension_region",
+          "bbox": [
+            426.75,
+            261.25,
+            438.25,
+            283.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 8"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:339",
+          "category": "dimension_region",
+          "bbox": [
+            526.5,
+            259.5,
+            551.5,
+            293.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 60"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:340",
+          "category": "dimension_region",
+          "bbox": [
+            544.75,
+            126.25,
+            563.25,
+            145.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 5, cn"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:341",
+          "category": "dimension_region",
+          "bbox": [
+            10.25,
+            324.25,
+            25.75,
+            362.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: s0, ∅75(n5)"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:342",
+          "category": "dimension_region",
+          "bbox": [
+            85.5,
+            403.0,
+            99.5,
+            438.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 000, 72（h12"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:343",
+          "category": "dimension_region",
+          "bbox": [
+            199.5,
+            367.0,
+            212.5,
+            405.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: (∠0)060, 090l(m7)"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:346",
+          "category": "dimension_region",
+          "bbox": [
+            383.5,
+            550.25,
+            405.5,
+            574.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 190"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:349",
+          "category": "dimension_region",
+          "bbox": [
+            513.5,
+            451.0,
+            537.5,
+            473.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 010"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:351",
+          "category": "dimension_region",
+          "bbox": [
+            588.5,
+            346.75,
+            600.5,
+            386.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 000, 050"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:352",
+          "category": "thread_callout",
+          "bbox": [
+            609.0,
+            346.5,
+            621.0,
+            388.5
+          ],
+          "reason": "category_mismatch",
+          "detail": "tolerance_region"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:353",
+          "category": "tolerance_region",
+          "bbox": [
+            84.0,
+            363.0,
+            102.0,
+            404.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.385"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:354",
+          "category": "tolerance_region",
+          "bbox": [
+            8.75,
+            293.75,
+            28.25,
+            326.25
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.365"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:355",
+          "category": "dimension_region",
+          "bbox": [
+            179.5,
+            304.5,
+            191.5,
+            357.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 5880, 088.5"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:356",
+          "category": "tolerance_region",
+          "bbox": [
+            199.75,
+            328.5,
+            213.25,
+            364.5
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.267"
+        },
+        {
+          "truth_id": "train-00041-GD-T-Runout_jpeg-rf-3722652dd524b83d136db52069368292:357",
+          "category": "tolerance_region",
+          "bbox": [
+            123.25,
+            166.5,
+            151.75,
+            192.5
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.303"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00044-41IY4gfy8nS_jpg-rf-71acd9a54e562f5f9f852f2121cb8dfe",
+      "source_split": "train",
+      "image": "images/train/41IY4gfy8nS_jpg.rf.71acd9a54e562f5f9f852f2121cb8dfe.jpg",
+      "overlay": "overlays/train-00044-41IY4gfy8nS_jpg-rf-71acd9a54e562f5f9f852f2121cb8dfe.jpg",
+      "truth_count": 1,
+      "prediction_count": 7,
+      "true_positive_count": 0,
+      "false_negative_count": 1,
+      "false_positive_count": 7,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 1
+      },
+      "errors": [
+        {
+          "truth_id": "train-00044-41IY4gfy8nS_jpg-rf-71acd9a54e562f5f9f852f2121cb8dfe:391",
+          "category": "dimension_region",
+          "bbox": [
+            328.75,
+            20.5,
+            443.25,
+            404.5
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.059"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae",
+      "source_split": "train",
+      "image": "images/train/SolidWorks-tutorial-for-beginners-Exercise-210_jpeg.rf.efd14cad1a1ab85f38ff00d42e19faae.jpg",
+      "overlay": "overlays/train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae.jpg",
+      "truth_count": 50,
+      "prediction_count": 42,
+      "true_positive_count": 5,
+      "false_negative_count": 45,
+      "false_positive_count": 37,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 1,
+        "category_mismatch": 2,
+        "ocr_not_detected": 4,
+        "region_not_proposed": 1,
+        "rule_filtered": 37
+      },
+      "errors": [
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:485",
+          "category": "note",
+          "bbox": [
+            293.25,
+            490.5,
+            524.75,
+            607.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "rejected relevant candidate: skipped_text: 1ALLDIMENSIONS ARE IN MILLIMETERS (标题栏/说明文字过滤), skipped_text: 4.DIMENSIONALTOLERENCEAREINACCORDANCEWITH (标题栏/说明文字过滤)"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:486",
+          "category": "table",
+          "bbox": [
+            529.25,
+            497.75,
+            625.75,
+            618.25
+          ],
+          "reason": "region_not_proposed",
+          "detail": "no matching layout proposal"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:488",
+          "category": "dimension_region",
+          "bbox": [
+            133.5,
+            73.75,
+            143.5,
+            84.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 16"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:489",
+          "category": "dimension_region",
+          "bbox": [
+            158.5,
+            73.0,
+            168.5,
+            85.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 48"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:490",
+          "category": "dimension_region",
+          "bbox": [
+            207.0,
+            74.0,
+            218.0,
+            86.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 61"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:491",
+          "category": "dimension_region",
+          "bbox": [
+            217.25,
+            88.25,
+            228.75,
+            100.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 32"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:492",
+          "category": "dimension_region",
+          "bbox": [
+            203.25,
+            102.0,
+            221.75,
+            114.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 02"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:493",
+          "category": "dimension_region",
+          "bbox": [
+            191.75,
+            116.5,
+            201.25,
+            126.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:494",
+          "category": "dimension_region",
+          "bbox": [
+            185.25,
+            143.75,
+            202.75,
+            153.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 010"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:495",
+          "category": "dimension_region",
+          "bbox": [
+            86.75,
+            146.25,
+            93.25,
+            176.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 001"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:496",
+          "category": "dimension_region",
+          "bbox": [
+            240.0,
+            157.75,
+            246.0,
+            179.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: BHCD, 0"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:497",
+          "category": "dimension_region",
+          "bbox": [
+            249.75,
+            149.5,
+            258.25,
+            173.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 092"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:498",
+          "category": "dimension_region",
+          "bbox": [
+            261.5,
+            137.5,
+            271.5,
+            151.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 8"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:499",
+          "category": "dimension_region",
+          "bbox": [
+            263.0,
+            221.25,
+            270.0,
+            235.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 00056"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:500",
+          "category": "dimension_region",
+          "bbox": [
+            197.5,
+            201.0,
+            207.5,
+            213.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 35"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:501",
+          "category": "dimension_region",
+          "bbox": [
+            166.0,
+            231.5,
+            176.0,
+            242.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:502",
+          "category": "dimension_region",
+          "bbox": [
+            150.0,
+            232.5,
+            159.0,
+            242.5
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.108"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:503",
+          "category": "dimension_region",
+          "bbox": [
+            157.5,
+            278.0,
+            166.5,
+            290.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 48"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:504",
+          "category": "dimension_region",
+          "bbox": [
+            202.25,
+            278.0,
+            210.75,
+            290.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 71"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:505",
+          "category": "dimension_region",
+          "bbox": [
+            101.0,
+            158.25,
+            108.0,
+            180.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: SH06"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:506",
+          "category": "tolerance_region",
+          "bbox": [
+            100.0,
+            141.75,
+            108.0,
+            159.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: SH06"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:507",
+          "category": "tolerance_region",
+          "bbox": [
+            239.25,
+            142.75,
+            247.75,
+            158.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: BHCD"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:508",
+          "category": "tolerance_region",
+          "bbox": [
+            262.25,
+            193.25,
+            270.75,
+            220.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 00056"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:509",
+          "category": "surface_roughness",
+          "bbox": [
+            54.5,
+            199.0,
+            91.5,
+            226.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: Ra3.2"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:510",
+          "category": "gdt_region",
+          "bbox": [
+            55.5,
+            226.25,
+            99.5,
+            240.75
+          ],
+          "reason": "category_mismatch",
+          "detail": "dimension_region"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:512",
+          "category": "surface_roughness",
+          "bbox": [
+            116.5,
+            150.0,
+            133.5,
+            199.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: £908"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:513",
+          "category": "surface_roughness",
+          "bbox": [
+            258.0,
+            65.75,
+            294.0,
+            90.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: Ra3.2"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:514",
+          "category": "surface_roughness",
+          "bbox": [
+            288.5,
+            105.75,
+            323.5,
+            128.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: Ra6.3"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:515",
+          "category": "surface_roughness",
+          "bbox": [
+            274.0,
+            241.75,
+            309.0,
+            268.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: Ro3.2"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:516",
+          "category": "dimension_region",
+          "bbox": [
+            237.5,
+            250.25,
+            245.5,
+            265.75
+          ],
+          "reason": "category_mismatch",
+          "detail": "tolerance_region"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:517",
+          "category": "surface_roughness",
+          "bbox": [
+            151.75,
+            120.5,
+            177.25,
+            139.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:519",
+          "category": "surface_roughness",
+          "bbox": [
+            314.25,
+            189.0,
+            357.75,
+            217.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: Ra 12.5"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:520",
+          "category": "dimension_region",
+          "bbox": [
+            318.5,
+            215.5,
+            386.5,
+            240.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 4x14THRUALL, 282"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:521",
+          "category": "dimension_region",
+          "bbox": [
+            387.75,
+            141.0,
+            397.25,
+            186.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 201020"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:524",
+          "category": "dimension_region",
+          "bbox": [
+            468.75,
+            229.25,
+            493.25,
+            244.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: ALLRS"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:525",
+          "category": "thread_callout",
+          "bbox": [
+            442.0,
+            45.0,
+            506.0,
+            76.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 4xM10-6H10/Ra12.5, 8.5↓10"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:526",
+          "category": "surface_roughness",
+          "bbox": [
+            497.75,
+            46.5,
+            545.25,
+            77.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 4xM10-6H10/Ra12.5"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:527",
+          "category": "dimension_region",
+          "bbox": [
+            165.25,
+            342.25,
+            179.75,
+            353.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 170"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:528",
+          "category": "dimension_region",
+          "bbox": [
+            165.0,
+            356.25,
+            179.0,
+            369.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 134"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:529",
+          "category": "dimension_region",
+          "bbox": [
+            112.0,
+            431.5,
+            123.0,
+            442.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: ◎30"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:530",
+          "category": "dimension_region",
+          "bbox": [
+            139.25,
+            462.0,
+            150.75,
+            476.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 3"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:531",
+          "category": "dimension_region",
+          "bbox": [
+            190.75,
+            429.5,
+            199.25,
+            441.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:532",
+          "category": "dimension_region",
+          "bbox": [
+            261.5,
+            448.25,
+            269.5,
+            467.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: FO"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:533",
+          "category": "dimension_region",
+          "bbox": [
+            275.0,
+            448.75,
+            284.0,
+            468.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: O"
+        },
+        {
+          "truth_id": "train-00052-SolidWorks-tutorial-for-beginners-Exercise-210_jpeg-rf-efd14cad1a1ab85f38ff00d42e19faae:534",
+          "category": "dimension_region",
+          "bbox": [
+            80.25,
+            535.25,
+            103.75,
+            549.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 4R18"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65",
+      "source_split": "train",
+      "image": "images/train/Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg.rf.8504d34421b161a4d8e256c92eaecb65.jpg",
+      "overlay": "overlays/train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65.jpg",
+      "truth_count": 19,
+      "prediction_count": 13,
+      "true_positive_count": 9,
+      "false_negative_count": 10,
+      "false_positive_count": 4,
+      "processing_error": null,
+      "reason_counts": {
+        "ocr_not_detected": 2,
+        "rule_filtered": 8
+      },
+      "errors": [
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:608",
+          "category": "dimension_region",
+          "bbox": [
+            79.5,
+            409.5,
+            87.5,
+            425.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:609",
+          "category": "dimension_region",
+          "bbox": [
+            79.0,
+            462.25,
+            88.0,
+            479.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: p"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:610",
+          "category": "dimension_region",
+          "bbox": [
+            275.5,
+            497.25,
+            286.5,
+            513.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 25"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:611",
+          "category": "dimension_region",
+          "bbox": [
+            296.25,
+            488.0,
+            309.75,
+            506.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 36"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:612",
+          "category": "dimension_region",
+          "bbox": [
+            318.75,
+            470.75,
+            331.25,
+            487.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 60, 。"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:613",
+          "category": "dimension_region",
+          "bbox": [
+            184.5,
+            392.75,
+            194.5,
+            409.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 80"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:617",
+          "category": "dimension_region",
+          "bbox": [
+            249.5,
+            235.0,
+            259.5,
+            253.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 24"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:618",
+          "category": "dimension_region",
+          "bbox": [
+            186.25,
+            280.0,
+            193.75,
+            294.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:620",
+          "category": "dimension_region",
+          "bbox": [
+            98.0,
+            251.75,
+            109.0,
+            269.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 45"
+        },
+        {
+          "truth_id": "train-00059-Teknik-Resim-Gorunus-Cikarma-Ornekleri-2-Makine-Egitimi_jpeg-rf-8504d34421b161a4d8e256c92eaecb65:621",
+          "category": "dimension_region",
+          "bbox": [
+            138.0,
+            177.5,
+            150.0,
+            198.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 40"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00068-310eznI4LxL_jpg-rf-d25c12707e787f879682148c776a135a",
+      "source_split": "train",
+      "image": "images/train/310eznI4LxL_jpg.rf.d25c12707e787f879682148c776a135a.jpg",
+      "overlay": "overlays/train-00068-310eznI4LxL_jpg-rf-d25c12707e787f879682148c776a135a.jpg",
+      "truth_count": 3,
+      "prediction_count": 2,
+      "true_positive_count": 1,
+      "false_negative_count": 2,
+      "false_positive_count": 1,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 1,
+        "rule_filtered": 1
+      },
+      "errors": [
+        {
+          "truth_id": "train-00068-310eznI4LxL_jpg-rf-d25c12707e787f879682148c776a135a:725",
+          "category": "dimension_region",
+          "bbox": [
+            581.75,
+            83.0,
+            631.25,
+            517.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: (0002020"
+        },
+        {
+          "truth_id": "train-00068-310eznI4LxL_jpg-rf-d25c12707e787f879682148c776a135a:726",
+          "category": "dimension_region",
+          "bbox": [
+            0.25,
+            37.75,
+            464.75,
+            86.25
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.147"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00074-41AjEzflRIL_jpg-rf-30720e8f65096e5f6d95e93ea7b8f20e",
+      "source_split": "train",
+      "image": "images/train/41AjEzflRIL_jpg.rf.30720e8f65096e5f6d95e93ea7b8f20e.jpg",
+      "overlay": "overlays/train-00074-41AjEzflRIL_jpg-rf-30720e8f65096e5f6d95e93ea7b8f20e.jpg",
+      "truth_count": 3,
+      "prediction_count": 0,
+      "true_positive_count": 0,
+      "false_negative_count": 3,
+      "false_positive_count": 0,
+      "processing_error": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。",
+      "reason_counts": {
+        "timeout": 3
+      },
+      "errors": [
+        {
+          "truth_id": "train-00074-41AjEzflRIL_jpg-rf-30720e8f65096e5f6d95e93ea7b8f20e:826",
+          "category": "dimension_region",
+          "bbox": [
+            445.5,
+            212.5,
+            541.5,
+            361.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00074-41AjEzflRIL_jpg-rf-30720e8f65096e5f6d95e93ea7b8f20e:827",
+          "category": "dimension_region",
+          "bbox": [
+            141.25,
+            393.5,
+            259.75,
+            461.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00074-41AjEzflRIL_jpg-rf-30720e8f65096e5f6d95e93ea7b8f20e:828",
+          "category": "dimension_region",
+          "bbox": [
+            268.0,
+            362.5,
+            441.0,
+            449.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449",
+      "source_split": "train",
+      "image": "images/train/Practica-de-Clase_jpeg.rf.6a3c9262e93057587dc159a85174b449.jpg",
+      "overlay": "overlays/train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449.jpg",
+      "truth_count": 16,
+      "prediction_count": 0,
+      "true_positive_count": 0,
+      "false_negative_count": 16,
+      "false_positive_count": 0,
+      "processing_error": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。",
+      "reason_counts": {
+        "timeout": 16
+      },
+      "errors": [
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:831",
+          "category": "table",
+          "bbox": [
+            19.5,
+            544.25,
+            623.5,
+            608.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:832",
+          "category": "dimension_region",
+          "bbox": [
+            181.75,
+            352.0,
+            192.25,
+            367.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:833",
+          "category": "dimension_region",
+          "bbox": [
+            182.5,
+            400.0,
+            191.5,
+            416.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:834",
+          "category": "dimension_region",
+          "bbox": [
+            108.5,
+            522.25,
+            116.5,
+            539.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:835",
+          "category": "dimension_region",
+          "bbox": [
+            69.5,
+            438.0,
+            81.5,
+            455.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:836",
+          "category": "dimension_region",
+          "bbox": [
+            97.25,
+            315.25,
+            105.75,
+            332.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:837",
+          "category": "dimension_region",
+          "bbox": [
+            71.75,
+            277.5,
+            80.25,
+            291.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:838",
+          "category": "dimension_region",
+          "bbox": [
+            154.5,
+            280.0,
+            176.5,
+            295.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:839",
+          "category": "dimension_region",
+          "bbox": [
+            248.5,
+            222.5,
+            268.5,
+            244.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:840",
+          "category": "dimension_region",
+          "bbox": [
+            291.0,
+            214.0,
+            302.0,
+            232.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:841",
+          "category": "dimension_region",
+          "bbox": [
+            191.75,
+            199.0,
+            202.25,
+            215.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:842",
+          "category": "dimension_region",
+          "bbox": [
+            182.75,
+            66.5,
+            191.25,
+            82.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:843",
+          "category": "dimension_region",
+          "bbox": [
+            184.0,
+            33.5,
+            192.0,
+            49.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:844",
+          "category": "dimension_region",
+          "bbox": [
+            387.5,
+            190.75,
+            401.5,
+            208.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:845",
+          "category": "dimension_region",
+          "bbox": [
+            445.0,
+            193.0,
+            461.0,
+            210.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00076-Practica-de-Clase_jpeg-rf-6a3c9262e93057587dc159a85174b449:846",
+          "category": "dimension_region",
+          "bbox": [
+            507.75,
+            86.5,
+            538.25,
+            112.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b",
+      "source_split": "train",
+      "image": "images/train/By-Sven-Gleich-Own-work_png.rf.ea2b8cf5f290e0bfa7b56911776a1d7b.jpg",
+      "overlay": "overlays/train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b.jpg",
+      "truth_count": 11,
+      "prediction_count": 0,
+      "true_positive_count": 0,
+      "false_negative_count": 11,
+      "false_positive_count": 0,
+      "processing_error": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。",
+      "reason_counts": {
+        "timeout": 11
+      },
+      "errors": [
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:859",
+          "category": "dimension_region",
+          "bbox": [
+            147.5,
+            31.0,
+            167.5,
+            65.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:860",
+          "category": "dimension_region",
+          "bbox": [
+            223.5,
+            34.25,
+            238.5,
+            63.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:861",
+          "category": "dimension_region",
+          "bbox": [
+            245.0,
+            77.0,
+            268.0,
+            111.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:862",
+          "category": "dimension_region",
+          "bbox": [
+            345.75,
+            299.25,
+            362.25,
+            355.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:863",
+          "category": "dimension_region",
+          "bbox": [
+            369.0,
+            300.5,
+            387.0,
+            358.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:864",
+          "category": "dimension_region",
+          "bbox": [
+            233.75,
+            502.75,
+            251.25,
+            540.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:865",
+          "category": "dimension_region",
+          "bbox": [
+            262.25,
+            552.25,
+            279.75,
+            581.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:866",
+          "category": "dimension_region",
+          "bbox": [
+            74.5,
+            290.5,
+            87.5,
+            355.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:867",
+          "category": "dimension_region",
+          "bbox": [
+            46.0,
+            286.25,
+            64.0,
+            355.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:868",
+          "category": "dimension_region",
+          "bbox": [
+            17.5,
+            85.0,
+            44.5,
+            177.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00078-By-Sven-Gleich-Own-work_png-rf-ea2b8cf5f290e0bfa7b56911776a1d7b:869",
+          "category": "dimension_region",
+          "bbox": [
+            61.5,
+            117.75,
+            98.5,
+            153.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        }
+      ]
+    },
+    {
+      "sample_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773",
+      "source_split": "train",
+      "image": "images/train/Examen-Autocad-Nivel-III_jpeg.rf.92fe4be094c45658bdc62e57fed56773.jpg",
+      "overlay": "overlays/train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773.jpg",
+      "truth_count": 57,
+      "prediction_count": 0,
+      "true_positive_count": 0,
+      "false_negative_count": 57,
+      "false_positive_count": 0,
+      "processing_error": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。",
+      "reason_counts": {
+        "timeout": 57
+      },
+      "errors": [
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:899",
+          "category": "table",
+          "bbox": [
+            17.75,
+            556.25,
+            622.25,
+            619.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:900",
+          "category": "table",
+          "bbox": [
+            463.75,
+            373.0,
+            624.25,
+            530.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:901",
+          "category": "note",
+          "bbox": [
+            17.75,
+            478.25,
+            155.25,
+            547.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:902",
+          "category": "tolerance_region",
+          "bbox": [
+            24.25,
+            296.75,
+            38.75,
+            335.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:903",
+          "category": "dimension_region",
+          "bbox": [
+            49.25,
+            378.75,
+            66.75,
+            393.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:904",
+          "category": "tolerance_region",
+          "bbox": [
+            43.25,
+            299.75,
+            58.75,
+            336.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:905",
+          "category": "dimension_region",
+          "bbox": [
+            154.0,
+            404.5,
+            170.0,
+            417.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:906",
+          "category": "dimension_region",
+          "bbox": [
+            134.25,
+            398.75,
+            142.75,
+            435.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:907",
+          "category": "dimension_region",
+          "bbox": [
+            208.75,
+            494.75,
+            226.25,
+            511.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:908",
+          "category": "dimension_region",
+          "bbox": [
+            239.25,
+            486.5,
+            255.75,
+            499.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:909",
+          "category": "dimension_region",
+          "bbox": [
+            241.25,
+            406.0,
+            254.75,
+            418.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:910",
+          "category": "dimension_region",
+          "bbox": [
+            220.25,
+            298.75,
+            227.75,
+            337.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:911",
+          "category": "surface_roughness",
+          "bbox": [
+            151.75,
+            251.25,
+            165.25,
+            269.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:912",
+          "category": "surface_roughness",
+          "bbox": [
+            267.5,
+            223.75,
+            283.5,
+            242.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:913",
+          "category": "surface_roughness",
+          "bbox": [
+            192.75,
+            144.75,
+            207.25,
+            164.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:914",
+          "category": "surface_roughness",
+          "bbox": [
+            328.25,
+            257.25,
+            340.75,
+            275.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:915",
+          "category": "surface_roughness",
+          "bbox": [
+            377.0,
+            271.0,
+            391.0,
+            289.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:916",
+          "category": "thread_callout",
+          "bbox": [
+            61.75,
+            305.75,
+            69.25,
+            327.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:917",
+          "category": "dimension_region",
+          "bbox": [
+            104.5,
+            173.5,
+            113.5,
+            186.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:918",
+          "category": "dimension_region",
+          "bbox": [
+            155.0,
+            147.75,
+            164.0,
+            158.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:919",
+          "category": "tolerance_region",
+          "bbox": [
+            128.75,
+            111.0,
+            146.25,
+            131.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:920",
+          "category": "dimension_region",
+          "bbox": [
+            167.0,
+            94.5,
+            175.0,
+            104.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:921",
+          "category": "tolerance_region",
+          "bbox": [
+            191.0,
+            109.25,
+            207.0,
+            132.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:922",
+          "category": "tolerance_region",
+          "bbox": [
+            266.0,
+            82.75,
+            283.0,
+            105.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:923",
+          "category": "dimension_region",
+          "bbox": [
+            275.5,
+            65.75,
+            286.5,
+            77.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:924",
+          "category": "dimension_region",
+          "bbox": [
+            392.0,
+            93.75,
+            400.0,
+            104.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:925",
+          "category": "dimension_region",
+          "bbox": [
+            415.0,
+            120.0,
+            424.0,
+            132.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:926",
+          "category": "dimension_region",
+          "bbox": [
+            428.0,
+            146.75,
+            442.0,
+            158.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:927",
+          "category": "dimension_region",
+          "bbox": [
+            444.0,
+            174.0,
+            451.0,
+            185.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:928",
+          "category": "dimension_region",
+          "bbox": [
+            450.5,
+            200.25,
+            458.5,
+            212.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:929",
+          "category": "dimension_region",
+          "bbox": [
+            354.0,
+            202.5,
+            361.0,
+            211.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:930",
+          "category": "dimension_region",
+          "bbox": [
+            359.5,
+            228.0,
+            365.5,
+            238.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:931",
+          "category": "dimension_region",
+          "bbox": [
+            353.5,
+            258.0,
+            359.5,
+            273.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:932",
+          "category": "dimension_region",
+          "bbox": [
+            378.0,
+            253.25,
+            390.0,
+            266.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:933",
+          "category": "dimension_region",
+          "bbox": [
+            405.5,
+            253.75,
+            416.5,
+            266.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:934",
+          "category": "dimension_region",
+          "bbox": [
+            303.0,
+            321.75,
+            309.0,
+            333.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:935",
+          "category": "dimension_region",
+          "bbox": [
+            287.25,
+            414.0,
+            301.75,
+            426.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:936",
+          "category": "dimension_region",
+          "bbox": [
+            283.75,
+            432.5,
+            297.25,
+            443.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:937",
+          "category": "dimension_region",
+          "bbox": [
+            311.0,
+            430.5,
+            325.0,
+            441.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:938",
+          "category": "dimension_region",
+          "bbox": [
+            353.25,
+            430.5,
+            368.75,
+            441.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:939",
+          "category": "dimension_region",
+          "bbox": [
+            355.5,
+            369.25,
+            369.5,
+            381.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:940",
+          "category": "dimension_region",
+          "bbox": [
+            377.0,
+            355.25,
+            390.0,
+            365.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:941",
+          "category": "dimension_region",
+          "bbox": [
+            378.0,
+            392.5,
+            386.0,
+            403.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:942",
+          "category": "dimension_region",
+          "bbox": [
+            398.25,
+            368.75,
+            406.75,
+            380.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:943",
+          "category": "dimension_region",
+          "bbox": [
+            331.25,
+            456.75,
+            335.75,
+            467.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:944",
+          "category": "dimension_region",
+          "bbox": [
+            311.5,
+            513.25,
+            315.5,
+            522.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:945",
+          "category": "dimension_region",
+          "bbox": [
+            352.5,
+            511.5,
+            362.5,
+            523.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:946",
+          "category": "dimension_region",
+          "bbox": [
+            330.75,
+            530.5,
+            338.25,
+            540.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:947",
+          "category": "dimension_region",
+          "bbox": [
+            417.0,
+            450.25,
+            427.0,
+            460.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:948",
+          "category": "dimension_region",
+          "bbox": [
+            440.25,
+            485.25,
+            446.75,
+            494.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:949",
+          "category": "dimension_region",
+          "bbox": [
+            328.5,
+            289.5,
+            334.5,
+            296.5
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:950",
+          "category": "dimension_region",
+          "bbox": [
+            496.75,
+            351.25,
+            512.25,
+            361.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:951",
+          "category": "tolerance_region",
+          "bbox": [
+            487.25,
+            301.75,
+            500.75,
+            329.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:952",
+          "category": "tolerance_region",
+          "bbox": [
+            511.0,
+            299.25,
+            525.0,
+            335.75
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:953",
+          "category": "dimension_region",
+          "bbox": [
+            532.25,
+            307.0,
+            538.75,
+            327.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:954",
+          "category": "dimension_region",
+          "bbox": [
+            575.0,
+            313.0,
+            581.0,
+            320.0
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        },
+        {
+          "truth_id": "train-00081-Examen-Autocad-Nivel-III_jpeg-rf-92fe4be094c45658bdc62e57fed56773:955",
+          "category": "dimension_region",
+          "bbox": [
+            595.5,
+            279.75,
+            605.5,
+            289.25
+          ],
+          "reason": "timeout",
+          "detail": "TimeoutError: OCR 超过 60 秒未完成。建议切换快速模式、降低倍率，或裁剪后只识别局部区域。"
+        }
+      ]
+    },
+    {
+      "sample_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179",
+      "source_split": "valid",
+      "image": "images/valid/Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg.rf.42c090a18da7e61ecf389bffd047f179.jpg",
+      "overlay": "overlays/valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179.jpg",
+      "truth_count": 27,
+      "prediction_count": 17,
+      "true_positive_count": 3,
+      "false_negative_count": 24,
+      "false_positive_count": 14,
+      "processing_error": null,
+      "reason_counts": {
+        "bbox_mismatch": 2,
+        "ocr_not_detected": 11,
+        "rule_filtered": 11
+      },
+      "errors": [
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:186",
+          "category": "note",
+          "bbox": [
+            52.5,
+            531.0,
+            289.5,
+            609.0
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.177"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:188",
+          "category": "part_type",
+          "bbox": [
+            502.25,
+            582.5,
+            593.75,
+            607.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: MATERAL, Malleable Iron"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:189",
+          "category": "dimension_region",
+          "bbox": [
+            441.5,
+            50.5,
+            471.5,
+            74.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: ①16-, 2 HOLES SYMMETRICAL"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:190",
+          "category": "dimension_region",
+          "bbox": [
+            443.25,
+            107.5,
+            460.75,
+            121.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 025"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:191",
+          "category": "dimension_region",
+          "bbox": [
+            444.5,
+            137.5,
+            475.5,
+            161.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: S-THRU, 2 HOLES"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:192",
+          "category": "dimension_region",
+          "bbox": [
+            507.75,
+            184.75,
+            516.25,
+            201.25
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:193",
+          "category": "dimension_region",
+          "bbox": [
+            509.75,
+            246.0,
+            515.25,
+            262.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:194",
+          "category": "dimension_region",
+          "bbox": [
+            516.75,
+            288.5,
+            524.25,
+            304.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:195",
+          "category": "dimension_region",
+          "bbox": [
+            387.25,
+            328.0,
+            400.75,
+            344.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:196",
+          "category": "dimension_region",
+          "bbox": [
+            341.75,
+            383.5,
+            355.25,
+            403.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: Sz"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:197",
+          "category": "dimension_region",
+          "bbox": [
+            353.5,
+            432.25,
+            383.5,
+            460.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 10.5, 4SLOTS"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:198",
+          "category": "dimension_region",
+          "bbox": [
+            298.0,
+            445.5,
+            312.0,
+            459.5
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:199",
+          "category": "dimension_region",
+          "bbox": [
+            299.5,
+            320.0,
+            312.5,
+            343.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:200",
+          "category": "dimension_region",
+          "bbox": [
+            205.75,
+            370.0,
+            225.25,
+            393.0
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:201",
+          "category": "dimension_region",
+          "bbox": [
+            184.5,
+            465.75,
+            192.5,
+            480.25
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:203",
+          "category": "dimension_region",
+          "bbox": [
+            128.0,
+            420.75,
+            139.0,
+            436.25
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:204",
+          "category": "dimension_region",
+          "bbox": [
+            116.0,
+            433.0,
+            128.0,
+            447.0
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 8"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:205",
+          "category": "dimension_region",
+          "bbox": [
+            121.25,
+            302.75,
+            129.75,
+            315.25
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:206",
+          "category": "dimension_region",
+          "bbox": [
+            88.5,
+            315.25,
+            98.5,
+            328.75
+          ],
+          "reason": "ocr_not_detected",
+          "detail": "no OCR Raw box overlaps the ground-truth region"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:208",
+          "category": "dimension_region",
+          "bbox": [
+            213.75,
+            203.25,
+            235.25,
+            228.75
+          ],
+          "reason": "bbox_mismatch",
+          "detail": "best same-category IoU=0.212"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:209",
+          "category": "dimension_region",
+          "bbox": [
+            299.75,
+            106.25,
+            310.25,
+            122.75
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 10"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:210",
+          "category": "dimension_region",
+          "bbox": [
+            289.75,
+            188.75,
+            305.25,
+            206.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 840"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:211",
+          "category": "note",
+          "bbox": [
+            434.5,
+            355.75,
+            495.5,
+            398.25
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: RIBS8THICK, LOCATEDON, CENTERLINES"
+        },
+        {
+          "truth_id": "valid-00008-Autodesk-Inventor-2025-Tutorial-Exercise-31-Shaft-Support-Base-_jpeg-rf-42c090a18da7e61ecf389bffd047f179:212",
+          "category": "note",
+          "bbox": [
+            440.0,
+            62.5,
+            519.0,
+            86.5
+          ],
+          "reason": "rule_filtered",
+          "detail": "OCR text not converted to a region: 2 HOLES SYMMETRICAL, ABOUTCENTER LINE"
+        }
+      ]
+    }
+  ],
+  "gallery_path": "/Users/colin/Documents/Cisgon/project/drawing-ocr/benchmarks/data/roboflow-technical-drawing-regions/analysis/local_paddle/test/index.html"
+}

@@ -1,0 +1,156 @@
+{
+  "dataset": "ecado-rfq-engineering-drawings",
+  "split": "validation",
+  "samples": 10,
+  "field_accuracy": {
+    "part_number": 1.0,
+    "material": 1.0,
+    "revision": 0.0
+  },
+  "field_counts": {
+    "part_number": {
+      "correct": 10,
+      "total": 10
+    },
+    "material": {
+      "correct": 10,
+      "total": 10
+    },
+    "revision": {
+      "correct": 0,
+      "total": 10
+    }
+  },
+  "per_sample": [
+    {
+      "sample_id": "validation_000",
+      "gt": {
+        "part_number": "57773-02",
+        "material": "Titanium Grade 5",
+        "revision": "B"
+      },
+      "pred": {
+        "part_number": "57773-02",
+        "material": "Titanium Grade 5",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_001",
+      "gt": {
+        "part_number": "PN-43830-B",
+        "material": "316 Stainless Steel",
+        "revision": "C"
+      },
+      "pred": {
+        "part_number": "PN-43830-B",
+        "material": "316 Stainless Steel",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_002",
+      "gt": {
+        "part_number": "PN-98606-02",
+        "material": "AISI 4140 Steel",
+        "revision": "01"
+      },
+      "pred": {
+        "part_number": "PN-98606-02",
+        "material": "AISI 4140 Steel",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_003",
+      "gt": {
+        "part_number": "6879-A",
+        "material": "Inconel 625",
+        "revision": "A"
+      },
+      "pred": {
+        "part_number": "6879-A",
+        "material": "Inconel 625",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_004",
+      "gt": {
+        "part_number": "68426-01",
+        "material": "A36 Steel",
+        "revision": "A"
+      },
+      "pred": {
+        "part_number": "68426-01",
+        "material": "A36 Steel",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_005",
+      "gt": {
+        "part_number": "PN-21364-02",
+        "material": "Copper C110",
+        "revision": "A"
+      },
+      "pred": {
+        "part_number": "PN-21364-02",
+        "material": "Copper C110",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_006",
+      "gt": {
+        "part_number": "PT-50965-01",
+        "material": "Tool Steel D2",
+        "revision": "01"
+      },
+      "pred": {
+        "part_number": "PT-50965-01",
+        "material": "Tool Steel D2",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_007",
+      "gt": {
+        "part_number": "PT-28664-C",
+        "material": "Tool Steel A2",
+        "revision": "C"
+      },
+      "pred": {
+        "part_number": "PT-28664-C",
+        "material": "Tool Steel A2",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_008",
+      "gt": {
+        "part_number": "PT-91656-A",
+        "material": "AISI 1018 Steel",
+        "revision": "D"
+      },
+      "pred": {
+        "part_number": "PT-91656-A",
+        "material": "AISI 1018 Steel",
+        "revision": null
+      }
+    },
+    {
+      "sample_id": "validation_009",
+      "gt": {
+        "part_number": "MP-58417-01",
+        "material": "Brass C360",
+        "revision": "D"
+      },
+      "pred": {
+        "part_number": "MP-58417-01",
+        "material": "Brass C360",
+        "revision": null
+      }
+    }
+  ]
+}

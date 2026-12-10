@@ -1,0 +1,1101 @@
+{
+  "schema_version": "1.0",
+  "dataset": "edocr2",
+  "provider": "rapidocr",
+  "split": "all",
+  "generated_at": "2026-11-27T12:43:37.574004+00:00",
+  "iou_threshold": 0.3,
+  "overall": {
+    "sample_count": 7,
+    "truth_count": 80,
+    "prediction_count": 102,
+    "detection_true_positives": 72,
+    "false_positives": 30,
+    "false_negatives": 8,
+    "strict_text_matches": 24,
+    "normalized_text_matches": 52,
+    "detection_precision": 0.705882,
+    "detection_recall": 0.9,
+    "detection_f1": 0.791209,
+    "mean_matched_iou": 0.749601,
+    "strict_text_accuracy": 0.333333,
+    "normalized_text_accuracy": 0.722222,
+    "end_to_end_precision": 0.509804,
+    "end_to_end_recall": 0.65,
+    "end_to_end_f1": 0.571429,
+    "truth_categories": {
+      "dimension": {
+        "truth_count": 80,
+        "matched_count": 72,
+        "normalized_text_matches": 52,
+        "detection_recall": 0.9,
+        "end_to_end_recall": 0.65
+      }
+    }
+  },
+  "samples": [
+    {
+      "truth_count": 12,
+      "prediction_count": 17,
+      "detection_true_positives": 12,
+      "false_positives": 5,
+      "false_negatives": 0,
+      "detection_precision": 0.705882,
+      "detection_recall": 1.0,
+      "detection_f1": 0.827586,
+      "mean_matched_iou": 0.779872,
+      "strict_text_matches": 0,
+      "strict_text_accuracy": 0.0,
+      "normalized_text_matches": 12,
+      "normalized_text_accuracy": 1.0,
+      "end_to_end_precision": 0.705882,
+      "end_to_end_recall": 1.0,
+      "end_to_end_f1": 0.827586,
+      "matches": [
+        {
+          "truth_id": "Adapterplatte:002",
+          "prediction_id": "3",
+          "page": 1,
+          "truth_text": "200,00",
+          "prediction_text": "200.00",
+          "truth_category": "dimension",
+          "iou": 0.716064,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:003",
+          "prediction_id": "4",
+          "page": 1,
+          "truth_text": "175,00",
+          "prediction_text": "175.00",
+          "truth_category": "dimension",
+          "iou": 0.769095,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:004",
+          "prediction_id": "5",
+          "page": 1,
+          "truth_text": "160,10",
+          "prediction_text": "160.10",
+          "truth_category": "dimension",
+          "iou": 0.746076,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:005",
+          "prediction_id": "6",
+          "page": 1,
+          "truth_text": "39,90",
+          "prediction_text": "39.90",
+          "truth_category": "dimension",
+          "iou": 0.732938,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:006",
+          "prediction_id": "8",
+          "page": 1,
+          "truth_text": "25,00",
+          "prediction_text": "25.00",
+          "truth_category": "dimension",
+          "iou": 0.747279,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:007",
+          "prediction_id": "13",
+          "page": 1,
+          "truth_text": "25,00",
+          "prediction_text": "25.00",
+          "truth_category": "dimension",
+          "iou": 0.848528,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:008",
+          "prediction_id": "14",
+          "page": 1,
+          "truth_text": "39,90",
+          "prediction_text": "39.90",
+          "truth_category": "dimension",
+          "iou": 0.891177,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:009",
+          "prediction_id": "15",
+          "page": 1,
+          "truth_text": "160,10",
+          "prediction_text": "160.10",
+          "truth_category": "dimension",
+          "iou": 0.846539,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:010",
+          "prediction_id": "16",
+          "page": 1,
+          "truth_text": "175,00",
+          "prediction_text": "175.00",
+          "truth_category": "dimension",
+          "iou": 0.755052,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:011",
+          "prediction_id": "17",
+          "page": 1,
+          "truth_text": "200,00",
+          "prediction_text": "200.00",
+          "truth_category": "dimension",
+          "iou": 0.895713,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:013",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "R10,00",
+          "prediction_text": "R10.00",
+          "truth_category": "dimension",
+          "iou": 0.703901,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Adapterplatte:014",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "20,00",
+          "prediction_text": "20.00",
+          "truth_category": "dimension",
+          "iou": 0.706102,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [],
+      "unmatched_predictions": [
+        "7",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 12,
+          "matched_count": 12,
+          "normalized_text_matches": 12,
+          "detection_recall": 1.0,
+          "end_to_end_recall": 1.0
+        }
+      },
+      "sample_id": "Adapterplatte"
+    },
+    {
+      "truth_count": 18,
+      "prediction_count": 16,
+      "detection_true_positives": 14,
+      "false_positives": 2,
+      "false_negatives": 4,
+      "detection_precision": 0.875,
+      "detection_recall": 0.777778,
+      "detection_f1": 0.823529,
+      "mean_matched_iou": 0.771781,
+      "strict_text_matches": 9,
+      "strict_text_accuracy": 0.642857,
+      "normalized_text_matches": 10,
+      "normalized_text_accuracy": 0.714286,
+      "end_to_end_precision": 0.625,
+      "end_to_end_recall": 0.555556,
+      "end_to_end_f1": 0.588235,
+      "matches": [
+        {
+          "truth_id": "BM_part:003",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "35",
+          "prediction_text": "35",
+          "truth_category": "dimension",
+          "iou": 0.840868,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:004",
+          "prediction_id": "3",
+          "page": 1,
+          "truth_text": "20",
+          "prediction_text": "20",
+          "truth_category": "dimension",
+          "iou": 0.825191,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:005",
+          "prediction_id": "4",
+          "page": 1,
+          "truth_text": "20",
+          "prediction_text": "20",
+          "truth_category": "dimension",
+          "iou": 0.833818,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:006",
+          "prediction_id": "5",
+          "page": 1,
+          "truth_text": "⌀15",
+          "prediction_text": "Φ15",
+          "truth_category": "dimension",
+          "iou": 0.743688,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:008",
+          "prediction_id": "9",
+          "page": 1,
+          "truth_text": "40",
+          "prediction_text": "4",
+          "truth_category": "dimension",
+          "iou": 0.378259,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "BM_part:009",
+          "prediction_id": "13",
+          "page": 1,
+          "truth_text": "30",
+          "prediction_text": "30",
+          "truth_category": "dimension",
+          "iou": 0.799468,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:010",
+          "prediction_id": "14",
+          "page": 1,
+          "truth_text": "30",
+          "prediction_text": "30",
+          "truth_category": "dimension",
+          "iou": 0.855569,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:011",
+          "prediction_id": "15",
+          "page": 1,
+          "truth_text": "50",
+          "prediction_text": "50",
+          "truth_category": "dimension",
+          "iou": 0.771249,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:012",
+          "prediction_id": "16",
+          "page": 1,
+          "truth_text": "100",
+          "prediction_text": "1OO",
+          "truth_category": "dimension",
+          "iou": 0.917312,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "BM_part:014",
+          "prediction_id": "12",
+          "page": 1,
+          "truth_text": "R70",
+          "prediction_text": "R70",
+          "truth_category": "dimension",
+          "iou": 0.799501,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:016",
+          "prediction_id": "7",
+          "page": 1,
+          "truth_text": "⌀60",
+          "prediction_text": "860",
+          "truth_category": "dimension",
+          "iou": 0.717324,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "BM_part:017",
+          "prediction_id": "8",
+          "page": 1,
+          "truth_text": "⌀40",
+          "prediction_text": "40",
+          "truth_category": "dimension",
+          "iou": 0.628827,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "BM_part:018",
+          "prediction_id": "10",
+          "page": 1,
+          "truth_text": "40",
+          "prediction_text": "40",
+          "truth_category": "dimension",
+          "iou": 0.805722,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "BM_part:019",
+          "prediction_id": "11",
+          "page": 1,
+          "truth_text": "20",
+          "prediction_text": "20",
+          "truth_category": "dimension",
+          "iou": 0.888139,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [
+        "BM_part:001",
+        "BM_part:007",
+        "BM_part:020",
+        "BM_part:028"
+      ],
+      "unmatched_predictions": [
+        "1",
+        "6"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 18,
+          "matched_count": 14,
+          "normalized_text_matches": 10,
+          "detection_recall": 0.777778,
+          "end_to_end_recall": 0.555556
+        }
+      },
+      "sample_id": "BM_part"
+    },
+    {
+      "truth_count": 12,
+      "prediction_count": 12,
+      "detection_true_positives": 12,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "detection_f1": 1.0,
+      "mean_matched_iou": 0.743674,
+      "strict_text_matches": 3,
+      "strict_text_accuracy": 0.25,
+      "normalized_text_matches": 11,
+      "normalized_text_accuracy": 0.916667,
+      "end_to_end_precision": 0.916667,
+      "end_to_end_recall": 0.916667,
+      "end_to_end_f1": 0.916667,
+      "matches": [
+        {
+          "truth_id": "Candle_holder:001",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "⌀42",
+          "prediction_text": "Φ42",
+          "truth_category": "dimension",
+          "iou": 0.666488,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:002",
+          "prediction_id": "5",
+          "page": 1,
+          "truth_text": "38",
+          "prediction_text": "38",
+          "truth_category": "dimension",
+          "iou": 0.797741,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:003",
+          "prediction_id": "7",
+          "page": 1,
+          "truth_text": "5",
+          "prediction_text": "5",
+          "truth_category": "dimension",
+          "iou": 0.741359,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:004",
+          "prediction_id": "3",
+          "page": 1,
+          "truth_text": "1x45°",
+          "prediction_text": "1×45°",
+          "truth_category": "dimension",
+          "iou": 0.743183,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:005",
+          "prediction_id": "9",
+          "page": 1,
+          "truth_text": "1x45°",
+          "prediction_text": "1×45°",
+          "truth_category": "dimension",
+          "iou": 0.648042,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:006",
+          "prediction_id": "6",
+          "page": 1,
+          "truth_text": "45,0°",
+          "prediction_text": "45.0°",
+          "truth_category": "dimension",
+          "iou": 0.662466,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:007",
+          "prediction_id": "12",
+          "page": 1,
+          "truth_text": "60,0°",
+          "prediction_text": "60.0°",
+          "truth_category": "dimension",
+          "iou": 0.863276,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:008",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "⌀38H12",
+          "prediction_text": "Φ38H12",
+          "truth_category": "dimension",
+          "iou": 0.722944,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:009",
+          "prediction_id": "4",
+          "page": 1,
+          "truth_text": "16",
+          "prediction_text": "16",
+          "truth_category": "dimension",
+          "iou": 0.744941,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:010",
+          "prediction_id": "10",
+          "page": 1,
+          "truth_text": "⌀21,5±0,1",
+          "prediction_text": "Φ21.5±0.1",
+          "truth_category": "dimension",
+          "iou": 0.816067,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Candle_holder:011",
+          "prediction_id": "11",
+          "page": 1,
+          "truth_text": "(25,5)",
+          "prediction_text": "25.5",
+          "truth_category": "dimension",
+          "iou": 0.738889,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Candle_holder:013",
+          "prediction_id": "8",
+          "page": 1,
+          "truth_text": "⌀38",
+          "prediction_text": "Φ38",
+          "truth_category": "dimension",
+          "iou": 0.778689,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [],
+      "unmatched_predictions": [],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 12,
+          "matched_count": 12,
+          "normalized_text_matches": 11,
+          "detection_recall": 1.0,
+          "end_to_end_recall": 0.916667
+        }
+      },
+      "sample_id": "Candle_holder"
+    },
+    {
+      "truth_count": 11,
+      "prediction_count": 14,
+      "detection_true_positives": 9,
+      "false_positives": 5,
+      "false_negatives": 2,
+      "detection_precision": 0.642857,
+      "detection_recall": 0.818182,
+      "detection_f1": 0.72,
+      "mean_matched_iou": 0.807937,
+      "strict_text_matches": 1,
+      "strict_text_accuracy": 0.111111,
+      "normalized_text_matches": 2,
+      "normalized_text_accuracy": 0.222222,
+      "end_to_end_precision": 0.142857,
+      "end_to_end_recall": 0.181818,
+      "end_to_end_f1": 0.16,
+      "matches": [
+        {
+          "truth_id": "Gripper:001",
+          "prediction_id": "4",
+          "page": 1,
+          "truth_text": "+0.03 35.36-0.03",
+          "prediction_text": "35.36 +0.03/?",
+          "truth_category": "dimension",
+          "iou": 0.864513,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Gripper:003",
+          "prediction_id": "12",
+          "page": 1,
+          "truth_text": "16.00 15.50",
+          "prediction_text": "16.00/15.50",
+          "truth_category": "dimension",
+          "iou": 0.732419,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Gripper:004",
+          "prediction_id": "6",
+          "page": 1,
+          "truth_text": "8.20 8.00",
+          "prediction_text": "8.20/8.00",
+          "truth_category": "dimension",
+          "iou": 0.916888,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Gripper:005",
+          "prediction_id": "8",
+          "page": 1,
+          "truth_text": "7.00",
+          "prediction_text": "7.00",
+          "truth_category": "dimension",
+          "iou": 0.727441,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "Gripper:006",
+          "prediction_id": "10",
+          "page": 1,
+          "truth_text": "6.15 6.00",
+          "prediction_text": "6.15/6.00",
+          "truth_category": "dimension",
+          "iou": 0.901506,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Gripper:009",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "⌀6.15",
+          "prediction_text": "6.15",
+          "truth_category": "dimension",
+          "iou": 0.572988,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Gripper:010",
+          "prediction_id": "3",
+          "page": 1,
+          "truth_text": "⌀68.50",
+          "prediction_text": "68.50",
+          "truth_category": "dimension",
+          "iou": 0.826711,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Gripper:011",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "+0.40 4x⌀6.60-0.10",
+          "prediction_text": "4×6.60 ?/-0.10",
+          "truth_category": "dimension",
+          "iou": 0.783775,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "Gripper:013",
+          "prediction_id": "13",
+          "page": 1,
+          "truth_text": "R1.00±0.10",
+          "prediction_text": "R1.00 ±0.10",
+          "truth_category": "dimension",
+          "iou": 0.945188,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [
+        "Gripper:002",
+        "Gripper:012"
+      ],
+      "unmatched_predictions": [
+        "5",
+        "7",
+        "9",
+        "11",
+        "14"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 11,
+          "matched_count": 9,
+          "normalized_text_matches": 2,
+          "detection_recall": 0.818182,
+          "end_to_end_recall": 0.181818
+        }
+      },
+      "sample_id": "Gripper"
+    },
+    {
+      "truth_count": 16,
+      "prediction_count": 17,
+      "detection_true_positives": 14,
+      "false_positives": 3,
+      "false_negatives": 2,
+      "detection_precision": 0.823529,
+      "detection_recall": 0.875,
+      "detection_f1": 0.848485,
+      "mean_matched_iou": 0.731053,
+      "strict_text_matches": 7,
+      "strict_text_accuracy": 0.5,
+      "normalized_text_matches": 12,
+      "normalized_text_accuracy": 0.857143,
+      "end_to_end_precision": 0.705882,
+      "end_to_end_recall": 0.75,
+      "end_to_end_f1": 0.727273,
+      "matches": [
+        {
+          "truth_id": "LIU0010:001",
+          "prediction_id": "3",
+          "page": 1,
+          "truth_text": "12,5",
+          "prediction_text": "12.5",
+          "truth_category": "dimension",
+          "iou": 0.777889,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:002",
+          "prediction_id": "6",
+          "page": 1,
+          "truth_text": "15",
+          "prediction_text": "15",
+          "truth_category": "dimension",
+          "iou": 0.684895,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:003",
+          "prediction_id": "9",
+          "page": 1,
+          "truth_text": "25",
+          "prediction_text": "25",
+          "truth_category": "dimension",
+          "iou": 0.77627,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:004",
+          "prediction_id": "10",
+          "page": 1,
+          "truth_text": "⌀16,5 +0,1 0",
+          "prediction_text": "16.5",
+          "truth_category": "dimension",
+          "iou": 0.542461,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "LIU0010:005",
+          "prediction_id": "12",
+          "page": 1,
+          "truth_text": "2x⌀19,9 0 -0,1",
+          "prediction_text": "2x 19.9",
+          "truth_category": "dimension",
+          "iou": 0.746152,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "LIU0010:006",
+          "prediction_id": "4",
+          "page": 1,
+          "truth_text": "1,6",
+          "prediction_text": "1.6",
+          "truth_category": "dimension",
+          "iou": 0.690025,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:007",
+          "prediction_id": "5",
+          "page": 1,
+          "truth_text": "2xR0,15",
+          "prediction_text": "2x R0.15",
+          "truth_category": "dimension",
+          "iou": 0.765887,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:008",
+          "prediction_id": "7",
+          "page": 1,
+          "truth_text": "0,8",
+          "prediction_text": "0.8",
+          "truth_category": "dimension",
+          "iou": 0.757674,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:009",
+          "prediction_id": "8",
+          "page": 1,
+          "truth_text": "2xR0,2",
+          "prediction_text": "2x R0.2",
+          "truth_category": "dimension",
+          "iou": 0.7719,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:013",
+          "prediction_id": "13",
+          "page": 1,
+          "truth_text": "2",
+          "prediction_text": "2",
+          "truth_category": "dimension",
+          "iou": 0.709856,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:014",
+          "prediction_id": "16",
+          "page": 1,
+          "truth_text": "16",
+          "prediction_text": "16",
+          "truth_category": "dimension",
+          "iou": 0.798894,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:015",
+          "prediction_id": "17",
+          "page": 1,
+          "truth_text": "20",
+          "prediction_text": "20",
+          "truth_category": "dimension",
+          "iou": 0.750302,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:016",
+          "prediction_id": "15",
+          "page": 1,
+          "truth_text": "M8",
+          "prediction_text": "M8",
+          "truth_category": "dimension",
+          "iou": 0.688677,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "LIU0010:017",
+          "prediction_id": "14",
+          "page": 1,
+          "truth_text": "20°",
+          "prediction_text": "20°",
+          "truth_category": "dimension",
+          "iou": 0.773854,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        }
+      ],
+      "unmatched_truth": [
+        "LIU0010:010",
+        "LIU0010:011"
+      ],
+      "unmatched_predictions": [
+        "1",
+        "2",
+        "11"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 16,
+          "matched_count": 14,
+          "normalized_text_matches": 12,
+          "detection_recall": 0.875,
+          "end_to_end_recall": 0.75
+        }
+      },
+      "sample_id": "LIU0010"
+    },
+    {
+      "truth_count": 5,
+      "prediction_count": 10,
+      "detection_true_positives": 5,
+      "false_positives": 5,
+      "false_negatives": 0,
+      "detection_precision": 0.5,
+      "detection_recall": 1.0,
+      "detection_f1": 0.666667,
+      "mean_matched_iou": 0.700612,
+      "strict_text_matches": 3,
+      "strict_text_accuracy": 0.6,
+      "normalized_text_matches": 3,
+      "normalized_text_accuracy": 0.6,
+      "end_to_end_precision": 0.3,
+      "end_to_end_recall": 0.6,
+      "end_to_end_f1": 0.4,
+      "matches": [
+        {
+          "truth_id": "example_dwg:001",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "6.144",
+          "prediction_text": "6.144",
+          "truth_category": "dimension",
+          "iou": 0.632637,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "example_dwg:002",
+          "prediction_id": "3",
+          "page": 1,
+          "truth_text": "50.6 +0.02 0",
+          "prediction_text": "50.6 +0.02/0",
+          "truth_category": "dimension",
+          "iou": 0.777564,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "example_dwg:003",
+          "prediction_id": "10",
+          "page": 1,
+          "truth_text": "80.5",
+          "prediction_text": "80.5",
+          "truth_category": "dimension",
+          "iou": 0.593363,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "example_dwg:004",
+          "prediction_id": "8",
+          "page": 1,
+          "truth_text": "3±0.02",
+          "prediction_text": "3±0.02",
+          "truth_category": "dimension",
+          "iou": 0.691066,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "example_dwg:005",
+          "prediction_id": "9",
+          "page": 1,
+          "truth_text": "70.5 +0.02 0",
+          "prediction_text": "70.5 +0.02/?",
+          "truth_category": "dimension",
+          "iou": 0.80843,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        }
+      ],
+      "unmatched_truth": [],
+      "unmatched_predictions": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 5,
+          "matched_count": 5,
+          "normalized_text_matches": 3,
+          "detection_recall": 1.0,
+          "end_to_end_recall": 0.6
+        }
+      },
+      "sample_id": "example_dwg"
+    },
+    {
+      "truth_count": 6,
+      "prediction_count": 16,
+      "detection_true_positives": 6,
+      "false_positives": 10,
+      "false_negatives": 0,
+      "detection_precision": 0.375,
+      "detection_recall": 1.0,
+      "detection_f1": 0.545455,
+      "mean_matched_iou": 0.645756,
+      "strict_text_matches": 1,
+      "strict_text_accuracy": 0.166667,
+      "normalized_text_matches": 2,
+      "normalized_text_accuracy": 0.333333,
+      "end_to_end_precision": 0.125,
+      "end_to_end_recall": 0.333333,
+      "end_to_end_f1": 0.181818,
+      "matches": [
+        {
+          "truth_id": "halter:001",
+          "prediction_id": "1",
+          "page": 1,
+          "truth_text": "⌀550 A3",
+          "prediction_text": "550",
+          "truth_category": "dimension",
+          "iou": 0.405606,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "halter:002",
+          "prediction_id": "2",
+          "page": 1,
+          "truth_text": "45°",
+          "prediction_text": "45°",
+          "truth_category": "dimension",
+          "iou": 0.775477,
+          "strict_text_match": true,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "halter:003",
+          "prediction_id": "8",
+          "page": 1,
+          "truth_text": "0.00 35.00-0.20",
+          "prediction_text": "35.00 ?/-0.20",
+          "truth_category": "dimension",
+          "iou": 0.422561,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "halter:004",
+          "prediction_id": "9",
+          "page": 1,
+          "truth_text": "45°",
+          "prediction_text": "459",
+          "truth_category": "dimension",
+          "iou": 0.727282,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        },
+        {
+          "truth_id": "halter:005",
+          "prediction_id": "12",
+          "page": 1,
+          "truth_text": "2x⌀8,80H8",
+          "prediction_text": "2×Φ8,80H8",
+          "truth_category": "dimension",
+          "iou": 0.695561,
+          "strict_text_match": false,
+          "normalized_text_match": true
+        },
+        {
+          "truth_id": "halter:006",
+          "prediction_id": "14",
+          "page": 1,
+          "truth_text": "2x⌀4.80 +0.1 0",
+          "prediction_text": "2×Φ4.80 +0.1/0",
+          "truth_category": "dimension",
+          "iou": 0.848048,
+          "strict_text_match": false,
+          "normalized_text_match": false
+        }
+      ],
+      "unmatched_truth": [],
+      "unmatched_predictions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "10",
+        "11",
+        "13",
+        "15",
+        "16"
+      ],
+      "truth_categories": {
+        "dimension": {
+          "truth_count": 6,
+          "matched_count": 6,
+          "normalized_text_matches": 2,
+          "detection_recall": 1.0,
+          "end_to_end_recall": 0.333333
+        }
+      },
+      "sample_id": "halter"
+    }
+  ]
+}

@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工程图纸 AI 气泡标注工作台｜图纸智标</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/static/brand/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css?v=20260919-progressive-v3" />
+    <link rel="stylesheet" href="/static/workbench-prototype.css?v=20260822-brand-home-link-v1" />
+    <link rel="stylesheet" href="/static/js/phase1-hitl.css" />
+    <link rel="stylesheet" href="/static/coss-ui.css?v=20261210-coss-v19" />
+    <script src="/static/baidu-analytics.js"></script>
+  </head>
+  <body class="theme-light coss-idle-mode">
+    <script>
+      (function () {
+        try {
+          var t = window.localStorage.getItem("drawingOcrTheme");
+          if (t === "dark") {
+            document.body.classList.remove("theme-light");
+            document.body.classList.add("theme-dark");
+          }
+          var params = new URLSearchParams(window.location.search);
+          if ((params.get("job") || "").trim()) {
+            document.body.classList.add("coss-restoring-job");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <div class="app-frame">
+      <header class="topbar" data-slot="topbar">
+        <div class="topbar-left">
+          <a class="topbar-brand" href="/" aria-label="返回网站首页" data-i18n-aria-label="brand.homeAria">
+            <div class="brand-mark" aria-hidden="true">
+              <img class="brand-logo brand-logo-dark" src="/static/brand/logo-dark.png" alt="" />
+              <img class="brand-logo brand-logo-light" src="/static/brand/logo-light.png" alt="" />
+            </div>
+            <div class="brand-copy">
+              <h1 data-i18n="brand.title" data-i18n-html="1">工程图纸 <span class="grad">AI</span> 气泡标注</h1>
+              <p data-i18n="brand.subtitle">图纸 OCR · GD&amp;T 候选审核 · 气泡编号 · Excel 检测表导出</p>
+            </div>
+          </a>
+
+          <div class="drawing-header" hidden>
+            <span class="topbar-breadcrumb-sep" aria-hidden="true">/</span>
+            <div class="drawing-file">
+              <span data-i18n="canvas.filePrefix">文件:</span>
+              <strong id="active-file-name">未选择图纸</strong>
+            </div>
+            <span id="save-status" class="save-status" hidden data-i18n="canvas.saved">保存成功</span>
+            <div class="drawing-actions">
+              <button id="new-drawing-button" class="coss-btn coss-btn-outline coss-btn-xs pill-button" type="button" data-i18n-title="canvas.newDrawing" title="新图纸">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span data-i18n="canvas.newDrawing">新图纸</span>
+              </button>
+              <button id="header-history-library" class="coss-btn coss-btn-ghost coss-btn-xs pill-button local-library" type="button" data-i18n-title="canvas.localLibrary" title="历史图纸库">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span data-i18n="canvas.localLibrary">历史图纸库</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div id="status-banner" class="status-banner" role="status" aria-live="polite" aria-atomic="true" data-state="neutral">
+            <span class="status-indicator" aria-hidden="true"></span>
+            <span id="status" class="status">等待上传图纸。</span>
+          </div>
+
+          <section class="workflow-card coss-inline-stepper" aria-label="工作流程">
+            <div class="section-head" hidden>
+              <h2 data-i18n="workflow.title">工作流程</h2>
+              <button id="workflow-new-drawing" class="icon-button subtle" type="button" title="新图纸">+新图纸</button>
+            </div>
+            <div class="steps" aria-label="pipeline">
+              <span class="workflow-step" data-workflow-step="upload" data-step="1">
+                <strong data-i18n="workflow.stepUpload">选择图纸文件</strong>
+                <small data-step-status></small>
+              </span>
+              <span class="workflow-step" data-workflow-step="recognize" data-step="2">
+                <strong data-i18n="workflow.stepOcr">提取尺寸</strong>
+                <small data-step-status></small>
+              </span>
+              <span class="workflow-step" data-workflow-step="bubble" data-step="3">
+                <strong data-i18n="workflow.stepBubble">气泡标注</strong>
+                <small data-step-status></small>
+              </span>
+              <span class="workflow-step" data-workflow-step="review" data-step="4">
+                <strong data-i18n="workflow.stepReview">核对标注</strong>
+                <small data-step-status></small>
+              </span>
+              <span class="workflow-step" data-workflow-step="export" data-step="5">
+                <strong data-i18n="workflow.stepExport">导出excel</strong>
+                <small data-step-status></small>
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="coss-popover-anchor" id="coss-engine-menu">
+            <button id="coss-engine-trigger" class="coss-btn coss-btn-outline coss-btn-sm" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="coss-engine-popover" title="切换识别引擎">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+              <span id="coss-engine-label">RapidOCR</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="coss-engine-popover" class="coss-popover coss-engine-popover" hidden>
+              <div class="coss-popover-title">识别方案与引擎</div>
+              <form id="upload-form" class="control-stack">
+                <label class="coss-field">
+                  <span class="coss-field-label">识别方案</span>
+                  <select id="recognition-route" class="coss-select">
+                    <option value="rapidocr" selected>RapidOCR (本地离线 ONNX)</option>
+                    <option value="local_paddle">PaddleOCR (本地高精度)</option>
+                    <option value="qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
+                  </select>
+                </label>
+                <div id="vlm-crop-reread-wrap" class="local-vlm-control" hidden>
+                  <label class="check-control">
+                    <input id="vlm-crop-reread-toggle" type="checkbox" />
+                    <span>启用本地 VLM 局部复核与标题栏抽取</span>
+                  </label>
+                  <span id="local-vlm-status-badge" class="qg-pill qg-green"></span>
+                </div>
+                <div class="coss-engine-settings-footer" id="engine-model-settings-wrap">
+                  <button id="open-model-settings-btn" class="coss-btn coss-btn-outline coss-btn-sm coss-btn-full" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>配置 OCR / VLM 模型…</span>
+                  </button>
+                  <a class="coss-engine-help-link" href="/help#models" target="_blank" rel="noreferrer">OCR 与 VLM 有什么区别？↗</a>
+                </div>
+                <input id="file-input" name="file" type="file" accept=".dxf,.dwg,.stp,.step,.qif,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" hidden />
+                <span id="file-name" hidden data-i18n="upload.placeholder">选择 DXF、DWG、STEP/QIF、PDF、PNG、JPG、TIFF、BMP、WebP 图纸</span>
+                <section class="control-section" hidden>
+                  <div class="section-head">
+                    <h2 data-i18n="settings.title">识别参数</h2>
+                  </div>
+                  <div class="field-grid advanced-ocr-settings" hidden>
+                    <label>
+                      <span data-i18n="settings.ocrProvider">OCR 引擎</span>
+                      <select id="ocr-provider" name="ocr_provider">
+                        <option value="rapidocr" selected>RapidOCR (本地离线 ONNX)</option>
+                        <option value="local_paddle">PaddleOCR (本地高精度)</option>
+                        <option value="qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span data-i18n="settings.ocrLang">语言</span>
+                      <select id="lang" name="lang">
+                        <option value="ch" data-i18n="settings.langChineseEnglish">中文/英文</option>
+                        <option value="en" data-i18n="settings.langEnglish">英文</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span data-i18n="settings.device">设备</span>
+                      <select id="device" name="device">
+                        <option value="cpu">CPU</option>
+                        <option value="gpu:0">GPU 0</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span data-i18n="settings.scale">放大</span>
+                      <select id="scale" name="scale">
+                        <option value="1" selected>1x</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2">2x</option>
+                        <option value="3">3x</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="toggle-grid advanced-ocr-settings" hidden>
+                    <label><input id="preprocess-enabled" name="preprocess_enabled" type="checkbox" /> <span data-i18n="settings.preprocess">预处理</span></label>
+                    <label><input id="grayscale" name="grayscale" type="checkbox" /> <span data-i18n="settings.grayscale">灰度</span></label>
+                    <label><input id="autocontrast" name="autocontrast" type="checkbox" /> <span data-i18n="settings.autocontrast">增强对比</span></label>
+                    <label><input id="threshold" name="threshold" type="checkbox" /> <span data-i18n="settings.threshold">黑白阈值</span></label>
+                    <label><input id="sharpen" name="sharpen" type="checkbox" /> <span data-i18n="settings.sharpen">锐化</span></label>
+                    <label><input id="use-doc-orientation" name="use_doc_orientation_classify" type="checkbox" /> <span data-i18n="settings.docOrientation">页面方向</span></label>
+                    <label><input id="use-doc-unwarping" name="use_doc_unwarping" type="checkbox" /> <span data-i18n="settings.docUnwarping">文档矫正</span></label>
+                    <label><input id="use-textline-orientation" name="use_textline_orientation" type="checkbox" /> <span data-i18n="settings.textlineOrientation">文字方向</span></label>
+                  </div>
+                </section>
+              </form>
+            </div>
+          </div>
+
+          <button id="coss-topbar-export-btn" class="coss-btn coss-btn-primary coss-btn-sm coss-active-only" type="button" hidden data-i18n-title="actions.exportExcel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+            <span data-i18n="actions.exportExcel">导出 Excel</span>
+          </button>
+
+          <button id="coss-inspector-toggle" class="coss-btn coss-btn-outline coss-btn-icon-sm coss-active-only" type="button" hidden aria-label="展开或收起标注面板 (])" title="展开/收起标注面板 (快捷键 ])" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+          </button>
+
+          <span class="topbar-divider" aria-hidden="true"></span>
+
+          <button id="language-toggle" class="utility-toggle language" type="button" aria-label="Switch to English" title="Switch language"><span aria-hidden="true">文</span><b id="language-toggle-label">EN</b></button>
+          <button id="theme-toggle" class="utility-toggle" type="button" aria-label="切换明亮模式" title="切换明亮模式"><svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg><svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg></button>
+          <button id="auth-login-btn" class="help-login-button" type="button" data-i18n="auth.loginBtn">未登录</button>
+          <div id="auth-user-menu" class="auth-user-menu" hidden>
+            <button id="auth-user-btn" class="auth-user-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="auth-user-dropdown">
+              <span class="auth-avatar" aria-hidden="true">
+                <img id="auth-user-avatar-image" class="auth-avatar-image" alt="" hidden />
+                <span id="auth-user-avatar-fallback"></span>
+              </span>
+              <span id="auth-user-name" class="auth-user-name"></span>
+              <svg class="auth-user-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+            </button>
+            <div id="auth-user-dropdown" class="auth-user-dropdown" role="menu" hidden>
+              <button id="logout-button" class="auth-dropdown-item danger" type="button" role="menuitem" data-i18n="auth.logout">退出登录</button>
+            </div>
+          </div>
+          <a id="admin-nav-link" class="icon-button" href="/admin" data-i18n="admin.nav" hidden>运营后台</a>
+          <a id="help-nav-link" class="icon-button primary" href="/help" aria-label="打开使用帮助与隐私政策" data-i18n="help.nav" data-i18n-aria-label="help.navAria">使用帮助</a>
+        </div>
+      </header>
+
+      <div id="top-resizer" class="top-resizer" role="separator" aria-label="调整页头高度" aria-orientation="horizontal" data-i18n-aria-label="aria.resizeTopbar">
+        <button id="toggle-topbar" class="top-collapse-handle" type="button" aria-label="隐藏页头">⌃</button>
+      </div>
+
+      <main class="workspace">
+        <section class="canvas-panel">
+          <div id="manual-mode-banner" class="manual-mode-banner" role="status" aria-live="polite" hidden>
+            <span class="manual-mode-symbol" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6M20 20h-6M20 20v-6"/><path d="M8 12h8M12 8v8"/></svg>
+            </span>
+            <span class="manual-mode-copy">
+              <strong data-i18n="manual.modeTitle">手工标注模式</strong>
+              <small data-i18n="manual.modeHint">在图纸上拖动框选区域添加标注</small>
+            </span>
+            <kbd>Esc</kbd>
+            <span class="manual-mode-exit-hint" data-i18n="manual.modeExit">或再次点击“手工标注”退出</span>
+            <button id="manual-mode-exit" type="button" aria-label="退出手工标注模式" data-i18n-aria-label="manual.modeExitAria">×</button>
+          </div>
+
+          <div class="canvas-toolbar coss-canvas-overlay" hidden>
+            <div class="coss-tool-rail" role="toolbar" aria-label="画布标注工具" aria-orientation="vertical">
+              <button id="coss-cursor-mode" class="coss-rail-btn active" type="button" aria-pressed="true" title="浏览与选择 (Esc / 空格平移)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/></svg>
+                <span class="coss-rail-label">选择</span>
+              </button>
+              <button id="manual-annotation-toggle" class="manual-annotation-button coss-rail-btn overlay-control" type="button" aria-pressed="false" data-i18n-aria-label="canvas.manualAnnotation" title="Mode 2: 矩形框选即识别">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"></rect>
+                  <path d="M9 12h6M12 9v6"></path>
+                </svg>
+                <span class="coss-rail-label" data-i18n="canvas.manualAnnotation">手工标注</span>
+              </button>
+              <button id="click-balloon-toggle" class="manual-annotation-button coss-rail-btn overlay-control" type="button" aria-pressed="false" title="Mode 3: 点击图纸直接落泡速录">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="11" r="6"></circle>
+                  <path d="M12 17v4M12 8v6M9 11h6"></path>
+                </svg>
+                <span class="coss-rail-label">点击落泡</span>
+              </button>
+              <button id="protected-area-toggle" class="manual-annotation-button coss-rail-btn overlay-control" type="button" aria-pressed="false" title="框选排除区（Protected Area）跳过说明/无关视图">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="m9.5 9.5 5 5M14.5 9.5l-5 5"></path>
+                </svg>
+                <span class="coss-rail-label">排除区</span>
+              </button>
+            </div>
+
+            <div class="coss-canvas-top-pills">
+              <div id="quality-gate-bar" class="quality-gate-bar" hidden>
+                <span class="qg-pill qg-green">绿 <strong id="qg-green-count">0</strong></span>
+                <span class="qg-pill qg-yellow">黄 <strong id="qg-yellow-count">0</strong></span>
+                <span class="qg-pill qg-red">红 <strong id="qg-red-count">0</strong></span>
+                <button id="qg-next-review-btn" class="qg-jump-btn" type="button" title="按 Tab 键在红/黄项间快速跳转">复核下一项 (Tab)</button>
+              </div>
+              <div id="protected-area-bar" class="protected-area-bar overlay-control" hidden>
+                <span class="protected-area-count">排除区 <strong id="protected-area-count">0</strong></span>
+                <button id="protected-area-apply" class="qg-jump-btn" type="button" disabled title="涂白所选排除区并重新识别当前图纸">应用重识别</button>
+                <button id="protected-area-clear" class="qg-jump-btn subtle" type="button" disabled>清空</button>
+              </div>
+            </div>
+
+            <div class="coss-canvas-dock" role="toolbar" aria-label="画布视图与缩放控制">
+              <div class="segmented" aria-label="图纸视图" data-i18n-aria-label="aria.drawingView">
+                <button id="view-original" class="active" type="button" data-i18n="canvas.original">原图</button>
+                <button id="view-ocr" type="button" data-i18n="canvas.bubbleView">气泡图</button>
+              </div>
+
+              <span class="coss-dock-sep" aria-hidden="true"></span>
+
+              <div class="zoom-control" aria-label="缩放" data-i18n-aria-label="aria.zoom">
+                <button id="zoom-out" type="button" title="缩小 (-)">-</button>
+                <span id="zoom-label">100%</span>
+                <button id="zoom-in" type="button" title="放大 (+)">+</button>
+                <button id="fit-canvas" class="tool-icon-button" type="button" aria-label="高度自适应" title="自适应画布">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6" y="3" width="12" height="18" rx="2"></rect>
+                    <path d="M12 7v10M9 10l3-3 3 3M9 14l3 3 3-3"></path>
+                  </svg>
+                </button>
+                <button id="rotate-canvas" class="tool-icon-button" type="button" aria-label="旋转画布" title="顺时针旋转 90°">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 11a8 8 0 1 1-2.34-5.66"></path>
+                    <path d="M18 2v5h-5"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <span class="coss-dock-sep" aria-hidden="true"></span>
+
+              <div class="coss-dock-popover-wrap" id="coss-layers-menu">
+                <button id="coss-layers-toggle" class="coss-dock-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="coss-layers-popover" title="显示图层与气泡样式设置">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                  <span>显示与气泡</span>
+                </button>
+                <div id="coss-layers-popover" class="coss-popover coss-popover-up coss-layers-popover" hidden>
+                  <div class="coss-popover-section">
+                    <div class="coss-popover-title">画布图层</div>
+                    <div class="coss-toggle-stack">
+                      <label class="check-control overlay-control"><input id="toggle-bubbles" type="checkbox" checked /> <span data-i18n="canvas.bubbles">气泡</span></label>
+                      <label class="check-control overlay-control"><input id="toggle-translucent-bubbles" type="checkbox" /> <span>半透明气泡</span></label>
+                      <label class="check-control overlay-control"><input id="toggle-borders" type="checkbox" checked /> <span data-i18n="canvas.borders">标注框</span></label>
+                      <label class="check-control overlay-control diagnostic-toggle"><input id="toggle-diagnostics" type="checkbox" /> <span data-i18n="canvas.diagnostics">识别诊断</span></label>
+                    </div>
+                    <div class="diagnostic-legend" aria-label="识别诊断图例" data-i18n-aria-label="canvas.diagnosticLegend" hidden>
+                      <span class="diagnostic-detector" data-i18n="canvas.diagnosticDetector">Roboflow</span>
+                      <span class="diagnostic-success" data-i18n="canvas.diagnosticSuccess">识别成功</span>
+                      <span class="diagnostic-failed" data-i18n="canvas.diagnosticFailed">OCR/解析失败</span>
+                      <span class="diagnostic-local" data-i18n="canvas.diagnosticLocal">本地补漏</span>
+                    </div>
+                  </div>
+                  <div class="coss-popover-section">
+                    <div class="coss-popover-title">气泡样式与尺寸</div>
+                    <div class="bubble-controls" aria-label="气泡设置">
+                      <div class="bubble-style-toggle">
+                        <button id="bubble-style-teardrop" class="bubble-style-btn" type="button" title="水滴状气泡" aria-label="水滴状气泡">
+                          <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+                            <path d="M12 3C8 7 5 11 5 14a7 7 0 0 0 14 0c0-3-3-7-7-11z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <circle cx="12" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                          </svg>
+                        </button>
+                        <button id="bubble-style-circle" class="bubble-style-btn" type="button" title="圆形气泡（带引导线）" aria-label="圆形气泡">
+                          <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+                            <circle cx="8" cy="20" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <line x1="8" y1="16.5" x2="8" y2="8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2,2"/>
+                            <circle cx="8" cy="5.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="bubble-control-divider"></div>
+                      <div class="bubble-size-control" aria-label="气泡大小" data-i18n-aria-label="aria.bubbleSize">
+                        <button id="bubble-size-down" class="bubble-size-btn" type="button" title="减小气泡" aria-label="减小气泡">-</button>
+                        <span id="bubble-size-label">1.0x</span>
+                        <button id="bubble-size-up" class="bubble-size-btn" type="button" title="增大气泡" aria-label="增大气泡">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="coss-dock-popover-wrap" id="coss-tools-menu">
+                <button id="coss-tools-toggle" class="coss-dock-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="coss-tools-popover" title="高级工程工具：ECN、字典、批量队列">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                  <span>高级工具</span>
+                </button>
+                <div id="coss-tools-popover" class="coss-popover coss-popover-up coss-menu-popover" role="menu" hidden>
+                  <button id="ecn-compare-open" class="coss-menu-item overlay-control" type="button" role="menuitem" title="新旧图纸版本比对与气泡继承 (ECN)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+                    <span>版本比对 (ECN)</span>
+                  </button>
+                  <button id="custom-dict-open" class="coss-menu-item overlay-control" type="button" role="menuitem" title="管理企业自定义 OCR 符号字典">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    <span>自定义符号字典</span>
+                  </button>
+                  <button id="batch-queue-open" class="coss-menu-item overlay-control" type="button" role="menuitem" title="批量图纸上传队列与 ZIP 汇总导出">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+                    <span>批量图纸队列</span>
+                  </button>
+                  <button id="feedback-open" class="coss-menu-item feedback-trigger" type="button" role="menuitem" aria-expanded="false" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true">
+                      <path d="M20 15a4 4 0 0 1-4 4H9l-5 3v-7a4 4 0 0 1-1-2.7V8a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4z"></path>
+                      <path d="M8 11h.01M12 11h.01M16 11h.01"></path>
+                    </svg>
+                    <span data-i18n="feedback.title">试用反馈</span>
+                    <span id="feedback-unread-badge" class="feedback-unread-badge" aria-label="未读回复" hidden></span>
+                  </button>
+                </div>
+              </div>
+
+              <span class="coss-dock-sep" aria-hidden="true"></span>
+
+              <div class="export-menu" id="bubble-export-menu">
+                <button id="bubble-export-toggle" class="export-bubble-button" type="button" aria-label="下载气泡图图纸" title="下载气泡图图纸" aria-haspopup="true" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v11"></path>
+                    <path d="m7 10 5 5 5-5"></path>
+                    <path d="M5 21h14"></path>
+                  </svg>
+                  <span data-i18n="canvas.downloadBubbleDrawing">下载气泡图</span>
+                </button>
+                <div id="bubble-export-options" class="export-options" hidden>
+                  <button id="bubble-export-png" type="button" data-i18n="canvas.exportImage">图片</button>
+                  <button id="bubble-export-pdf" type="button" data-i18n="canvas.exportPdf">PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-fixed-controls">
+            <div class="canvas-history-controls overlay-control" aria-label="标注历史">
+              <button id="undo-annotation" class="history-icon-button" type="button" aria-label="撤销标注修改" title="撤销 (Ctrl/⌘+Z)" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 8H5v4"></path>
+                  <path d="M5.5 12c2.1-3.2 6.2-4.2 9.4-2.7 1.8.8 3.1 2.3 3.8 4.1"></path>
+                </svg>
+              </button>
+              <button id="redo-annotation" class="history-icon-button" type="button" aria-label="重做标注修改" title="重做 (Ctrl/⌘+Shift+Z)" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 8h4v4"></path>
+                  <path d="M18.5 12c-2.1-3.2-6.2-4.2-9.4-2.7-1.8.8-3.1 2.3-3.8 4.1"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="canvas-info-controls overlay-control">
+              <button id="drawing-info-open" class="drawing-info-button" type="button" aria-label="基本信息" title="基本信息" data-i18n-aria-label="drawingInfo.open" data-i18n-title="drawingInfo.open">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 11v6"></path>
+                  <path d="M12 7h.01"></path>
+                </svg>
+              </button>
+              <button id="raw-excel-download" class="drawing-info-button raw-excel-button" type="button" aria-label="下载原始识别 Excel" title="下载原始识别 Excel" data-i18n-aria-label="debug.rawExcelDownload" data-i18n-title="debug.rawExcelDownload" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11"></path>
+                  <path d="M7 11l5 5 5-5"></path>
+                  <path d="M5 20h14"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="idle-state" class="idle-state">
+            <div class="coss-idle-shell">
+              <div class="coss-idle-main">
+                <section class="idle-hero" aria-labelledby="idle-headline">
+                  <div class="idle-hero-copy">
+                    <div class="idle-kicker-row">
+                      <span class="idle-kicker"><span class="idle-dot"></span><span data-i18n="idle.kicker">当前版本 · 完全免费</span></span>
+                      <span class="idle-kicker-note" data-i18n="idle.kickerNote">无需安装 · 无需付费</span>
+                    </div>
+                    <h2 id="idle-headline" data-i18n="idle.headline">选择图纸 · 自动生成气泡图 & 检测表</h2>
+                    <p data-i18n="idle.description">AI 自动识别尺寸 / 公差 / 直径 / 角度，导出专业 Excel FAI 报告</p>
+                    <div class="idle-hero-metrics" aria-label="产品能力">
+                      <span><strong>6+</strong><small data-i18n="idle.metricFormats">支持文件格式</small></span>
+                      <span><strong>100MB</strong><small data-i18n="idle.metricLimit">单文件上限</small></span>
+                      <span><strong>FAI / PPAP</strong><small data-i18n="idle.metricReport">专业检测报告</small></span>
+                    </div>
+                  </div>
+                </section>
+
+                <div class="coss-upload-card">
+                  <label class="idle-upload-zone" for="file-input">
+                    <svg class="idle-upload-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                      <path d="M14 3v5h5"></path>
+                      <path d="M12 11v6"></path>
+                      <path d="M9 14h6"></path>
+                    </svg>
+                    <strong data-i18n="idle.uploadTitle">点击或拖拽文件到此处</strong>
+                    <span data-i18n="idle.uploadSubtitle">支持 PDF、PNG、JPG、TIFF、BMP、WebP，最大 100MB</span>
+                    <span class="idle-format-list" aria-hidden="true"><b>DXF</b><b>DWG</b><b>STEP</b><b>PDF</b><b>PNG</b><b>JPG</b><b>TIFF</b></span>
+                  </label>
+                  <div class="coss-upload-card-footer">
+                    <div class="coss-upload-route-inline">
+                      <span class="coss-upload-route-label">识别方案</span>
+                      <select id="coss-idle-route-mirror" class="coss-select coss-select-sm" aria-label="选择识别方案">
+                        <option value="rapidocr" selected>RapidOCR (本地离线 ONNX)</option>
+                        <option value="local_paddle">PaddleOCR (本地高精度)</option>
+                        <option value="qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
+                      </select>
+                      <button id="idle-model-settings-btn" class="coss-btn coss-btn-outline coss-btn-xs" type="button" title="配置可选 VLM 视觉模型或扩展 OCR 引擎">配置模型</button>
+                    </div>
+                    <div class="coss-upload-scope-chips" aria-label="可识别标注类型">
+                      <span data-i18n="sidebar.tagDimension">尺寸</span>
+                      <span data-i18n="sidebar.tagTolerance">公差</span>
+                      <span data-i18n="sidebar.tagGdt">形位公差</span>
+                      <span data-i18n="sidebar.tagThread">螺纹</span>
+                      <span data-i18n="sidebar.tagAngle">角度</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="idle-action-grid">
+                  <button id="idle-sample-button" class="idle-action-card" type="button">
+                    <span class="idle-action-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path></svg>
+                    </span>
+                    <span class="idle-action-copy">
+                      <strong data-i18n="idle.sampleTitle">使用示例图纸体验</strong>
+                      <span data-i18n="idle.sampleSubtitle">打开示例图纸，立即体验</span>
+                    </span>
+                    <span class="idle-action-arrow" aria-hidden="true">›</span>
+                  </button>
+
+                  <button id="idle-history-button" class="idle-action-card primary" type="button">
+                    <span class="idle-action-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                    </span>
+                    <span class="idle-action-copy">
+                      <strong><span data-i18n="idle.historyTitle">历史图纸库</span> <em id="idle-history-count" data-i18n="idle.historyEmptySuffix">（暂无）</em></strong>
+                      <span data-i18n="idle.historySubtitle">查看当前账号上传过的图纸任务</span>
+                    </span>
+                    <span class="idle-action-arrow" aria-hidden="true">›</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="coss-idle-aside">
+                <section class="coss-idle-preview-card" aria-label="工程图纸三维预览">
+                  <div class="coss-idle-card-head">
+                    <span class="coss-idle-card-title">三维工程零件预览</span>
+                    <span class="coss-idle-card-badge">可拖拽旋转</span>
+                  </div>
+                  <div class="idle-hero-art" aria-hidden="true">
+                    <div id="idle-part-3d"></div>
+                    <svg id="idle-blueprint-fallback" viewBox="0 0 520 360" fill="none">
+                      <defs>
+                        <linearGradient id="idle-blueprint-gradient" x1="0" y1="0" x2="520" y2="360">
+                          <stop offset="0" stop-color="#2563eb" />
+                          <stop offset="1" stop-color="#4f46e5" />
+                        </linearGradient>
+                      </defs>
+                      <ellipse cx="260" cy="238" rx="154" ry="60" stroke="currentColor" opacity=".2" />
+                      <ellipse cx="260" cy="196" rx="132" ry="56" stroke="currentColor" opacity=".72" />
+                      <ellipse cx="260" cy="170" rx="132" ry="56" stroke="currentColor" opacity=".92" />
+                      <path d="M128 170v26c0 31 59 56 132 56s132-25 132-56v-26" stroke="currentColor" opacity=".62" />
+                      <ellipse cx="260" cy="170" rx="45" ry="22" stroke="currentColor" opacity=".9" />
+                      <ellipse cx="260" cy="196" rx="45" ry="22" stroke="currentColor" opacity=".55" />
+                      <path d="M215 170v26M305 170v26" stroke="currentColor" opacity=".55" />
+                      <g stroke="currentColor" opacity=".8">
+                        <ellipse cx="194" cy="145" rx="18" ry="9" /><path d="M176 145v28c0 5 8 9 18 9s18-4 18-9v-28" />
+                        <ellipse cx="326" cy="145" rx="18" ry="9" /><path d="M308 145v28c0 5 8 9 18 9s18-4 18-9v-28" />
+                        <ellipse cx="194" cy="204" rx="18" ry="9" /><path d="M176 204v28c0 5 8 9 18 9s18-4 18-9v-28" />
+                        <ellipse cx="326" cy="204" rx="18" ry="9" /><path d="M308 204v28c0 5 8 9 18 9s18-4 18-9v-28" />
+                      </g>
+                      <path d="M92 196h336M260 72v232" stroke="currentColor" stroke-dasharray="12 5 3 5" opacity=".28" />
+                      <g class="idle-fallback-bubble">
+                        <circle cx="410" cy="90" r="17" fill="var(--coss-surface)" stroke="url(#idle-blueprint-gradient)" stroke-width="2" />
+                        <text x="410" y="96">1</text>
+                        <path d="m395 101-55 45" />
+                      </g>
+                      <g class="idle-fallback-bubble">
+                        <circle cx="440" cy="144" r="17" fill="var(--coss-surface)" stroke="url(#idle-blueprint-gradient)" stroke-width="2" />
+                        <text x="440" y="150">2</text>
+                        <path d="m423 146-79 3" />
+                      </g>
+                      <g class="idle-fallback-bubble">
+                        <circle cx="100" cy="244" r="17" fill="var(--coss-surface)" stroke="url(#idle-blueprint-gradient)" stroke-width="2" />
+                        <text x="100" y="250">3</text>
+                        <path d="m117 239 59-21" />
+                      </g>
+                    </svg>
+                  </div>
+                </section>
+
+                <section class="coss-idle-guide-card" aria-labelledby="idle-guide-title">
+                  <div class="coss-idle-guide-head">
+                    <button id="idle-guide-button" class="idle-guide-button" type="button" aria-expanded="true" aria-controls="idle-guide-panel">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                      <span data-i18n="idle.guideButton">使用指南</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                    <a class="coss-idle-spec-link" href="/help">
+                      <span data-i18n="sidebar.helpLink">上传规范</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+
+                  <section id="idle-guide-panel" class="idle-guide-panel">
+                    <div class="idle-guide-copy">
+                      <strong id="idle-guide-title" data-i18n="idle.guideTitle">从图纸到检测表，按这 5 步完成</strong>
+                      <span data-i18n="idle.guideIntro">建议先打开示例图纸熟悉流程，再处理正式图纸。</span>
+                    </div>
+                    <ol class="idle-guide-steps" aria-labelledby="idle-guide-title">
+                      <li>
+                        <span class="idle-guide-step-number" aria-hidden="true">1</span>
+                        <div><strong data-i18n="idle.guideStepUploadTitle">导入图纸</strong><span data-i18n="idle.guideStepUpload">上传 PDF 或图片，也可以先打开示例图纸；系统会自动创建识别任务。</span></div>
+                      </li>
+                      <li>
+                        <span class="idle-guide-step-number" aria-hidden="true">2</span>
+                        <div><strong data-i18n="idle.guideStepRecognizeTitle">等待识别完成</strong><span data-i18n="idle.guideStepRecognize">系统会提取尺寸、公差、直径、角度及候选标注，并生成气泡图。</span></div>
+                      </li>
+                      <li>
+                        <span class="idle-guide-step-number" aria-hidden="true">3</span>
+                        <div><strong data-i18n="idle.guideStepReviewTitle">核对标注</strong><span data-i18n="idle.guideStepReview">在气泡图与右侧标注数据中逐项核对文字、分类、编号和量具。</span></div>
+                      </li>
+                      <li>
+                        <span class="idle-guide-step-number" aria-hidden="true">4</span>
+                        <div><strong data-i18n="idle.guideStepCorrectTitle">修正与补充</strong><span data-i18n="idle.guideStepCorrect">需要时编辑单条标注、调整编号顺序，或使用手工标注补充遗漏项目。</span></div>
+                      </li>
+                      <li>
+                        <span class="idle-guide-step-number" aria-hidden="true">5</span>
+                        <div><strong data-i18n="idle.guideStepExportTitle">导出交付物</strong><span data-i18n="idle.guideStepExport">确认无误后导出 Excel 检测表，或下载带气泡的图纸用于复核和归档。</span></div>
+                      </li>
+                    </ol>
+                    <div class="idle-guide-tips">
+                      <strong data-i18n="idle.guideTipsTitle">实用提示</strong>
+                      <ul>
+                        <li data-i18n="idle.guideTipClear">优先使用清晰、正向的原图，识别结果会更稳定。</li>
+                        <li data-i18n="idle.guideTipManual">遇到漏项时，可在画布左侧工具条开启“手工标注”补充。</li>
+                        <li data-i18n="idle.guideTipSave">标注调整会自动保存，可从“历史图纸库”继续处理。</li>
+                      </ul>
+                    </div>
+                  </section>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <div id="sample-history-confirm-overlay" class="modal-overlay sample-history-confirm-overlay" hidden>
+            <section id="sample-history-confirm-dialog" class="modal-dialog sample-history-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="sample-history-confirm-title" aria-describedby="sample-history-confirm-message">
+              <button id="sample-history-confirm-close" class="modal-close sample-history-confirm-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+              <div class="sample-history-confirm-copy">
+                <span class="sample-history-confirm-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 11v5"></path><path d="M12 19h.01"></path></svg>
+                </span>
+                <div>
+                  <h2 id="sample-history-confirm-title" data-i18n="sampleHistory.title">示例图纸已存在</h2>
+                  <p id="sample-history-confirm-message" data-i18n="sampleHistory.message">历史记录中已保存示例图纸。你可以直接打开查看结果，或使用当前识别方案重新识别并覆盖原示例（不影响其他图纸）。</p>
+                </div>
+              </div>
+              <div class="sample-history-confirm-actions">
+                <button id="sample-history-confirm-cancel" class="coss-btn coss-btn-ghost coss-btn-sm pill-button" type="button" data-i18n="modal.cancel">取消</button>
+                <button id="sample-history-confirm-continue" class="coss-btn coss-btn-outline coss-btn-sm pill-button" type="button" data-i18n="sampleHistory.continue">重新识别</button>
+                <button id="sample-history-confirm-open" class="coss-btn coss-btn-primary coss-btn-sm pill-button primary" type="button" data-i18n="sampleHistory.openExisting">直接打开</button>
+              </div>
+            </section>
+          </div>
+          <section id="result" class="result" hidden>
+            <p id="partial-result-notice" role="status" hidden data-i18n="processing.partialNotice">当前为未完成结果预览，编号可能调整；全部识别完成后可编辑和导出。</p>
+            <div id="preview-list" class="preview-list"></div>
+            <div id="feedback-overlay" class="modal-overlay feedback-overlay" hidden>
+            <section id="feedback-panel" class="feedback-panel" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+              <button id="feedback-close" class="modal-close feedback-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+              <div class="feedback-copy">
+                <strong id="feedback-title" data-i18n="feedback.title">试用反馈</strong>
+                <span data-i18n="feedback.hint">识别效果、漏识别或导出问题都可以记录下来。</span>
+              </div>
+              <div id="feedback-threads" class="feedback-threads" hidden></div>
+              <form id="feedback-form" class="feedback-form">
+                <div class="feedback-rating" role="radiogroup" aria-label="识别效果">
+                  <label><input type="radio" name="rating" value="good" checked /> <span data-i18n="feedback.good">好用</span></label>
+                  <label><input type="radio" name="rating" value="ok" /> <span data-i18n="feedback.ok">一般</span></label>
+                  <label><input type="radio" name="rating" value="bad" /> <span data-i18n="feedback.bad">有问题</span></label>
+                </div>
+                <textarea id="feedback-message" rows="3" maxlength="2000" data-i18n-placeholder="feedback.placeholder" placeholder="例如：竖向尺寸漏识别、导出的 PDF 看不清、希望增加某个功能"></textarea>
+                <div class="feedback-attachments">
+                  <label class="feedback-attachments-trigger" for="feedback-attachments-input">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span data-i18n="feedback.attachmentButton">添加截图</span>
+                    <span class="feedback-attachments-hint" data-i18n="feedback.attachmentHint">（最多 5 张，每张 ≤ 5MB）</span>
+                  </label>
+                  <input id="feedback-attachments-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+                  <ul id="feedback-attachments-list" class="feedback-attachments-list" hidden></ul>
+                </div>
+                <div class="feedback-actions">
+                  <input id="feedback-contact" type="text" maxlength="200" data-i18n-placeholder="feedback.contact" placeholder="联系方式（可选）" />
+                  <button id="feedback-submit" class="pill-button primary" type="submit" data-i18n="feedback.submit">提交反馈</button>
+                </div>
+                <span id="feedback-status" class="feedback-status" aria-live="polite"></span>
+              </form>
+            </section>
+            </div>
+          </section>
+          <div class="canvas-scanner" id="canvas-scanner" hidden aria-hidden="true">
+            <div class="scanner-backdrop" aria-hidden="true"></div>
+            <div class="scanner-grid" aria-hidden="true"></div>
+            <div class="scanner-frame" aria-hidden="true">
+              <span class="scanner-corner scanner-corner-tl"></span>
+              <span class="scanner-corner scanner-corner-tr"></span>
+              <span class="scanner-corner scanner-corner-bl"></span>
+              <span class="scanner-corner scanner-corner-br"></span>
+            </div>
+            <div class="scanner-sweep" aria-hidden="true">
+              <div class="scanner-beam"></div>
+            </div>
+            <div class="scanner-hud" role="status" aria-live="polite">
+              <div class="scanner-hud-top">
+                <div class="scanner-core" aria-hidden="true">
+                  <span class="scanner-ring"></span>
+                  <div class="scanner-icon" data-stage="upload">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>
+                    </svg>
+                  </div>
+                  <div class="scanner-icon" data-stage="preview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/>
+                    </svg>
+                  </div>
+                  <div class="scanner-icon" data-stage="recognize">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>
+                    </svg>
+                  </div>
+                  <div class="scanner-icon" data-stage="render">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="14.5" r="3"/><path d="M11.5 10.8 14 12.6"/><path d="M4 19h7"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="scanner-meta">
+                  <div class="scanner-heading-row">
+                    <span class="scanner-status-pill">
+                      <span class="scanner-status-dot" aria-hidden="true"></span>
+                      <span class="scanner-stage" id="scanner-stage" data-i18n="processing.kicker">识别任务</span>
+                    </span>
+                    <span class="scanner-percent" id="scanner-percent">0%</span>
+                  </div>
+                  <span class="scanner-detail" id="scanner-detail">正在初始化。</span>
+                </div>
+              </div>
+              <div class="scanner-bar" aria-hidden="true">
+                <span class="scanner-bar-fill" id="scanner-bar-fill"></span>
+              </div>
+              <ol class="scanner-steps" aria-hidden="true">
+                <li class="scanner-step" data-step="upload">
+                  <span class="scanner-step-dot"></span>
+                  <span class="scanner-step-label" data-i18n="processing.uploadStage">上传中</span>
+                </li>
+                <li class="scanner-step" data-step="preview">
+                  <span class="scanner-step-dot"></span>
+                  <span class="scanner-step-label" data-i18n="processing.previewStage">准备预览</span>
+                </li>
+                <li class="scanner-step" data-step="recognize">
+                  <span class="scanner-step-dot"></span>
+                  <span class="scanner-step-label" data-i18n="processing.recognizeStage">正在识别</span>
+                </li>
+                <li class="scanner-step" data-step="render">
+                  <span class="scanner-step-dot"></span>
+                  <span class="scanner-step-label" data-i18n="processing.renderStage">渲染气泡</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <div id="side-resizer" class="panel-resizer panel-resizer-left panel-resizer-right" role="separator" aria-label="调整标注面板尺寸" aria-orientation="vertical" data-i18n-aria-label="aria.resizeWorkflow">
+          <button id="toggle-side-panel" class="collapse-handle" type="button" aria-label="隐藏标注面板">›</button>
+        </div>
+
+        <aside class="side-panel">
+          <section class="sidebar-idle-assist" aria-labelledby="sidebar-idle-assist-title" hidden>
+            <div class="sidebar-idle-assist-heading">
+              <span class="sidebar-idle-assist-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 4.5 6.5v5.4c0 4.4 3.1 7.9 7.5 9.1 4.4-1.2 7.5-4.7 7.5-9.1V6.5L12 3Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
+              </span>
+              <div>
+                <h2 id="sidebar-idle-assist-title" data-i18n="sidebar.assistTitle">上传前检查</h2>
+                <p data-i18n="sidebar.assistIntro">清晰、完整的原图能让识别更稳定。</p>
+              </div>
+            </div>
+            <button id="sidebar-idle-sample-button" class="sidebar-idle-assist-demo" type="button">
+              <span data-i18n="sidebar.demoButton">打开示例图纸体验气泡图功能</span>
+            </button>
+          </section>
+
+          <aside class="data-panel" hidden>
+            <div class="coss-inspector-top">
+              <div class="tabs">
+                <button class="tab-button active" type="button" data-tab="gdt" data-i18n="tabs.annotations">标注数据</button>
+                <button class="tab-button" type="button" data-tab="candidates" data-i18n="tabs.candidates">候选审核</button>
+                <button class="tab-button" type="button" data-tab="ocr" data-i18n="tabs.ocrRaw">OCR 原文</button>
+              </div>
+              <button id="coss-dock-position-toggle" class="coss-btn coss-btn-ghost coss-btn-icon-xs" type="button" title="切换面板位置：右侧停靠 / 底部宽表" aria-label="切换面板停靠位置">
+                <svg class="coss-dock-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h18"/></svg>
+                <svg class="coss-dock-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+              </button>
+            </div>
+
+            <section class="tab-page active" data-tab-page="gdt">
+              <div class="section-head">
+                <strong data-i18n="tabs.annotations">标注数据</strong>
+                <div class="annotation-toolbar-actions" aria-label="标注数据工具" data-i18n-aria-label="annotation.toolbarAria">
+                  <button id="annotation-select-mode" class="annotation-tool-button" type="button" aria-pressed="false" data-i18n-title="annotation.selectMode" data-i18n-aria-label="annotation.selectMode">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </button>
+                  <button id="annotation-split-note" class="annotation-tool-button note-tool" type="button" disabled data-i18n-title="annotation.splitNote" data-i18n-aria-label="annotation.splitNote">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.6 8.5L20 15M8.6 15.5L20 9"/></svg>
+                  </button>
+                  <button id="annotation-merge-notes" class="annotation-tool-button note-tool" type="button" disabled data-i18n-title="annotation.mergeNotes" data-i18n-aria-label="annotation.mergeNotes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M4 7h7a4 4 0 0 1 4 4v6"/><path d="M4 17h7a4 4 0 0 0 4-4V7"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+                  </button>
+                  <button id="annotation-bubble-sort-rule" class="annotation-tool-button" type="button" data-i18n-title="annotation.bubbleSortRule" data-i18n-aria-label="annotation.bubbleSortRule">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                  </button>
+                  <div class="annotation-gage-menu">
+                    <button id="annotation-bulk-gage" class="annotation-tool-button orange" type="button" data-i18n-title="annotation.bulkGage" data-i18n-aria-label="annotation.bulkGage" aria-expanded="false">
+                      <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="14" aria-hidden="true"><path d="M2 7h28M5 3v13a4 4 0 0 0 4 4h1M19 11v5a4 4 0 0 1-4 4h-2"/><rect x="15" y="4" width="8" height="7" rx="1"/><path d="M18 4V2M22 4V2M25 7v3M28 7v2"/></svg>
+                    </button>
+                    <div id="annotation-bulk-gage-menu" class="annotation-toolbar-popover" hidden>
+                      <label for="annotation-bulk-gage-select" data-i18n="modal.gage">检测量具</label>
+                      <select id="annotation-bulk-gage-select">
+                        <option value="" data-i18n="modal.gageUnset">-- 未设置量具 --</option>
+                        <option value="caliper" data-i18n="modal.gageCaliper">卡尺</option>
+                        <option value="micrometer" data-i18n="modal.gageMicrometer">千分尺</option>
+                        <option value="height_gage" data-i18n="modal.gageHeight">高度规</option>
+                        <option value="pin_gage" data-i18n="modal.gagePin">针规/塞规</option>
+                        <option value="thread_gage" data-i18n="modal.gageThread">螺纹规</option>
+                        <option value="roughness_tester" data-i18n="modal.gageRoughness">粗糙度仪</option>
+                        <option value="cmm" data-i18n="modal.gageCmm">CMM/三坐标</option>
+                        <option value="visual" data-i18n="modal.gageVisual">目视/图纸确认</option>
+                      </select>
+                      <button id="annotation-bulk-gage-apply" type="button" data-i18n="annotation.applyGage">应用</button>
+                    </div>
+                  </div>
+                  <button id="annotation-link-config" class="annotation-tool-button muted" type="button" data-i18n-title="modal.categoryFilter" data-i18n-aria-label="modal.categoryFilter">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  </button>
+                  <button id="annotation-export-excel" class="annotation-tool-button excel" type="button" data-i18n-title="actions.exportExcel" data-i18n-aria-label="actions.exportExcel">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="16" height="16"><defs><linearGradient id="inspectionExcelDocGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#21A366"></stop><stop offset="100%" stop-color="#107C41"></stop></linearGradient></defs><path d="M56 10h22a8 8 0 0 1 8 8v60a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" fill="url(#inspectionExcelDocGrad)"></path><rect x="58" y="22" width="26" height="14" rx="2" fill="#33C481" opacity=".95"></rect><rect x="58" y="41" width="26" height="14" rx="2" fill="#21A366" opacity=".95"></rect><rect x="58" y="60" width="26" height="14" rx="2" fill="#107C41" opacity=".95"></rect><g transform="translate(6,26)"><rect x="0" y="0" width="44" height="44" rx="6" fill="#107C41"></rect><path d="M12 12 L32 32 M32 12 L12 32" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"></path></g></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="bulk-gage-modal" class="modal-overlay bulk-gage-overlay" hidden>
+                <section class="modal-dialog bulk-gage-dialog" role="dialog" aria-modal="true" aria-labelledby="bulk-gage-title" aria-describedby="bulk-gage-subtitle">
+                  <header class="bulk-gage-header">
+                    <span class="bulk-gage-title-icon" aria-hidden="true">
+                      <svg viewBox="0 0 32 24" fill="none"><path d="M2 7h28M5 3v13a4 4 0 0 0 4 4h1M19 11v5a4 4 0 0 1-4 4h-2"/><rect x="15" y="4" width="8" height="7" rx="1"/><path d="M18 4V2M22 4V2M25 7v3M28 7v2"/></svg>
+                    </span>
+                    <div class="bulk-gage-header-text">
+                      <h3 id="bulk-gage-title" data-i18n="bulkGage.title">批量设置检测量具</h3>
+                      <p id="bulk-gage-subtitle" class="bulk-gage-subtitle">
+                        <span data-i18n="bulkGage.subtitlePrefix">按标注分类统一分配量检具</span>
+                        <span class="bulk-gage-subtitle-divider"> · </span>
+                        <span id="bulk-gage-progress"><span id="bulk-gage-progress-set">0</span>/<span id="bulk-gage-progress-total">0</span> <span data-i18n="bulkGage.configured">已配置</span></span>
+                      </p>
+                    </div>
+                    <div class="bulk-gage-header-actions">
+                      <button id="bulk-gage-manage" class="bulk-gage-manage" type="button" data-i18n="bulkGage.manage" hidden>量具管理</button>
+                      <button id="bulk-gage-close" class="modal-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+                    </div>
+                  </header>
+                  <div class="modal-body bulk-gage-body">
+                    <div class="bulk-gage-hint"><span aria-hidden="true">&gt;</span><span data-i18n="bulkGage.hint">已按系统规则预设。确认后可应用本图纸，亦可在标注编辑中单独修改。</span></div>
+                    <div id="bulk-gage-empty" class="bulk-gage-empty" hidden>
+                      <span data-i18n="bulkGage.emptyTitle">量具库为空，请先添加常用量具。</span>
+                      <button id="bulk-gage-empty-link" type="button" class="bulk-gage-empty-link" data-i18n="bulkGage.emptyAction">前往量具管理 →</button>
+                    </div>
+                    <div id="bulk-gage-list" class="bulk-gage-list"></div>
+                  </div>
+                  <footer class="modal-footer bulk-gage-footer">
+                    <button id="bulk-gage-cancel" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+                    <button id="bulk-gage-apply" class="pill-button primary" type="button" data-i18n="bulkGage.apply">应用到本图纸</button>
+                  </footer>
+                </section>
+              </div>
+              <div id="bubble-sort-modal" class="modal-overlay bubble-sort-overlay" hidden>
+                <div class="modal-dialog bubble-sort-dialog" role="dialog" aria-labelledby="bubble-sort-title" aria-modal="true">
+                  <div class="modal-header">
+                    <div>
+                      <h3 id="bubble-sort-title"><span class="reference-modal-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 17V5m0 0L5 8m3-3 3 3M16 7v12m0 0-3-3m3 3 3-3"/></svg></span><span data-i18n="modal.bubbleSortTitle">气泡自动编号排序策略</span></h3>
+                      <p data-i18n="modal.bubbleSortHint">按优先级设置排序维度，应用后会重新生成画布气泡编号。</p>
+                    </div>
+                    <button id="bubble-sort-close" class="modal-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+                  </div>
+                  <div class="modal-body bubble-sort-body">
+                    <section class="bubble-sort-rules">
+                      <h4 data-i18n="modal.bubbleSortDimensions">排序维度（按优先级排序）</h4>
+                      <div id="bubble-sort-rule-list" class="bubble-sort-rule-list"></div>
+                    </section>
+                    <section class="bubble-sort-preview">
+                      <h4 data-i18n="modal.bubbleSortPreview">排序预览（实时更新）</h4>
+                      <div class="bubble-sort-preview-summary">
+                        <strong id="bubble-sort-total">标注总数: 0</strong>
+                        <span id="bubble-sort-change-count">位置变化: 0 个标注</span>
+                      </div>
+                      <div class="bubble-sort-preview-table-shell">
+                        <table class="bubble-sort-preview-table">
+                          <thead>
+                            <tr>
+                              <th data-i18n="modal.bubbleSortOldNumber">原编号</th>
+                              <th data-i18n="modal.bubbleSortNewNumber">新编号</th>
+                              <th data-i18n="modal.bubbleSortType">类型</th>
+                              <th data-i18n="modal.bubbleSortPosition">位置</th>
+                              <th data-i18n="modal.bubbleSortText">文本</th>
+                            </tr>
+                          </thead>
+                          <tbody id="bubble-sort-preview-body"></tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                  <div class="modal-footer bubble-sort-footer">
+                    <button id="bubble-sort-reset" class="pill-button" type="button" data-i18n="modal.bubbleSortReset">重置默认</button>
+                    <div class="modal-footer-right">
+                      <button id="bubble-sort-cancel" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+                      <button id="bubble-sort-apply" class="pill-button primary" type="button" data-i18n="modal.bubbleSortApply">应用排序</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Category Filter Modal -->
+              <div id="category-filter-modal" class="modal-overlay category-filter-overlay" hidden>
+                <div class="modal-dialog category-filter-dialog" role="dialog" aria-labelledby="category-filter-title" aria-modal="true">
+                  <div class="modal-header">
+                    <div>
+                      <h3 id="category-filter-title"><span class="reference-modal-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6.5 7.2V18l-3 1.5v-7.3L4 5z"/></svg></span><span data-i18n="modal.categoryFilterTitle">筛选分类隐藏标注</span></h3>
+                      <p data-i18n="modal.categoryFilterHint">默认全部显示，可按标注类型隐藏；确认后标注数据面板仅显示选择后的分类。</p>
+                    </div>
+                    <button id="category-filter-close" class="modal-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+                  </div>
+                  <div class="modal-body category-filter-body">
+                    <div class="category-filter-summary">
+                      <div>
+                        <strong data-i18n="modal.categoryFilterByType">按标注类型</strong>
+                        <span id="category-filter-current-count">当前图纸包含 0 种标注类型</span>
+                      </div>
+                      <div class="category-filter-quick-actions">
+                        <button id="category-filter-show-all" type="button" data-i18n="modal.categoryFilterShowAll">全部显示</button>
+                        <button id="category-filter-hide-all" type="button" data-i18n="modal.categoryFilterHideAll">全部隐藏</button>
+                      </div>
+                    </div>
+                    <div id="category-filter-list" class="category-filter-list"></div>
+                  </div>
+                  <div class="modal-footer category-filter-footer">
+                    <div class="category-filter-hidden">
+                      <span data-i18n="modal.categoryFilterHidden">已隐藏:</span>
+                      <div id="category-filter-hidden-list"></div>
+                    </div>
+                    <div class="modal-footer-right">
+                      <button id="category-filter-reset" class="pill-button" type="button" data-i18n="modal.categoryFilterReset">恢复全部显示</button>
+                      <button id="category-filter-confirm" class="pill-button primary" type="button" data-i18n="modal.categoryFilterDone">完成设置</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="note-split-modal" class="modal-overlay note-split-overlay" hidden>
+                <section class="modal-dialog note-split-dialog" role="dialog" aria-modal="true" aria-labelledby="note-split-title" aria-describedby="note-split-hint">
+                  <div class="modal-header">
+                    <div>
+                      <h3 id="note-split-title" data-i18n="annotation.splitNoteTitle">拆分技术要求</h3>
+                      <p id="note-split-hint" data-i18n="annotation.splitNoteHint">勾选“从此行开始”来确定每条要求的边界。</p>
+                    </div>
+                    <button id="note-split-close" class="modal-close" type="button" data-i18n-aria-label="modal.close">×</button>
+                  </div>
+                  <div id="note-split-lines" class="modal-body note-split-lines"></div>
+                  <div class="modal-footer">
+                    <button id="note-split-cancel" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+                    <button id="note-split-confirm" class="pill-button primary" type="button" data-i18n="annotation.splitNoteConfirm">确认拆分</button>
+                  </div>
+                </section>
+              </div>
+              <div class="table-shell">
+                <table class="gdt-table">
+                  <thead>
+                    <tr>
+                      <th class="select-cell" data-i18n-aria-label="annotation.selectColumn"></th>
+                      <th data-i18n="table.bubble" data-i18n-title="table.bubble">气泡编号</th>
+                      <th data-i18n="table.dimensionText">尺寸/文本</th>
+                      <th data-i18n="table.upper" data-i18n-title="table.upper">上偏差</th>
+                      <th data-i18n="table.lower" data-i18n-title="table.lower">下偏差</th>
+                      <th data-i18n="table.gage" data-i18n-title="table.gage">量具</th>
+                      <th data-i18n="table.category" data-i18n-title="table.category">分类</th>
+                      <th data-i18n="table.adjust" data-i18n-title="table.adjust">调整</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gdt-table-body"></tbody>
+                </table>
+              </div>
+              <div id="annotation-bulk-bar" class="annotation-bulk-bar" hidden>
+                <button id="annotation-select-all" type="button" data-i18n="annotation.selectAll">全选</button>
+                <span id="annotation-selected-count">已选 0</span>
+                <button id="annotation-delete-selected" class="danger" type="button" disabled data-i18n="annotation.deleteSelected">删除选中</button>
+                <button id="annotation-cancel-select" type="button" data-i18n="historyLibrary.cancelSelect">取消选择</button>
+              </div>
+              <div class="coss-inspector-footer">
+                <div class="annotation-footer">
+                  <span id="annotation-total">总计: 0 项</span>
+                  <span id="annotation-numbered">已编号: 0 个</span>
+                </div>
+                <div class="annotation-actions" aria-label="标注快捷操作" data-i18n-aria-label="annotation.quickActions">
+                  <button id="annotation-add-standard" class="annotation-tool-button annotation-quick-action add" type="button" data-i18n-tooltip="annotation.addStandardTip">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                  </button>
+                  <button id="annotation-edit" class="annotation-tool-button annotation-quick-action edit" type="button" data-i18n-tooltip="annotation.editTip">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button id="annotation-delete" class="annotation-tool-button annotation-quick-action delete danger" type="button" data-i18n-tooltip="annotation.deleteTip">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                  <div id="annotation-tooltip" class="annotation-tooltip"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="tab-page" data-tab-page="candidates">
+              <div class="table-shell">
+                <table class="gdt-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="table.status">状态</th>
+                      <th data-i18n="table.score">分数</th>
+                      <th data-i18n="table.page">页</th>
+                      <th data-i18n="table.text">文本</th>
+                      <th data-i18n="table.category">分类</th>
+                      <th data-i18n="table.reason">原因</th>
+                    </tr>
+                  </thead>
+                  <tbody id="candidate-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="tab-page" data-tab-page="ocr">
+              <div id="ocr-raw-list" class="ocr-raw-list"></div>
+            </section>
+          </aside>
+        </aside>
+      </main>
+
+      <div id="history-library-modal" class="modal-overlay history-library-overlay" hidden>
+        <div class="history-library-dialog" role="dialog" aria-labelledby="history-library-title" aria-modal="true">
+          <div class="history-library-header">
+            <div class="history-library-title-row">
+              <h3 id="history-library-title" data-i18n="historyLibrary.title">历史图纸</h3>
+              <span id="history-library-count" class="history-library-count">(0/50)</span>
+            </div>
+            <div class="history-library-actions">
+              <button id="history-library-refresh" class="history-library-icon-button" type="button" aria-label="刷新历史图纸" data-i18n-aria-label="history.refresh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.1 6.6"></path><path d="M3 12A9 9 0 0 1 18.1 5.4"></path><path d="M18 2v4h-4"></path><path d="M6 22v-4h4"></path></svg>
+              </button>
+              <button id="history-library-close" class="history-library-icon-button" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="history-library-toolbar">
+            <label class="history-library-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+              <input id="history-library-search" type="search" placeholder="搜索图纸或任务 ID..." data-i18n-placeholder="historyLibrary.searchPlaceholder" />
+            </label>
+            <select id="history-library-status-filter" class="history-library-filter" aria-label="筛选状态" data-i18n-aria-label="historyLibrary.filterStatus">
+              <option value="" data-i18n="historyLibrary.filterAll">全部状态</option>
+              <option value="done" data-i18n="history.done">完成</option>
+              <option value="failed" data-i18n="history.failed">失败</option>
+              <option value="running" data-i18n="history.running">处理中</option>
+              <option value="queued" data-i18n="history.queued">排队中</option>
+            </select>
+            <div class="history-library-sort" role="tablist" aria-label="排序方式" data-i18n-aria-label="historyLibrary.sortMode">
+              <button id="history-library-sort-time" class="active" type="button" data-sort="time" data-i18n="historyLibrary.sortTime">按时间</button>
+              <button id="history-library-sort-status" type="button" data-sort="status" data-i18n="historyLibrary.sortStatus">按状态</button>
+            </div>
+          </div>
+          <div id="history-library-body" class="history-library-body">
+            <p id="history-library-empty" class="history-library-empty" hidden data-i18n="historyLibrary.empty">暂无历史图纸</p>
+            <div id="history-library-list" class="history-library-list"></div>
+          </div>
+          <div class="history-library-footer">
+            <button id="history-library-select-delete" class="pill-button danger-outline" type="button" data-i18n="historyLibrary.selectDelete">选择删除</button>
+            <button id="history-library-cancel-select" class="pill-button" type="button" hidden data-i18n="historyLibrary.cancelSelect">取消选择</button>
+            <button id="history-library-clear-selection" class="pill-button subtle" type="button" hidden data-i18n="historyLibrary.clearSelection">取消全选</button>
+            <span id="history-library-selected-count" class="history-library-selected-count" hidden data-i18n="historyLibrary.selectedCount">已选 0 张</span>
+            <span class="history-library-footnote" data-i18n="historyLibrary.cloudHint">登录后可同步到云端</span>
+            <button id="history-library-delete-selected" class="pill-button danger-solid" type="button" hidden disabled data-i18n="historyLibrary.deleteSelected">删除选中</button>
+            <button id="history-library-footer-close" class="pill-button" type="button" data-i18n="modal.close">关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="manual-candidate-modal" class="modal-overlay" hidden>
+        <div class="modal-dialog candidate-dialog" role="dialog" aria-labelledby="candidate-modal-title">
+          <div class="modal-header">
+            <h3 id="candidate-modal-title" data-i18n="manual.candidateTitle">选择要新增的标注</h3>
+            <button id="candidate-modal-close" class="modal-close" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="modal-body">
+            <p class="candidate-hint" data-i18n="manual.candidateHint">框选区域识别到多个尺寸，勾选需要生成气泡的项目。</p>
+            <div id="manual-candidate-list" class="candidate-list"></div>
+          </div>
+          <div class="modal-footer">
+            <button id="candidate-modal-cancel" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+            <button id="candidate-modal-add" class="pill-button primary" type="button" data-i18n="manual.addSelected">添加选中</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pdf-page-modal" class="modal-overlay export-template-overlay pdf-page-overlay" hidden>
+        <section class="modal-dialog export-template-dialog pdf-page-dialog" role="dialog" aria-modal="true" aria-labelledby="pdf-page-title" aria-describedby="pdf-page-hint">
+          <div class="modal-header export-template-header">
+            <h3 id="pdf-page-title">
+              <span class="export-template-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2v6h6M8 12h8M8 16h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+              <span data-i18n="pdfPages.title">选择要处理的图纸页</span>
+            </h3>
+            <button id="pdf-page-close" class="modal-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+          </div>
+          <div class="modal-body export-template-body pdf-page-body">
+            <div class="pdf-page-file-row">
+              <p id="pdf-page-hint" class="export-template-hint"></p>
+              <button id="pdf-page-select-all" class="pill-button subtle" type="button" data-i18n="pdfPages.selectAll">全选</button>
+            </div>
+            <div id="pdf-page-grid" class="pdf-page-grid"></div>
+          </div>
+          <div class="modal-footer export-template-footer pdf-page-footer">
+            <p id="pdf-page-summary" class="pdf-page-summary"></p>
+            <button id="pdf-page-cancel" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+            <button id="pdf-page-confirm" class="pill-button primary" type="button" data-i18n="pdfPages.confirm">确认并开始识别</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="export-template-modal" class="modal-overlay export-template-overlay" hidden>
+        <section class="modal-dialog export-template-dialog" role="dialog" aria-modal="true" aria-labelledby="export-template-title" aria-describedby="export-template-hint">
+          <div class="modal-header export-template-header">
+            <h3 id="export-template-title">
+              <span class="export-template-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 13l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span data-i18n="exportTemplate.title">选择导出模板</span>
+            </h3>
+            <button id="export-template-close" class="modal-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+          </div>
+          <div class="modal-body export-template-body">
+            <p id="export-template-hint" class="export-template-hint" data-i18n="exportTemplate.hint">请选择本次导出的 Excel 模板，确认后将按图纸名称生成文件名。</p>
+            <form id="export-template-form" class="export-template-options">
+              <label class="export-template-option">
+                <input type="radio" name="export_template" value="size_report" checked />
+                <span class="export-template-option-body">
+                  <span class="export-template-option-title" data-i18n="exportTemplate.sizeReport">尺寸报告</span>
+                  <span class="export-template-option-desc" data-i18n="exportTemplate.sizeReportDesc">只填写尺寸检测数据，适合快速检测场景。</span>
+                </span>
+              </label>
+              <label class="export-template-option">
+                <input type="radio" name="export_template" value="standard" />
+                <span class="export-template-option-body">
+                  <span class="export-template-option-title" data-i18n="exportTemplate.standard">标准模板</span>
+                  <span class="export-template-option-desc" data-i18n="exportTemplate.standardDesc">包含图纸基本信息和标准尺寸检测表的完整模板。</span>
+                </span>
+              </label>
+              <label class="export-template-option">
+                <input type="radio" name="export_template" value="as9102_form3" />
+                <span class="export-template-option-body">
+                  <span class="export-template-option-title">AS9102 Form 3 (FAI)</span>
+                  <span class="export-template-option-desc">航空航天首件检验标准表（Rev C），包含特性编号、设计要求与检验工具列。</span>
+                </span>
+              </label>
+              <label class="export-template-option">
+                <input type="radio" name="export_template" value="ppap" />
+                <span class="export-template-option-body">
+                  <span class="export-template-option-title">PPAP Dimensional Results</span>
+                  <span class="export-template-option-desc">汽车行业 PPAP 全尺寸检测报告模板，含 USL/LSL 与 5 件实测列。</span>
+                </span>
+              </label>
+              <div class="export-extra-options" style="margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap;">
+                <label class="check-control"><input id="export-embed-crops" type="checkbox" checked /> <span>嵌入原图快照 (Crop Snapshots)</span></label>
+                <label class="check-control"><input id="export-expand-quantity" type="checkbox" /> <span>展开数量子气泡 (如 4X → 1.1~1.4)</span></label>
+              </div>
+            </form>
+            <p id="export-template-preview" class="export-template-preview"></p>
+          </div>
+          <div class="modal-footer export-template-footer">
+            <button id="export-template-cancel" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+            <button id="export-template-confirm" class="pill-button primary" type="button" data-i18n="exportTemplate.confirm">确认导出</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Phase 3: ECN Revision Compare Modal -->
+      <div id="ecn-compare-modal" class="modal-overlay phase3-modal-overlay" hidden>
+        <section class="modal-dialog phase3-modal-dialog phase3-modal-wide" role="dialog" aria-modal="true" aria-labelledby="ecn-compare-title">
+          <div class="modal-header">
+            <h3 id="ecn-compare-title">ECN 图纸版本比对与气泡继承</h3>
+            <button id="ecn-compare-close" class="modal-close" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="modal-body phase3-modal-body">
+            <div class="phase3-form-grid">
+              <label class="phase3-field">
+                <span>旧版基准图纸（历史已完成任务）</span>
+                <select id="ecn-old-job-select">
+                  <option value="">-- 正在加载历史任务 --</option>
+                </select>
+              </label>
+              <label class="phase3-field">
+                <span>已删除气泡处理策略</span>
+                <select id="ecn-deleted-policy">
+                  <option value="keep_gap">保留删除气泡空号（keep_gap，推荐）</option>
+                  <option value="renumber">后续气泡顺延重排（renumber）</option>
+                </select>
+              </label>
+            </div>
+            <label class="phase3-checkbox-row">
+              <input id="ecn-apply-inheritance" type="checkbox" checked />
+              <span>立即将继承气泡号、量具与变更标记回写至当前新版图纸</span>
+            </label>
+            <p id="ecn-compare-status" class="phase3-status-hint" hidden></p>
+            <div id="ecn-compare-result" class="phase3-ecn-result" hidden>
+              <div class="phase3-ecn-summary-bar">
+                <span class="phase3-pill neutral">未变更继承 <strong id="ecn-stat-unchanged">0</strong></span>
+                <span class="phase3-pill yellow">黄色修改 <strong id="ecn-stat-modified">0</strong></span>
+                <span class="phase3-pill green">绿色新增 <strong id="ecn-stat-added">0</strong></span>
+                <span class="phase3-pill red">红色删除 <strong id="ecn-stat-deleted">0</strong></span>
+                <span id="ecn-stat-homography" class="phase3-pill subtle">坐标直比</span>
+              </div>
+              <div id="ecn-overlay-wrap" class="phase3-overlay-wrap" hidden>
+                <img id="ecn-overlay-img" class="phase3-overlay-img" alt="ECN 三色视觉差异叠加图" />
+              </div>
+              <div class="phase3-table-wrap">
+                <table class="phase3-table">
+                  <thead>
+                    <tr>
+                      <th>气泡</th>
+                      <th>变更状态</th>
+                      <th>旧版要求</th>
+                      <th>新版要求</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ecn-diff-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <a id="ecn-download-excel-btn" class="pill-button subtle" href="#" download hidden>下载 ECN 差异报告 (.xlsx)</a>
+            <button id="ecn-compare-cancel" class="pill-button" type="button">关闭</button>
+            <button id="ecn-compare-run" class="pill-button primary" type="button">开始比对并继承气泡</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Phase 3: Custom OCR Symbol Dictionary Modal -->
+      <div id="custom-dict-modal" class="modal-overlay phase3-modal-overlay" hidden>
+        <section class="modal-dialog phase3-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-dict-title">
+          <div class="modal-header">
+            <h3 id="custom-dict-title">企业自定义 OCR 符号字典</h3>
+            <button id="custom-dict-close" class="modal-close" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="modal-body phase3-modal-body">
+            <p class="phase3-help-text">针对特定字体或扫描件反复误识的符号（例如将 <code>Q20</code> 或 <code>038</code> 误读），绑定真值后在下次识别时自动纠偏。</p>
+            <form id="custom-dict-form" class="phase3-inline-form">
+              <input id="custom-dict-misread" type="text" placeholder="误识文本，如 Q20" required />
+              <span class="phase3-arrow">→</span>
+              <input id="custom-dict-truth" type="text" placeholder="真值文本，如 ⌀20" required />
+              <button class="pill-button primary" type="submit">添加规则</button>
+            </form>
+            <p id="custom-dict-status" class="phase3-status-hint" hidden></p>
+            <div class="phase3-table-wrap">
+              <table class="phase3-table">
+                <thead>
+                  <tr>
+                    <th>误识文本</th>
+                    <th>真值替换</th>
+                    <th>项目</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="custom-dict-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="custom-dict-done" class="pill-button" type="button">关闭</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Phase 3: Batch Queue & Bulk Export Modal -->
+      <div id="batch-queue-modal" class="modal-overlay phase3-modal-overlay" hidden>
+        <section class="modal-dialog phase3-modal-dialog phase3-modal-wide" role="dialog" aria-modal="true" aria-labelledby="batch-queue-title">
+          <div class="modal-header">
+            <h3 id="batch-queue-title">批量图纸任务队列与 ZIP 汇总导出</h3>
+            <button id="batch-queue-close" class="modal-close" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="modal-body phase3-modal-body">
+            <form id="batch-upload-form" class="phase3-batch-upload-box">
+              <div class="phase3-form-grid">
+                <label class="phase3-field">
+                  <span>批次名称（可选）</span>
+                  <input id="batch-name-input" type="text" placeholder="例如：2026-Q4 支架零件首检" />
+                </label>
+                <label class="phase3-field">
+                  <span>选择多张图纸（最多 50 张，支持 PDF/PNG/JPG/DXF/STEP）</span>
+                  <input id="batch-files-input" type="file" multiple accept=".dxf,.dwg,.stp,.step,.qif,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" required />
+                </label>
+              </div>
+              <div class="phase3-batch-actions-row">
+                <label class="phase3-field phase3-field-compact">
+                  <span>导出模板</span>
+                  <select id="batch-export-template">
+                    <option value="standard">标准版检验表</option>
+                    <option value="size_report">尺寸检测报告</option>
+                    <option value="as9102_form3">AS9102 Form 3 (FAI)</option>
+                    <option value="ppap">PPAP Dimensional</option>
+                  </select>
+                </label>
+                <button id="batch-submit-btn" class="pill-button primary" type="submit">创建批量任务</button>
+              </div>
+            </form>
+            <p id="batch-queue-status" class="phase3-status-hint" hidden></p>
+            <div class="phase3-batch-split">
+              <div class="phase3-batch-list-col">
+                <div class="phase3-section-title">最近批次</div>
+                <div id="batch-list-container" class="phase3-batch-list"></div>
+              </div>
+              <div class="phase3-batch-detail-col">
+                <div class="phase3-section-header">
+                  <span id="batch-detail-title" class="phase3-section-title">批次明细</span>
+                  <a id="batch-export-zip-btn" class="pill-button subtle" href="#" download hidden>打包下载 ZIP 汇总</a>
+                </div>
+                <div id="batch-detail-summary" class="phase3-ecn-summary-bar" hidden></div>
+                <div class="phase3-table-wrap">
+                  <table class="phase3-table">
+                    <thead>
+                      <tr>
+                        <th>图纸文件</th>
+                        <th>状态</th>
+                        <th>识别项</th>
+                        <th>质量门禁</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="batch-jobs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="batch-queue-refresh" class="pill-button subtle" type="button">刷新状态</button>
+            <button id="batch-queue-done" class="pill-button" type="button">关闭</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="drawing-info-modal" class="modal-overlay drawing-info-overlay" hidden>
+        <section class="modal-dialog drawing-info-dialog" role="dialog" aria-modal="true" aria-labelledby="drawing-info-title" aria-describedby="drawing-info-hint">
+          <div class="modal-header drawing-info-header">
+            <h3 id="drawing-info-title">
+              <span class="drawing-info-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7h.01"></path></svg>
+              </span>
+              <span data-i18n="drawingInfo.title">图纸信息设置</span>
+            </h3>
+            <button id="drawing-info-close" class="modal-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+          </div>
+          <form id="drawing-info-form" class="drawing-info-form">
+            <div class="modal-body drawing-info-body">
+              <p id="drawing-info-hint" class="drawing-info-hint">
+                <span data-i18n="drawingInfo.autoFillHint">带有</span>
+                <span class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</span>
+                <span data-i18n="drawingInfo.autoFillDescription">标记的字段会在首次载入时从图纸标题栏自动补充，不覆盖已保存内容。</span>
+              </p>
+              <div class="drawing-info-grid">
+                <label class="drawing-info-field">
+                  <span><span data-i18n="drawingInfo.drawingNumber">图纸编号</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="drawing_number" type="text" autocomplete="off" data-i18n-placeholder="drawingInfo.drawingNumberPlaceholder" placeholder="例如：DWG-2024-001" />
+                </label>
+                <label class="drawing-info-field">
+                  <span><span data-i18n="drawingInfo.revision">图纸版本</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="revision" type="text" autocomplete="off" data-i18n-placeholder="drawingInfo.revisionPlaceholder" placeholder="例如：A.1" />
+                </label>
+                <label class="drawing-info-field">
+                  <span><span data-i18n="drawingInfo.partName">零件名称</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="part_name" type="text" autocomplete="off" data-i18n-placeholder="drawingInfo.partNamePlaceholder" placeholder="请输入零件名称" />
+                </label>
+                <label class="drawing-info-field">
+                  <span><span data-i18n="drawingInfo.partNumber">零件号</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="part_number" type="text" autocomplete="off" data-i18n-placeholder="drawingInfo.partNumberPlaceholder" placeholder="例如：P-12345" />
+                </label>
+                <label class="drawing-info-field drawing-info-field-wide">
+                  <span><span data-i18n="drawingInfo.companyName">公司名称</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="company_name" type="text" autocomplete="organization" data-i18n-placeholder="drawingInfo.companyNamePlaceholder" placeholder="例如：XX制造有限公司" />
+                </label>
+                <label class="drawing-info-field">
+                  <span><span data-i18n="drawingInfo.material">物料材质</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="material" type="text" autocomplete="off" data-i18n-placeholder="drawingInfo.materialPlaceholder" placeholder="例如：SUS304、Al6061" />
+                </label>
+                <label class="drawing-info-field">
+                  <span><span data-i18n="drawingInfo.materialHardness">材料硬度</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="material_hardness" type="text" autocomplete="off" data-i18n-placeholder="drawingInfo.materialHardnessPlaceholder" placeholder="例如：HRC 45-50、HB 220" />
+                </label>
+                <label class="drawing-info-field drawing-info-field-wide">
+                  <span><span data-i18n="drawingInfo.documentNumber">文件编号</span><em class="drawing-info-ai-badge" data-i18n="drawingInfo.aiBadge">AI</em></span>
+                  <input name="document_number" type="text" autocomplete="off" data-i18n-placeholder="drawingInfo.documentNumberPlaceholder" placeholder="例如：DOC-2024-001" />
+                </label>
+                <label class="drawing-info-field">
+                  <span data-i18n="drawingInfo.inspectionDate">检验日期</span>
+                  <input name="inspection_date" type="date" autocomplete="off" />
+                </label>
+              </div>
+            </div>
+            <div class="modal-footer drawing-info-footer">
+              <button id="drawing-info-cancel" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+              <button id="drawing-info-save" class="pill-button primary" type="submit" data-i18n="drawingInfo.save">保存并应用</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Edit GD&T Modal -->
+      <div id="gdt-edit-modal" class="modal-overlay" hidden>
+        <div class="modal-dialog" role="dialog" aria-labelledby="modal-title">
+          <div class="modal-header">
+            <h3 id="modal-title" data-i18n="modal.editTitle">编辑标注</h3>
+            <button id="modal-close-btn" class="modal-close" type="button" aria-label="关闭" data-i18n-aria-label="modal.close">×</button>
+          </div>
+          <div class="modal-body">
+            <div id="edit-crop-review-card" class="edit-crop-review-card" hidden>
+              <div class="edit-crop-preview-wrap">
+                <img id="edit-crop-preview-img" class="edit-crop-preview-img" alt="原图局部切片预览" />
+              </div>
+              <div class="edit-crop-review-meta">
+                <div class="edit-crop-gate-row">
+                  <span id="edit-gate-badge" class="qg-pill qg-green">GREEN</span>
+                  <span id="edit-source-route-label" class="edit-source-route"></span>
+                </div>
+                <ul id="edit-validation-warnings" class="edit-validation-warnings" hidden></ul>
+                <div class="edit-crop-actions">
+                  <button id="edit-rerun-ocr-0" class="pill-button subtle" type="button">重跑 OCR</button>
+                  <button id="edit-rerun-ocr-90" class="pill-button subtle" type="button">旋转 90° 重识别</button>
+                  <button id="edit-next-flagged" class="pill-button subtle" type="button" title="跳转到下一条红/黄待复核项">下一待复核 (Tab)</button>
+                </div>
+              </div>
+            </div>
+            <p id="manual-entry-hint" class="manual-entry-hint" hidden></p>
+            <div class="form-row-group">
+              <div class="form-row">
+                <label data-i18n="modal.bubbleNumber">气泡编号</label>
+                <input id="edit-bubble-number" type="text" readonly />
+              </div>
+              <div class="form-row">
+                <label data-i18n="modal.gage">检测量具</label>
+                <select id="edit-gage">
+                  <option value="" data-i18n="modal.gageUnset">-- 未设置量具 --</option>
+                  <option value="caliper" data-i18n="modal.gageCaliper">卡尺</option>
+                  <option value="micrometer" data-i18n="modal.gageMicrometer">千分尺</option>
+                  <option value="height_gage" data-i18n="modal.gageHeight">高度规</option>
+                  <option value="pin_gage" data-i18n="modal.gagePin">针规/塞规</option>
+                  <option value="thread_gage" data-i18n="modal.gageThread">螺纹规</option>
+                  <option value="roughness_tester" data-i18n="modal.gageRoughness">粗糙度仪</option>
+                  <option value="cmm" data-i18n="modal.gageCmm">CMM/三坐标</option>
+                  <option value="visual" data-i18n="modal.gageVisual">目视/图纸确认</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-group">
+              <div class="form-row">
+                <label data-i18n="modal.annotationType">标注类型</label>
+                <select id="edit-annotation-type">
+                  <option value="linear" data-i18n="modal.typeLinear">线性尺寸</option>
+                  <option value="basic_dimension" data-i18n="modal.typeBasicDimension">基本尺寸</option>
+                  <option value="diameter" data-i18n="modal.typeDiameter">直径尺寸</option>
+                  <option value="radius" data-i18n="modal.typeRadius">半径尺寸</option>
+                  <option value="angle" data-i18n="modal.typeAngle">角度尺寸</option>
+                  <option value="chamfer" data-i18n="modal.typeChamfer">倒角尺寸</option>
+                  <option value="thread" data-i18n="modal.typeThread">螺纹规格</option>
+                  <option value="hole" data-i18n="modal.typeHole">孔特征</option>
+                  <option value="geometric_tolerance" data-i18n="modal.typeGdt">几何公差</option>
+                  <option value="taper" data-i18n="modal.typeTaper">锥度尺寸</option>
+                  <option value="roughness" data-i18n="modal.typeRoughness">表面粗糙度</option>
+                  <option value="fit" data-i18n="modal.typeFit">配合公差</option>
+                  <option value="weld" data-i18n="modal.typeWeld">焊接符号</option>
+                  <option value="note" data-i18n="modal.typeNote">工程标注</option>
+                  <option value="datum" data-i18n="modal.typeDatum">基准标注</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label data-i18n="modal.quantity">数量（可选）</label>
+                <input id="edit-quantity" type="number" min="1" step="1" placeholder="如：4" data-i18n-placeholder="modal.quantityPlaceholder" />
+              </div>
+            </div>
+            <!-- 倒角类型和角度（倒角时显示） -->
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="chamfer_type" hidden>
+              <div class="form-row">
+                <label data-i18n="modal.chamferType">倒角类型</label>
+                <select id="edit-chamfer-type">
+                  <option value="equal" data-i18n="modal.chamferEqual">等边倒角 (C×)</option>
+                  <option value="angle" data-i18n="modal.chamferAngleType">角度倒角 (×角度)</option>
+                  <option value="unequal" data-i18n="modal.chamferUnequal">不等边倒角 (×尺寸)</option>
+                </select>
+              </div>
+              <div class="form-row" data-field-group="chamfer_angle" hidden>
+                <label data-i18n="modal.chamferAngle">倒角角度</label>
+                <select id="edit-chamfer-angle">
+                  <option value="30">30°</option>
+                  <option value="45">45°</option>
+                  <option value="60">60°</option>
+                  <option value="90">90°</option>
+                  <option value="120">120°</option>
+                  <option value="custom" data-i18n="modal.custom">自定义</option>
+                </select>
+              </div>
+            </div>
+            <!-- 粗糙度参数和单位（粗糙度时显示） -->
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="roughness" hidden>
+              <div class="form-row">
+                <label data-i18n="modal.roughnessParameter">粗糙度参数</label>
+                <select id="edit-roughness-parameter">
+                  <option value="Ra" data-i18n="modal.roughnessRa">Ra (轮廓算术平均偏差)</option>
+                  <option value="Rz" data-i18n="modal.roughnessRz">Rz (最大高度)</option>
+                  <option value="Rq" data-i18n="modal.roughnessRq">Rq (轮廓均方根偏差)</option>
+                  <option value="Rt" data-i18n="modal.roughnessRt">Rt (轮廓最大高度)</option>
+                  <option value="Rp" data-i18n="modal.roughnessRp">Rp (轮廓最大峰高)</option>
+                  <option value="Rv" data-i18n="modal.roughnessRv">Rv (轮廓最大谷深)</option>
+                  <option value="Rsk" data-i18n="modal.roughnessRsk">Rsk (轮廓偏斜度)</option>
+                  <option value="Rku" data-i18n="modal.roughnessRku">Rku (轮廓峰度)</option>
+                  <option value="RzJIS" data-i18n="modal.roughnessRzJis">RzJIS (日本工业标准)</option>
+                  <option value="VDI" data-i18n="modal.roughnessVdi">VDI (德国工程标准)</option>
+                  <option value="CLA" data-i18n="modal.roughnessCla">CLA (中心线平均)</option>
+                  <option value="RMS" data-i18n="modal.roughnessRms">RMS (均方根)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label data-i18n="modal.roughnessUnit">粗糙度单位</label>
+                <select id="edit-roughness-unit">
+                  <option value="μm">μm</option>
+                  <option value="nm">nm</option>
+                  <option value="mm">mm</option>
+                </select>
+              </div>
+            </div>
+            <!-- 配合类型和公差等级（配合公差时显示） -->
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="fit" hidden>
+              <div class="form-row">
+                <label data-i18n="modal.fitType">配合类型</label>
+                <select id="edit-fit-type">
+                  <option value="hole-shaft" data-i18n="modal.fitHoleShaft">孔轴配合 (H/s)</option>
+                  <option value="hole-only" data-i18n="modal.fitHoleOnly">仅孔 (H)</option>
+                  <option value="shaft-only" data-i18n="modal.fitShaftOnly">仅轴 (s)</option>
+                  <option value="custom" data-i18n="modal.fitCustom">自定义极限</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="fit_tolerance_grade" hidden>
+              <div class="form-row" data-field-group="hole_tolerance_grade_fit">
+                <label data-i18n="modal.holeToleranceGrade">孔公差等级</label>
+                <select id="edit-hole-tolerance-grade-fit">
+                  <option value="H6">H6</option>
+                  <option value="H7">H7</option>
+                  <option value="H8">H8</option>
+                  <option value="H9">H9</option>
+                  <option value="H11">H11</option>
+                  <option value="F7">F7</option>
+                  <option value="F8">F8</option>
+                  <option value="N6">N6</option>
+                  <option value="N7">N7</option>
+                </select>
+              </div>
+              <div class="form-row" data-field-group="shaft_tolerance_grade">
+                <label data-i18n="modal.shaftToleranceGrade">轴公差等级</label>
+                <select id="edit-shaft-tolerance-grade">
+                  <option value="f6">f6</option>
+                  <option value="f7">f7</option>
+                  <option value="g6">g6</option>
+                  <option value="g7">g7</option>
+                  <option value="h6">h6</option>
+                  <option value="h7">h7</option>
+                  <option value="h8">h8</option>
+                  <option value="h9">h9</option>
+                  <option value="h11">h11</option>
+                  <option value="k6">k6</option>
+                  <option value="k7">k7</option>
+                  <option value="m6">m6</option>
+                  <option value="n6">n6</option>
+                  <option value="p6">p6</option>
+                  <option value="r6">r6</option>
+                  <option value="s6">s6</option>
+                </select>
+              </div>
+            </div>
+            <!-- 焊接类型（焊接符号时显示） -->
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="weld" hidden>
+              <div class="form-row">
+                <label data-i18n="modal.weldType">焊接类型</label>
+                <select id="edit-weld-type">
+                  <option value="fillet" data-i18n="modal.weldFillet">角焊缝 (⋈)</option>
+                  <option value="butt" data-i18n="modal.weldButt">对接焊缝 (⌐)</option>
+                  <option value="plug" data-i18n="modal.weldPlug">塞焊 (⊚)</option>
+                  <option value="spot" data-i18n="modal.weldSpot">点焊 (⊙)</option>
+                  <option value="seam" data-i18n="modal.weldSeam">缝焊 (⌒)</option>
+                  <option value="custom" data-i18n="modal.custom">自定义</option>
+                </select>
+              </div>
+            </div>
+            <!-- 工程标注模板（工程标注时显示） -->
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="note" hidden>
+              <div class="form-row">
+                <label data-i18n="modal.noteTemplate">常用模板</label>
+                <select id="edit-note-template">
+                  <option value="" data-i18n="modal.noteTemplateNone">（无模板）</option>
+                  <option value="gb_standard" data-i18n="modal.noteGbStandard">GB标准件</option>
+                  <option value="deburr" data-i18n="modal.noteDeburr">去毛刺</option>
+                  <option value="heat_treat" data-i18n="modal.noteHeatTreat">热处理</option>
+                  <option value="surface_coat" data-i18n="modal.noteSurfaceCoat">表面涂层</option>
+                  <option value="weld_note" data-i18n="modal.noteWeld">焊接说明</option>
+                  <option value="assembly" data-i18n="modal.noteAssembly">装配说明</option>
+                  <option value="inspection" data-i18n="modal.noteInspection">检验要求</option>
+                  <option value="tolerance_note" data-i18n="modal.noteTolerance">公差说明</option>
+                  <option value="material" data-i18n="modal.noteMaterial">材料说明</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="thread">
+              <div class="form-row">
+                <label data-i18n="modal.threadType">螺纹类型</label>
+                <select id="edit-thread-type">
+                  <option value="M" data-i18n="modal.threadMetric">公制螺纹 (M)</option>
+                  <option value="G" data-i18n="modal.threadPipe">管螺纹 (G)</option>
+                  <option value="UNC" data-i18n="modal.threadUnc">统一粗牙 (UNC)</option>
+                  <option value="UNF" data-i18n="modal.threadUnf">统一细牙 (UNF)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label data-i18n="modal.threadPitch">螺距</label>
+                <select id="edit-thread-pitch">
+                  <option value="" data-i18n="modal.threadPitchAuto">自动（标准螺距）</option>
+                  <option value="0.5">0.5</option>
+                  <option value="0.7">0.7</option>
+                  <option value="0.8">0.8</option>
+                  <option value="1.0">1.0</option>
+                  <option value="1.25">1.25</option>
+                  <option value="1.5">1.5</option>
+                  <option value="1.75">1.75</option>
+                  <option value="2.0">2.0</option>
+                  <option value="2.5">2.5</option>
+                  <option value="3.0">3.0</option>
+                  <option value="3.5">3.5</option>
+                  <option value="custom" data-i18n="modal.custom">自定义</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="thread">
+              <div class="form-row">
+                <label data-i18n="modal.toleranceGradeOptional">公差等级（可选）</label>
+                <select id="edit-thread-tolerance">
+                  <option value="" data-i18n="modal.standardToleranceNone">无（标准公差）</option>
+                  <option value="5H" data-i18n="modal.threadTolerance5H">5H 内螺纹</option>
+                  <option value="6H" data-i18n="modal.threadTolerance6H">6H 内螺纹</option>
+                  <option value="7H" data-i18n="modal.threadTolerance7H">7H 内螺纹</option>
+                  <option value="8H" data-i18n="modal.threadTolerance8H">8H 内螺纹</option>
+                  <option value="5G" data-i18n="modal.threadTolerance5G">5G 内螺纹</option>
+                  <option value="6G" data-i18n="modal.threadTolerance6G">6G 内螺纹</option>
+                  <option value="3g" data-i18n="modal.threadTolerance3g">3g 外螺纹</option>
+                  <option value="4g" data-i18n="modal.threadTolerance4g">4g 外螺纹</option>
+                  <option value="5g" data-i18n="modal.threadTolerance5g">5g 外螺纹</option>
+                  <option value="6g" data-i18n="modal.threadTolerance6g">6g 外螺纹</option>
+                  <option value="7g" data-i18n="modal.threadTolerance7g">7g 外螺纹</option>
+                  <option value="8g" data-i18n="modal.threadTolerance8g">8g 外螺纹</option>
+                  <option value="4h" data-i18n="modal.threadTolerance4h">4h 外螺纹</option>
+                  <option value="6h" data-i18n="modal.threadTolerance6h">6h 外螺纹</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label data-i18n="modal.threadDirection">螺纹方向</label>
+                <select id="edit-thread-direction">
+                  <option value="" data-i18n="modal.threadRightHand">右旋（默认）</option>
+                  <option value="LH" data-i18n="modal.threadLeftHand">左旋 (LH)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="hole">
+              <div class="form-row">
+                <label data-i18n="modal.holeType">基本孔类型</label>
+                <select id="edit-hole-type">
+                  <option value="plain" data-i18n="modal.holePlain">普通孔</option>
+                  <option value="threaded" data-i18n="modal.holeThreaded">螺纹孔（带螺纹）</option>
+                  <option value="counterbore" data-i18n="modal.holeCounterbore">沉孔</option>
+                  <option value="countersink" data-i18n="modal.holeCountersink">沉头孔</option>
+                  <option value="slot" data-i18n="modal.holeSlot">槽孔</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label data-i18n="modal.holeDepthType">深度属性</label>
+                <select id="edit-hole-depth-type">
+                  <option value="thru" data-i18n="modal.holeThru">通孔（贯穿）</option>
+                  <option value="blind" data-i18n="modal.holeBlind">盲孔（不贯穿）</option>
+                </select>
+              </div>
+              <div class="form-row" data-field-group="hole_depth" hidden>
+                <label data-i18n="modal.holeDepth">孔深</label>
+                <input id="edit-hole-depth" type="number" min="0" step="any" placeholder="如：15" />
+              </div>
+              <div class="form-row" data-field-group="hole_secondary_diameter" hidden>
+                <label data-i18n="modal.holeSecondaryDiameter">沉孔/沉头直径</label>
+                <input id="edit-hole-secondary-diameter" type="number" min="0" step="any" placeholder="如：18" />
+              </div>
+              <div class="form-row" data-field-group="hole_secondary_depth" hidden>
+                <label data-i18n="modal.holeSecondaryDepth">沉孔深度</label>
+                <input id="edit-hole-secondary-depth" type="number" min="0" step="any" placeholder="如：5" />
+              </div>
+              <div class="form-row" data-field-group="hole_countersink_angle" hidden>
+                <label data-i18n="modal.holeCountersinkAngle">沉头角度</label>
+                <input id="edit-hole-countersink-angle" type="number" min="0" step="any" placeholder="如：90" />
+              </div>
+            </div>
+            <!-- 孔公差等级（螺纹孔时显示） -->
+            <div class="form-row-group annotation-field-group type-specific-fields" data-field-group="hole_tolerance_grade" hidden>
+              <div class="form-row">
+                <label data-i18n="modal.holeToleranceGrade">孔公差等级</label>
+                <select id="edit-hole-tolerance-grade">
+                  <option value="" data-i18n="modal.standardToleranceNone">无（标准公差）</option>
+                  <option value="H6">H6</option>
+                  <option value="H7">H7</option>
+                  <option value="H8">H8</option>
+                  <option value="H9">H9</option>
+                  <option value="H11">H11</option>
+                  <option value="F7">F7</option>
+                  <option value="F8">F8</option>
+                  <option value="N6">N6</option>
+                  <option value="N7">N7</option>
+                </select>
+              </div>
+            </div>
+            <!-- 几何公差类型占位符（通过JS移动edit-category到这里） -->
+            <div id="gdt-category-placeholder"></div>
+            <div class="form-row-group-header" data-i18n="modal.nominalToleranceGroup">名义尺寸和公差</div>
+            <div class="form-row-group inline-row gdt-nominal-row">
+              <div class="form-row">
+                <label id="edit-nominal-label" data-i18n="modal.nominal">名义尺寸</label>
+                <input id="edit-nominal" type="text" />
+              </div>
+              <div class="form-row dimension-unit-row" data-field-group="unit">
+                <label data-i18n="modal.unit">单位</label>
+                <input id="edit-unit" type="text" placeholder="mm" />
+              </div>
+              <div class="form-row dimension-unit-row angle-unit-row" data-field-group="angle_unit" hidden>
+                <label data-i18n="modal.angleUnit">角度单位</label>
+                <select id="edit-angle-unit">
+                  <option value="°" data-i18n="modal.angleUnitDegree">度 (°)</option>
+                  <option value="rad" data-i18n="modal.angleUnitRadian">弧度 (rad)</option>
+                  <option value="′" data-i18n="modal.angleUnitMinute">分 (′)</option>
+                  <option value="″" data-i18n="modal.angleUnitSecond">秒 (″)</option>
+                </select>
+              </div>
+              <div class="form-row tolerance-offset-row" data-field-group="tolerance">
+                <label id="edit-upper-label" data-i18n="modal.upper">上偏差</label>
+                <input id="edit-upper" type="text" />
+              </div>
+              <div class="form-row tolerance-offset-row" data-field-group="tolerance">
+                <label id="edit-lower-label" data-i18n="modal.lower">下偏差</label>
+                <input id="edit-lower" type="text" />
+              </div>
+            </div>
+            <div class="form-row-group inline-row gdt-symmetric-row" data-field-group="tolerance">
+              <div class="form-row">
+                <label data-i18n="modal.symmetric">± 对称</label>
+                <input id="edit-symmetric" type="text" placeholder="如：0.1" data-i18n-placeholder="modal.symmetricPlaceholder" />
+              </div>
+            </div>
+            <div class="form-row-group annotation-field-group" data-field-group="gdt">
+              <div class="form-row">
+                <label data-i18n="modal.toleranceZoneShape">公差带形状</label>
+                <label class="check-control input-like-check-control"><input id="edit-gdt-diameter-zone" type="checkbox" /> <span data-i18n="modal.gdtDiameterZone">圆/圆柱公差带（⌀）</span></label>
+              </div>
+              <div class="form-row">
+                <label data-i18n="modal.modifier">材料条件</label>
+                <select id="edit-gdt-material-condition">
+                  <option value="" data-i18n="modal.none">无</option>
+                  <option value="Ⓜ" data-i18n="modal.materialMax">最大实体 Ⓜ︎</option>
+                  <option value="Ⓛ" data-i18n="modal.materialLeast">最小实体 Ⓛ</option>
+                  <option value="Ⓢ" data-i18n="modal.materialRegardless">无关状态 Ⓢ</option>
+                </select>
+              </div>
+              <!-- 延伸公差带、相切平面、自由状态、全周复选框 -->
+              <div class="form-row checkbox-row">
+                <label class="check-control"><input id="edit-gdt-extended" type="checkbox" /> <span data-i18n="modal.gdtExtended">延伸公差带 Ⓟ</span></label>
+              </div>
+              <div class="form-row checkbox-row">
+                <label class="check-control"><input id="edit-gdt-tangent" type="checkbox" /> <span data-i18n="modal.gdtTangent">相切平面 Ⓣ</span></label>
+              </div>
+              <div class="form-row checkbox-row">
+                <label class="check-control"><input id="edit-gdt-free" type="checkbox" /> <span data-i18n="modal.gdtFree">自由状态 Ⓕ</span></label>
+              </div>
+              <div class="form-row checkbox-row">
+                <label class="check-control"><input id="edit-gdt-full" type="checkbox" /> <span data-i18n="modal.gdtFull">全周</span></label>
+              </div>
+              <div class="form-row-group datums-group" data-field-group="datum_system">
+                <div class="datums-header"><span data-i18n="modal.datumSystem">基准体系</span> <span class="datums-optional" data-i18n="modal.optional">（可选）</span></div>
+                <div class="form-row datums-row">
+                  <label data-i18n="modal.datumPrimary">主</label>
+                  <input id="edit-datums-a" type="text" placeholder="A（公共基准可写 A-B）" data-i18n-placeholder="modal.datumPrimaryPlaceholder" />
+                  <select id="edit-datum-a-modifier" class="datum-modifier-select">
+                    <option value="—">—</option>
+                    <option value="Ⓜ">Ⓜ</option>
+                    <option value="Ⓛ">Ⓛ</option>
+                    <option value="Ⓢ">Ⓢ</option>
+                  </select>
+                </div>
+                <div class="form-row datums-row">
+                  <label data-i18n="modal.datumSecondary">次</label>
+                  <input id="edit-datums-b" type="text" placeholder="可空" data-i18n-placeholder="modal.optionalEmptyPlaceholder" />
+                  <select id="edit-datum-b-modifier" class="datum-modifier-select">
+                    <option value="—">—</option>
+                    <option value="Ⓜ">Ⓜ</option>
+                    <option value="Ⓛ">Ⓛ</option>
+                    <option value="Ⓢ">Ⓢ</option>
+                  </select>
+                </div>
+                <div class="form-row datums-row">
+                  <label data-i18n="modal.datumTertiary">三</label>
+                  <input id="edit-datums-c" type="text" placeholder="可空" data-i18n-placeholder="modal.optionalEmptyPlaceholder" />
+                  <select id="edit-datum-c-modifier" class="datum-modifier-select">
+                    <option value="—">—</option>
+                    <option value="Ⓜ">Ⓜ</option>
+                    <option value="Ⓛ">Ⓛ</option>
+                    <option value="Ⓢ">Ⓢ</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <label data-i18n="modal.dimensionText">显示标注文本（自动生成）</label>
+              <div class="generated-text-row">
+                <input id="edit-dimension-text" type="text" />
+                <button id="edit-refresh-text" class="pill-button" type="button" data-i18n="modal.refresh">刷新</button>
+              </div>
+              <p class="field-hint" data-i18n="modal.generatedHint">可手动编辑，或点击“刷新”根据参数自动生成。</p>
+            </div>
+            <details id="edit-structure-evidence" class="form-row" hidden>
+              <summary data-i18n="modal.structureEvidence">结构识别候选（待复核）</summary>
+              <pre id="edit-structure-evidence-text" style="white-space: pre-wrap; overflow-wrap: anywhere;"></pre>
+              <p class="field-hint" data-i18n="modal.structureHint">请对照原图修改上方字段并保存。候选不会自动写入质检表。</p>
+            </details>
+            <!-- 符号快捷输入区 -->
+            <div class="form-row symbol-quick-input">
+              <div class="symbol-quick-input-header">
+                <span class="symbol-quick-input-label" data-i18n="modal.symbolQuickInput">符号快捷输入</span>
+                <span class="symbol-quick-input-toggle">▶</span>
+              </div>
+              <div class="symbol-categories">
+                <div class="symbol-category">
+                  <span class="symbol-category-label" data-i18n="modal.symbolShapeProfile">形状轮廓</span>
+                  <div class="symbol-buttons">
+                    <button type="button" class="symbol-btn" data-symbol="⏤" title="直线度" data-i18n-title="modal.symbolStraightness">⏤</button>
+                    <button type="button" class="symbol-btn" data-symbol="⏥" title="平面度" data-i18n-title="modal.symbolFlatness">⏥</button>
+                    <button type="button" class="symbol-btn" data-symbol="○" title="圆度" data-i18n-title="modal.symbolCircularity">○</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌭" title="圆柱度" data-i18n-title="modal.symbolCylindricity">⌭</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌓" title="面轮廓度" data-i18n-title="modal.symbolProfileSurface">⌓</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌒" title="线轮廓度" data-i18n-title="modal.symbolProfileLine">⌒</button>
+                  </div>
+                </div>
+                <div class="symbol-category">
+                  <span class="symbol-category-label" data-i18n="modal.symbolOrientationLocationRunout">方向位置/跳动</span>
+                  <div class="symbol-buttons">
+                    <button type="button" class="symbol-btn" data-symbol="⊥" title="垂直度" data-i18n-title="modal.symbolPerpendicularity">⊥</button>
+                    <button type="button" class="symbol-btn" data-symbol="∥" title="平行度" data-i18n-title="modal.symbolParallelism">∥</button>
+                    <button type="button" class="symbol-btn" data-symbol="∠" title="倾斜度" data-i18n-title="modal.symbolInclination">∠</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌖" title="位置度" data-i18n-title="modal.symbolPosition">⌖</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌯" title="对称度" data-i18n-title="modal.symbolSymmetry">⌯</button>
+                    <button type="button" class="symbol-btn" data-symbol="◎" title="同轴度" data-i18n-title="modal.symbolCoaxiality">◎</button>
+                    <button type="button" class="symbol-btn" data-symbol="↗" title="跳动" data-i18n-title="modal.symbolRunout">↗</button>
+                    <button type="button" class="symbol-btn" data-symbol="↗↗" title="总跳动" data-i18n-title="modal.symbolTotalRunout">↗↗</button>
+                  </div>
+                </div>
+                <div class="symbol-category">
+                  <span class="symbol-category-label" data-i18n="modal.symbolModifiers">修饰符</span>
+                  <div class="symbol-buttons">
+                    <button type="button" class="symbol-btn" data-symbol="⌀" title="直径符号" data-i18n-title="modal.symbolDiameter">⌀</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓜ" title="最大实体" data-i18n-title="modal.symbolMmc">Ⓜ</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓛ" title="最小实体" data-i18n-title="modal.symbolLmc">Ⓛ</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓢ" title="无关状态" data-i18n-title="modal.symbolRfs">Ⓢ</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓟ" title="延伸公差带" data-i18n-title="modal.symbolProjected">Ⓟ</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓣ" title="相切平面" data-i18n-title="modal.symbolTangent">Ⓣ</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓕ" title="自由状态" data-i18n-title="modal.symbolFree">Ⓕ</button>
+                    <button type="button" class="symbol-btn" data-symbol="±" title="正负号" data-i18n-title="modal.symbolPlusMinus">±</button>
+                    <button type="button" class="symbol-btn" data-symbol="°" title="角度符号" data-i18n-title="modal.symbolDegree">°</button>
+                  </div>
+                </div>
+                <div class="symbol-category">
+                  <span class="symbol-category-label" data-i18n="modal.symbolExtended">扩展符号</span>
+                  <div class="symbol-buttons">
+                    <button type="button" class="symbol-btn" data-symbol="↧" title="深度">↧</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌾" title="全周">⌾</button>
+                    <button type="button" class="symbol-btn" data-symbol="↔" title="区间">↔</button>
+                    <button type="button" class="symbol-btn" data-symbol="△" title="基准">△</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓘ" title="独立原则">Ⓘ</button>
+                    <button type="button" class="symbol-btn" data-symbol="Ⓤ" title="单向公差">Ⓤ</button>
+                    <button type="button" class="symbol-btn" data-symbol="ST" title="统计公差">ST</button>
+                    <button type="button" class="symbol-btn" data-symbol="CF" title="连续特征">CF</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌲" title="锥度">⌲</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌳" title="斜度">⌳</button>
+                    <button type="button" class="symbol-btn" data-symbol="□" title="方形特征">□</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌵" title="埋头孔">⌵</button>
+                    <button type="button" class="symbol-btn" data-symbol="⌴" title="锪平面">⌴</button>
+                    <button type="button" class="symbol-btn" data-symbol="R" title="半径">R</button>
+                    <button type="button" class="symbol-btn" data-symbol="SR" title="球面半径">SR</button>
+                    <button type="button" class="symbol-btn" data-symbol="S⌀" title="球面直径">S⌀</button>
+                    <button type="button" class="symbol-btn" data-symbol="CR" title="受控半径">CR</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <label id="edit-category-label" data-i18n="modal.category">分类</label>
+              <select id="edit-category">
+                <option value="diameter" data-i18n="modal.categoryDiameter">直径</option>
+                <option value="radius" data-i18n="modal.categoryRadius">半径</option>
+                <option value="angle" data-i18n="modal.categoryAngle">角度</option>
+                <option value="linear" data-i18n="modal.categoryLinear">线性</option>
+                <option value="geometric_tolerance" data-i18n="modal.categoryGdt">几何公差</option>
+                <option value="roughness" data-i18n="modal.categoryRoughness">表面粗糙度</option>
+                <option value="thread" data-i18n="modal.categoryThread">螺纹</option>
+                <option value="weld" data-i18n="modal.categoryWeld">焊接</option>
+                <option value="other" data-i18n="modal.categoryOther">其他</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="modal-cancel-btn" class="pill-button" type="button" data-i18n="modal.cancel">取消</button>
+            <button id="modal-save-btn" class="pill-button primary" type="button" data-i18n="modal.save">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden Excel download link (referenced by app.js for annotation toolbar export) -->
+      <a id="download-link" href="#" hidden data-i18n="actions.exportExcel" data-i18n-aria-label="actions.exportExcelAria">导出 Excel</a>
+
+      <!-- Context Menu -->
+      <div id="context-menu" class="context-menu" hidden>
+        <button id="context-edit-btn" class="context-menu-item" type="button">
+          <span class="context-menu-icon">✏️</span>
+          <span data-i18n="context.edit">编辑</span>
+        </button>
+        <button id="context-resize-btn" class="context-menu-item" type="button">
+          <span class="context-menu-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="6" y="6" width="12" height="12" rx="1.5"></rect>
+              <path d="M3.5 9.5v-6h6M14.5 3.5h6v6M20.5 14.5v6h-6M9.5 20.5h-6v-6"></path>
+            </svg>
+          </span>
+          <span data-i18n="context.resize">调整标注框</span>
+        </button>
+        <button id="context-merge-next-note-btn" class="context-menu-item" type="button" hidden>
+          <span class="context-menu-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 7h6a4 4 0 0 1 4 4v6"/><path d="M18 14l3 3-3 3"/><path d="M5 17h7"/></svg>
+          </span>
+          <span data-i18n="context.mergeNextNote">与下一条备注合并</span>
+        </button>
+        <button id="context-delete-btn" class="context-menu-item danger" type="button">
+          <span class="context-menu-icon">🗑️</span>
+          <span data-i18n="context.delete">删除</span>
+        </button>
+      </div>
+
+      <!-- Tooltip -->
+      <div id="row-tooltip" class="row-tooltip" hidden></div>
+    </div>
+    <!-- Model & Engine Configuration Modal (OCR + Optional VLM) -->
+    <div id="model-settings-modal" class="modal-overlay" hidden>
+      <section class="modal-dialog coss-model-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="model-settings-title">
+        <div class="modal-header">
+          <div>
+            <h2 id="model-settings-title">OCR 与 VLM 模型配置</h2>
+            <p class="coss-modal-sub">OCR 为基础必选（已内置离线 RapidOCR）；VLM 为可选视觉大模型，用于标题栏抽取、疑难切片复读与红灯冲突复核。</p>
+          </div>
+          <button id="model-settings-close" class="modal-close" type="button" aria-label="关闭">×</button>
+        </div>
+
+        <div class="coss-model-settings-body">
+          <!-- VLM Config Section -->
+          <section class="coss-ms-section">
+            <div class="coss-ms-section-head">
+              <div>
+                <h3>VLM 视觉大模型 <span class="coss-ms-tag optional">可选增强</span></h3>
+                <p>支持任意 OpenAI 兼容接口（推荐本地 Ollama / mlx-vlm / vLLM，图纸不出内网）。<a href="/help#models" target="_blank" rel="noreferrer">查看详细说明 ↗</a></p>
+              </div>
+              <span id="ms-vlm-live-pill" class="coss-ms-pill neutral">未配置</span>
+            </div>
+
+            <div class="coss-ms-presets" aria-label="常用接口模板">
+              <span class="coss-ms-preset-label">快速填入：</span>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:11434/v1" data-vlm-preset-model="qwen2.5vl:7b">Ollama 本地</button>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:8090/v1" data-vlm-preset-model="mlx-community/Qwen3-VL-8B-Instruct-4bit">mlx-vlm 本地</button>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:8001/v1" data-vlm-preset-model="">vLLM 本地</button>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="https://api.siliconflow.cn/v1" data-vlm-preset-model="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动</button>
+            </div>
+
+            <div class="coss-ms-grid">
+              <label class="coss-ms-field">
+                <span>Base URL</span>
+                <input id="ms-vlm-base-url" type="url" placeholder="例如 http://127.0.0.1:11434/v1" autocomplete="off" />
+              </label>
+              <label class="coss-ms-field">
+                <span>Model ID</span>
+                <input id="ms-vlm-model" type="text" placeholder="例如 qwen2.5vl:7b" autocomplete="off" />
+              </label>
+              <label class="coss-ms-field">
+                <span>API Key <small id="ms-vlm-key-hint">（本地服务可留空）</small></span>
+                <input id="ms-vlm-api-key" type="password" placeholder="留空则保持不变 / 本地免密" autocomplete="new-password" />
+              </label>
+              <label class="coss-ms-field">
+                <span>标注切片复读策略</span>
+                <select id="ms-vlm-crop-mode">
+                  <option value="off">关闭（仅用于标题栏与红灯冲突复核）</option>
+                  <option value="uncertain">仅复读低置信 / 疑难标注（推荐）</option>
+                  <option value="all">复读全部标注（最准但较慢）</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="coss-ms-test-row">
+              <button id="ms-vlm-test-btn" class="coss-btn coss-btn-outline coss-btn-sm" type="button">测试 VLM 连接</button>
+              <label class="coss-ms-clear-check" id="ms-clear-vlm-key-wrap" hidden>
+                <input id="ms-clear-vlm-key" type="checkbox" />
+                <span>清除已保存 Key</span>
+              </label>
+              <span id="ms-vlm-test-msg" class="coss-ms-test-msg"></span>
+            </div>
+            <div id="ms-vlm-detected-models" class="coss-ms-model-chips" hidden></div>
+          </section>
+
+          <!-- OCR Engines Section -->
+          <section class="coss-ms-section">
+            <div class="coss-ms-section-head">
+              <div>
+                <h3>OCR 基础识别引擎 <span class="coss-ms-tag required">扫描图必选 · 默认 RapidOCR</span></h3>
+                <p>已就绪的引擎会自动出现在工作台下拉菜单中；未安装或未配置密钥的引擎会自动隐藏。</p>
+              </div>
+            </div>
+
+            <div id="ms-ocr-provider-list" class="coss-ms-provider-list"></div>
+
+            <details class="coss-ms-credentials">
+              <summary>配置扩展云端 OCR / 硅基流动密钥（可选）</summary>
+              <div class="coss-ms-grid coss-ms-cred-grid">
+                <label class="coss-ms-field">
+                  <span>SiliconFlow API Key <small id="ms-sf-key-status"></small></span>
+                  <input id="ms-sf-api-key" type="password" placeholder="用于启用 Qwen3-VL-30B-A3B 整页识别" autocomplete="new-password" />
+                </label>
+                <label class="coss-ms-field">
+                  <span>阿里云 OCR AppCode <small id="ms-aliyun-key-status"></small></span>
+                  <input id="ms-aliyun-appcode" type="password" placeholder="用于启用阿里云 OCR" autocomplete="new-password" />
+                </label>
+                <label class="coss-ms-field">
+                  <span>百度 OCR API Key <small id="ms-baidu-key-status"></small></span>
+                  <input id="ms-baidu-api-key" type="password" placeholder="BAIDU_OCR_API_KEY" autocomplete="new-password" />
+                </label>
+                <label class="coss-ms-field">
+                  <span>百度 OCR Secret Key</span>
+                  <input id="ms-baidu-secret-key" type="password" placeholder="BAIDU_OCR_SECRET_KEY" autocomplete="new-password" />
+                </label>
+              </div>
+              <div class="coss-ms-clear-row">
+                <label class="coss-ms-clear-check" id="ms-clear-sf-wrap" hidden><input id="ms-clear-sf" type="checkbox" /><span>清除硅基流动 Key</span></label>
+                <label class="coss-ms-clear-check" id="ms-clear-aliyun-wrap" hidden><input id="ms-clear-aliyun" type="checkbox" /><span>清除阿里云 AppCode</span></label>
+                <label class="coss-ms-clear-check" id="ms-clear-baidu-wrap" hidden><input id="ms-clear-baidu" type="checkbox" /><span>清除百度 OCR 密钥</span></label>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div class="coss-ms-footer">
+          <span id="ms-save-status" class="coss-ms-save-status"></span>
+          <div class="coss-ms-footer-actions">
+            <button id="model-settings-cancel" class="coss-btn coss-btn-outline coss-btn-sm" type="button">取消</button>
+            <button id="model-settings-save" class="coss-btn coss-btn-primary coss-btn-sm" type="button">保存并立即生效</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="auth-gate" class="auth-gate" hidden>
+      <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title">
+        <button id="auth-close-btn" class="auth-close-btn" type="button" aria-label="关闭">×</button>
+        <div class="auth-brand">
+          <strong id="auth-dialog-title" data-i18n="auth.title">登录工程图纸工作台</strong>
+          <p data-i18n="auth.subtitle">登录后即可安全管理你的图纸与识别记录</p>
+        </div>
+        <div class="auth-method" data-i18n="auth.method">微信扫码登录</div>
+        <div class="auth-qr-shell" aria-busy="true">
+          <div id="auth-qr-loading" class="auth-qr-loading is-loading" role="status" aria-live="polite">
+            <div class="auth-qr-loader-visual" aria-hidden="true">
+              <span id="auth-qr-spinner" class="auth-qr-spinner"></span>
+            </div>
+            <span id="auth-qr-placeholder" data-i18n="auth.loading">正在生成二维码...</span>
+          </div>
+        </div>
+        <span id="auth-status" class="auth-status" data-i18n="auth.scanHint">打开微信扫一扫完成登录</span>
+        <button id="auth-refresh" class="auth-refresh" type="button" data-i18n="auth.refresh">刷新二维码</button>
+      </div>
+    </div>
+    <script src="https://res.wx.qq.com/connect/zh_CN/htmledition/js/wxLogin.js"></script>
+    <script id="gdt-symbol-catalog" type="application/json">__GDT_SYMBOL_CATALOG__</script>
+    <script src="/static/i18n.js?v=20261210-sample-v1"></script>
+    <script src="/static/annotation-form-config.js?v=20260715-category-group-v1-gdt-font-v1"></script>
+    <script src="/static/app.js?v=20261210-sample-v1"></script>
+    <script type="module" src="/static/js/workbench-enhancements.js?v=20261209-model-cfg-v1"></script>
+    <script type="module" src="/static/js/phase2-3-tools.js"></script>
+    <script type="module" src="/static/js/coss-workbench.js?v=20261202-coss-v4"></script>
+    <script type="module" src="/static/workbench-3d.js?v=20261209-offline-3d-v1"></script>
+  </body>
+</html>

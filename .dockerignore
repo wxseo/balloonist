@@ -1,0 +1,67 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv
+venv/
+ENV/
+
+# Testing
+.pytest_cache
+.coverage
+htmlcov/
+tests/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Documentation
+*.md
+!requirements.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.example
+
+# Data (mount as volume)
+data/
+models/
+training/
+cloudfunctions/
+tmp/
+plans/
+specs/
+.agents/
+.claude/
+.workbuddy/
+
+# Benchmark datasets & predictions (keep image lean)
+benchmarks/
+
+# Root debug screenshots
+final-form-order.png
+form-order-check.png
+form-order.png
+modal-fixed-screenshot.png
+modal-merged-screenshot.png
+modal-screenshot.png
+reference.png
+
+# Docs
+docs/*
+!docs/templates/
+!docs/templates/*.xlsx
