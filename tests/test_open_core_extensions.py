@@ -74,6 +74,7 @@ def test_oss_release_exporter_excludes_saas_and_private_test_files(tmp_path):
     assert should_exclude(Path("static/marketing-home.html")) is True
     assert should_exclude(Path("cloudfunctions/user-center-api/index.js")) is True
     assert should_exclude(Path("final-form-order.png")) is True
+    assert should_exclude(Path("README.oss.md")) is True
     assert should_exclude(Path("app/ingest/dxf_reader.py")) is False
     assert should_exclude(Path("app/rules/iso2768.py")) is False
 
@@ -85,13 +86,17 @@ def test_oss_release_exporter_excludes_saas_and_private_test_files(tmp_path):
     (src / "app" / "main.py").write_text("# core", encoding="utf-8")
     (src / "saas_private" / "auth.py").write_text("# secret", encoding="utf-8")
     (src / "pyproject.toml").write_text('testpaths = ["tests", "saas_private/tests"]\n', encoding="utf-8")
+    (src / "README.md").write_text("# Private Monorepo README\n", encoding="utf-8")
+    (src / "README.oss.md").write_text("# Balloonist OSS README (wxseo/drawing-ocr)\n", encoding="utf-8")
     (src / "tmp" / "ocr2-feasibility" / "customer_QD-TS10_p1.png").write_bytes(b"secret")
     out = tmp_path / "out"
     stats = export_oss_release(src, out)
-    assert stats["copied"] == 2
+    assert stats["copied"] == 3
     assert (out / "app" / "main.py").is_file()
     assert not (out / "saas_private").exists()
     assert not (out / "tmp").exists()
+    assert not (out / "README.oss.md").exists()
+    assert (out / "README.md").read_text(encoding="utf-8") == "# Balloonist OSS README (wxseo/balloonist)\n"
     assert (out / "pyproject.toml").read_text(encoding="utf-8") == 'testpaths = ["tests"]\n'
 
     # Re-exporting into an existing git checkout preserves .git and removes stale files

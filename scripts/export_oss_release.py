@@ -72,6 +72,7 @@ EXCLUDED_FILES = {
     ".env.local",
     ".env.docker",
     ".DS_Store",
+    "README.oss.md",
     "final-form-order.png",
     "form-order-check.png",
     "form-order.png",
@@ -158,6 +159,11 @@ def export_oss_release(source_root: Path, output_root: Path) -> dict[str, int]:
             shutil.copy2(item, target)
             _sanitize_exported_file(rel, target)
             copied += 1
+    oss_readme = source_root / "README.oss.md"
+    if oss_readme.is_file():
+        target_readme = output_root / "README.md"
+        shutil.copy2(oss_readme, target_readme)
+        _sanitize_exported_file(Path("README.md"), target_readme)
     return {"copied": copied, "skipped": skipped}
 
 
