@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from math import isfinite
 import re
 import unicodedata
 from uuid import uuid4
@@ -212,6 +213,16 @@ def polygon_to_bbox(polygon: list[list[float]]) -> list[float]:
     return [min(xs), min(ys), max(xs), max(ys)]
 
 
+def _optional_confidence(value: object) -> float | None:
+    if not isinstance(value, (int, float, str)):
+        return None
+    try:
+        confidence = float(value)
+    except (ValueError, OverflowError):
+        return None
+    return confidence if isfinite(confidence) else None
+
+
 def characteristic_from_gdt(hit: GdtDimensionHit, *, index: int = 0) -> Characteristic:
     item_type = "note" if is_note_hit(hit) else "dimension"
     subtype = subtype_from_gdt(hit)
@@ -225,9 +236,6 @@ def characteristic_from_gdt(hit: GdtDimensionHit, *, index: int = 0) -> Characte
     polygon = hit.properties.get("polygon")
     if not isinstance(polygon, list) or len(polygon) != 4:
         polygon = bbox_to_polygon(hit.bbox)
-    confidence = hit.properties.get("confidence")
-    detector_confidence = hit.properties.get("detector_confidence")
-    ocr_confidence = hit.properties.get("ocr_confidence")
     model_version = hit.properties.get("model_version")
     if model_version:
         source = "manual" if hit.manual else "model"
@@ -246,9 +254,9 @@ def characteristic_from_gdt(hit: GdtDimensionHit, *, index: int = 0) -> Characte
         bbox=[float(value) for value in hit.bbox],
         polygon=polygon,
         orientation=float(hit.angle or 0.0),
-        detector_confidence=float(detector_confidence) if detector_confidence is not None else None,
-        ocr_confidence=float(ocr_confidence) if ocr_confidence is not None else None,
-        confidence=float(confidence) if confidence is not None else None,
+        detector_confidence=_optional_confidence(hit.properties.get("detector_confidence")),
+        ocr_confidence=_optional_confidence(hit.properties.get("ocr_confidence")),
+        confidence=_optional_confidence(hit.properties.get("confidence")),
         model_version=str(model_version) if model_version else None,
         source=source,
         review_status=status,

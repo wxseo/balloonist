@@ -26,8 +26,8 @@ def test_gdt_symbols_use_the_bundled_y145_font() -> None:
 def test_annotation_panel_script_cache_version_is_updated() -> None:
     html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
 
-    assert '/static/app.js?v=20261210-sample-v1' in html
-    assert '/static/styles.css?v=20260919-progressive-v3' in html
+    assert '/static/app.js?v=20261212-rotated-export-v1' in html
+    assert '/static/styles.css?v=20261212-export-error-v1' in html
 
 
 def test_canvas_toolbar_wraps_controls_without_wrapping_button_text() -> None:

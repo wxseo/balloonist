@@ -5783,7 +5783,16 @@ body.theme-light {
 
 .feedback-overlay .feedback-panel {
   position: relative;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto !important;
   margin: 0;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
+}
+
+.feedback-overlay .feedback-copy {
+  padding-right: 34px;
 }
 
 .feedback-close {
@@ -5791,33 +5800,8 @@ body.theme-light {
   top: 10px;
   right: 10px;
   z-index: 1;
-  display: none;
-}
-
-@media (min-width: 769px) {
-  .feedback-overlay .feedback-panel {
-    width: min(560px, calc(100vw - 40px));
-    max-height: calc(100vh - 40px);
-    overflow: auto;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
-  }
-
-  .feedback-overlay .feedback-copy {
-    padding-right: 34px;
-  }
-
-  .feedback-close {
-    display: grid;
-  }
-}
-
-@media (max-width: 768px) {
-  .feedback-overlay {
-    position: static;
-    display: block;
-    background: transparent;
-    backdrop-filter: none;
-  }
+  display: grid;
+  place-items: center;
 }
 
 .history-library-overlay {
@@ -6579,6 +6563,27 @@ body.theme-light {
 
 .theme-light .export-template-preview strong {
   color: #1d5fc7;
+}
+
+.export-template-error {
+  flex-shrink: 0;
+  margin: 0 26px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--coss-destructive-border);
+  border-radius: 9px;
+  background: var(--coss-destructive-bg);
+  color: var(--coss-destructive-fg);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.export-template-error p {
+  margin: 0;
+}
+
+.export-template-error button {
+  margin-top: 8px;
 }
 
 .export-template-footer {

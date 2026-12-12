@@ -1,3 +1,4 @@
+import pytest
 """Phase 2 tests: Layout white-masking + Protected Areas, oriented OBB detection, local ⌀ recovery, FCF 14-class GD&T, and VLM assistant."""
 
 import json
@@ -97,6 +98,39 @@ def test_local_left_perimeter_diameter_symbol_recovery(tmp_path):
     recovered = recover_local_diameter_symbols(boxes, {1: page_path}, distance_threshold=0.09)
     assert recovered[0].text == "⌀25.00"
     assert recovered[0].bbox[0] < 124.0
+
+
+@pytest.mark.parametrize("has_symbol", [False, True])
+def test_counted_tilted_dimension_recovers_only_a_visible_diameter_symbol(tmp_path, has_symbol):
+    from app.gdt_symbols import load_gdt_symbols
+
+    glyph = next(symbol.font_glyph for symbol in load_gdt_symbols() if symbol.key == "diameter_symbol")
+    font = ImageFont.load_default(size=42)
+    symbol_font = ImageFont.truetype(str(GDT_SYMBOL_FONT_PATH), 47)
+    image = Image.new("L", (460, 460), 255)
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 175), "4x", font=font, fill=0)
+    if has_symbol:
+        draw.text((130, 165), glyph, font=symbol_font, fill=0)
+    value = "6.60" if has_symbol else "8.60"
+    draw.text((177 if has_symbol else 130, 175), f"{value} -0.10", font=font, fill=0)
+    draw.line((63, 224, 388, 224), fill=0, width=3)
+
+    transform = cv2.getRotationMatrix2D((230, 230), 45, 1)
+    rotated = cv2.warpAffine(np.asarray(image), transform, image.size, borderValue=255)
+    corners = cv2.transform(
+        np.array([[[62.0, 161.0], [389.0, 161.0], [389.0, 227.0], [62.0, 227.0]]]),
+        transform,
+    )[0]
+    bbox = [*corners.min(axis=0), *corners.max(axis=0)]
+    page = tmp_path / "counted-tilted.png"
+    cv2.imwrite(str(page), rotated)
+    item = TextBox(page=1, text=f"4x  {value} -0.10", bbox=bbox)
+
+    recovered = recover_local_diameter_symbols([item], {1: page})
+
+    assert recovered[0].text == f"4x  {'⌀' if has_symbol else ''}{value} -0.10"
+    assert recovered[0].bbox == item.bbox
 
 
 def test_fcf_14_class_gdt_symbol_classifier_and_cell_pipeline(tmp_path):

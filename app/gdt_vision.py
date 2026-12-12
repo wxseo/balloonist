@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from app.gdt_symbols import load_gdt_symbols
 from app.models import TextBox
+from app.ocr import estimate_text_orientation
 
 
 VISUAL_GDT_TEXT_RE = re.compile(
@@ -585,17 +586,57 @@ def symbol_template_distance(first: np.ndarray, second: np.ndarray) -> float:
 NUMERIC_ONLY_DIM_RE = re.compile(r"^(?:\d{1,4}(?:\.\d{1,4})?)(?:\s*(?:±|\+/-|\+|-)\s*\d+(?:\.\d+)?(?:/-?\d+(?:\.\d+)?)?)?$")
 
 
+COUNTED_DIM_PREFIX_RE = re.compile(r"^(?P<count>\d{1,2})\s*[xX×]\s*")
+
+
+def has_counted_diameter_symbol(
+    gray: np.ndarray,
+    bbox: list[float],
+    prefix_glyphs: int,
+    distance_threshold: float,
+) -> bool:
+    angle, rect = estimate_text_orientation(gray, bbox) or (0.0, bbox)
+    x1, y1, x2, y2 = rect
+    width, height = round(x2 - x1), round(y2 - y1)
+    if width < 8 or height < 8:
+        return False
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    transform = cv2.getRotationMatrix2D((cx, cy), angle, 1)
+    transform[:, 2] += [width / 2 - cx, height / 2 - cy]
+    crop = cv2.warpAffine(gray, transform, (width, height), borderValue=255)
+    _, binary = cv2.threshold(crop, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
+    # The glyph immediately after the count and multiplication sign is the only candidate.
+    glyphs = sorted(
+        (
+            (x, y, glyph_width, glyph_height, index)
+            for index, (x, y, glyph_width, glyph_height, area) in enumerate(stats[1:], start=1)
+            if area >= 8 and glyph_height >= height * 0.25 and glyph_width <= height
+        ),
+    )
+    if len(glyphs) <= prefix_glyphs:
+        return False
+    x, y, glyph_width, glyph_height, index = glyphs[prefix_glyphs]
+    glyph = np.pad((labels[y:y + glyph_height, x:x + glyph_width] == index).astype(np.uint8), 3)
+    if count_symbol_holes(glyph) != 2:
+        return False
+    normalized = normalize_symbol_mask(glyph)
+    # Inside a callout the next component might be a digit such as 8, so require a close shape match.
+    return normalized is not None and symbol_template_distance(
+        normalized, visual_diameter_symbol_template()
+    ) <= min(0.035, distance_threshold)
+
+
 def recover_local_diameter_symbols(
     items: list[TextBox],
     page_images: dict[int, Path],
     *,
     distance_threshold: float = 0.065,
 ) -> list[TextBox]:
-    """Phase 2.2: Local left-perimeter '⌀' template matching for ALL numeric dimension boxes.
+    """Restore a visually verified diameter glyph next to a numeric dimension.
 
-    Per Spec 3.3, avoids full-page template matching by inspecting only the immediate
-    left perimeter (~0.9x text height) of detected numeric dimension boxes (~6% overhead).
-    If matched, expands the bbox leftward and prepends '⌀'.
+    Standalone sizes use a narrow probe left of the box. Counted sizes can contain
+    the omitted glyph inside the box, between the multiplication sign and the size.
     """
     images: dict[int, np.ndarray] = {}
     template = visual_diameter_symbol_template()
@@ -603,12 +644,9 @@ def recover_local_diameter_symbols(
 
     for item in items:
         text = (item.text or "").strip()
-        if (
-            len(item.bbox) != 4
-            or not text
-            or text[0] in {"⌀", "Ø", "Φ", "φ", "R", "r", "M", "C"}
-            or NUMERIC_ONLY_DIM_RE.fullmatch(text) is None
-        ):
+        count_prefix = COUNTED_DIM_PREFIX_RE.match(text)
+        dimension_text = text[count_prefix.end():] if count_prefix else text
+        if len(item.bbox) != 4 or NUMERIC_ONLY_DIM_RE.fullmatch(dimension_text) is None:
             output.append(item)
             continue
 
@@ -623,6 +661,14 @@ def recover_local_diameter_symbols(
                 continue
             images[item.page] = loaded
         gray = images[item.page]
+        if count_prefix:
+            if has_counted_diameter_symbol(
+                gray, item.bbox, len(count_prefix.group("count")) + 1, distance_threshold
+            ):
+                item = item.model_copy(update={"text": f"{text[:count_prefix.end()]}⌀{dimension_text}"})
+            output.append(item)
+            continue
+
         img_h, img_w = gray.shape[:2]
 
         x1, y1, x2, y2 = [float(v) for v in item.bbox]

@@ -885,6 +885,35 @@ def test_merges_stacked_limit_sizes_but_not_dimension_chain() -> None:
     assert {hit.text for hit in chain_hits} == {"175.00", "160.10"}
 
 
+@pytest.mark.parametrize("rotate", [False, True])
+def test_ignores_perpendicular_read_of_stacked_limit_leading_digits(rotate: bool) -> None:
+    boxes = [
+        ("6.15", [1871, 1657, 1979, 1708]),
+        ("6.00", [1874, 1706, 1980, 1756]),
+        ("66", [1876, 1659, 1912, 1752]),
+        ("66", [1815, 1659, 1851, 1752]),
+    ]
+
+    def make_box(text: str, bbox: list[int]) -> TextBox:
+        if rotate:
+            x1, y1, x2, y2 = bbox
+            bbox = [y1, 3000 - x2, y2, 3000 - x1]
+        return TextBox(page=1, text=text, confidence=0.98, bbox=bbox, block="body")
+
+    items = [make_box(text, bbox) for text, bbox in boxes]
+    candidates = extract_gdt_candidates(items)
+
+    assert [(hit.text, hit.upper, hit.lower) for hit in candidates if hit.category == "limit_dimension"] == [
+        ("6.15/6.00", "6.15", "6.00"),
+    ]
+    assert [(hit.text, hit.bbox) for hit in candidates if hit.status == "selected" and hit.category == "linear"] == [
+        ("66", items[3].bbox),
+    ]
+    assert [hit.bbox for hit in candidates if hit.category == "stacked_limit_fragment" and hit.status == "rejected"] == [
+        items[2].bbox,
+    ]
+
+
 def test_dedupe_drops_same_text_at_nearly_same_place() -> None:
     from app.extractors import dedupe_gdt_dimensions
     from app.models import GdtDimensionHit

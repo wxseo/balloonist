@@ -47,6 +47,56 @@ process.stdout.write(Buffer.from(bytes).toString("base64"));
         assert document.get_page_size(1) == (200, 150)
 
 
+def test_export_highlights_match_workbench_outline_for_angles_and_polygons() -> None:
+    script = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    helpers = []
+    for name in (
+        "getAnnotationProperty",
+        "annotationProperties",
+        "sourceBboxToDisplayRect",
+        "highlightRectForHit",
+        "bboxPolygon",
+        "hitPolygon",
+        "highlightOutlineForHit",
+        "drawHitOutline",
+        "drawExportHighlight",
+        "rotatePoint",
+        "pdfHighlightCommand",
+        "pdfNumber",
+    ):
+        start = script.index(f"function {name}(")
+        helpers.append(script[start : script.index("\n}\n", start) + 2])
+    runner = "\n".join(helpers) + """
+const assert = require("node:assert/strict");
+const bbox = [20, 30, 60, 40];
+const polygon = [[22, 35], [53, 21], [58, 31], [26, 46]];
+for (const [hit, expected] of [
+    [{ bbox }, [[20, 30], [60, 30], [60, 40], [20, 40]]],
+    [{ bbox, angle: 45 }, [[29.393, 17.322], [57.678, 45.607], [50.607, 52.678], [22.322, 24.393]]],
+    [{ bbox, angle: -90 }, [[35, 55], [35, 15], [45, 15], [45, 55]]],
+    [{ bbox, angle: 45, properties: { polygon } }, polygon],
+]) {
+    function canvasPath(draw) {
+        const path = [];
+        const record = (x, y) => path.push([Number(pdfNumber(x)), Number(pdfNumber(y))]);
+        draw({
+            save() {}, restore() {}, beginPath() {}, closePath() {}, fill() {}, stroke() {},
+            moveTo: record, lineTo: record,
+        });
+        return path;
+    }
+    assert.deepEqual(canvasPath(ctx => drawHitOutline(ctx, hit, 1, 1)), expected);
+    assert.deepEqual(canvasPath(ctx => drawExportHighlight(ctx, hit, 1)), expected);
+    const pdf = pdfHighlightCommand(highlightOutlineForHit(hit, 1, 1), 100, 1);
+    const points = Array.from(pdf.matchAll(/^([-\\d.]+) ([-\\d.]+) [ml]$/gm),
+        ([, x, y]) => [Number(x), Number(pdfNumber(100 - Number(y)))]);
+    assert.deepEqual(points, expected);
+    assert(pdf.includes("h B"));
+}
+"""
+    subprocess.run(["node", "-e", runner], check=True, capture_output=True, text=True)
+
+
 def test_export_bubble_size_uses_the_canvas_to_drawing_ratio() -> None:
     script = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
     start = script.index("function exportDrawingScale(sourceWidth)")

@@ -970,6 +970,20 @@ def _reading_frame(bbox: list[float], vertical: bool) -> tuple[float, float, flo
     return x1, x2, y1, y2
 
 
+def _is_stacked_limit_fragment(bbox: list[float], stack_bbox: list[float], vertical: bool) -> bool:
+    along0, along1, across0, across1 = _reading_frame(bbox, vertical)
+    stack_along0, stack_along1, stack_across0, stack_across1 = _reading_frame(stack_bbox, vertical)
+    # A perpendicular OCR pass can read the leading column of digits as one number.
+    across_span = across1 - across0
+    stack_span = stack_across1 - stack_across0
+    return (
+        across_span >= (along1 - along0) * 1.25
+        and 0.8 * stack_span <= across_span <= 1.1 * stack_span
+        and along0 + along1 <= stack_along0 + stack_along1
+        and _bbox_containment(bbox, stack_bbox) >= 0.9
+    )
+
+
 def _signed_deviation(match: re.Match[str]) -> tuple[str, Decimal] | None:
     value = normalize_numeric_value(match.group("value"))
     sign = match.group("sign")
@@ -1106,6 +1120,7 @@ def extract_geometric_stacked_tolerance_candidates(
             # A limit pair spans one tolerance band (≈ IT16 at most); dimension chains differ far more.
             if not low < high or (high - low) > max(Decimal("1"), high * Decimal("0.02")):
                 continue
+            stack_bbox = merge_bbox(first.bbox, second.bbox)
             candidates.append(
                 GdtCandidate(
                     page=first.page,
@@ -1117,11 +1132,21 @@ def extract_geometric_stacked_tolerance_candidates(
                     nominal=a,
                     upper=a,
                     lower=b,
-                    bbox=merge_bbox(first.bbox, second.bbox),
+                    bbox=stack_bbox,
                     source_text=f"{first.text} {second.text}",
                 )
             )
             consumed.update((id(first), id(second)))
+            leading_digits = {a[0] + b[0], b[0] + a[0]}
+            for fragment in items:
+                if fragment.page != first.page or not available(fragment):
+                    continue
+                text = normalize_ocr_text(fragment.text)
+                if text in leading_digits and _is_stacked_limit_fragment(fragment.bbox, stack_bbox, vertical):
+                    candidates.append(
+                        rejected_candidate(fragment, text, "stacked_limit_fragment", ["跨行误读堆叠极限尺寸的首位数字"])
+                    )
+                    consumed.add(id(fragment))
             break
     return candidates, consumed
 

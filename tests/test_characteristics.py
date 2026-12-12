@@ -1,3 +1,5 @@
+import pytest
+
 from app.characteristics import (
     characteristics_from_gdt,
     fused_confidence,
@@ -68,6 +70,31 @@ def test_characteristic_and_legacy_hit_round_trip_preserves_model_metadata() -> 
     assert restored.id == item.id
     assert restored.subtype == "fit"
     assert restored.polygon == item.polygon
+
+
+@pytest.mark.parametrize(
+    ("score", "expected"),
+    [("", None), ("  ", None), (None, None), ("unknown", None), ("NaN", None), (0, 0.0), ("0.81234567", 0.81234567)],
+)
+def test_legacy_hit_preserves_only_numeric_confidence_scores(score, expected) -> None:
+    hit = GdtDimensionHit(
+        bubble_number=29,
+        page=1,
+        text="3 X12.5",
+        category="linear",
+        source_text="3 X12.5",
+        properties={
+            "detector_confidence": score,
+            "ocr_confidence": score,
+            "confidence": score,
+            "review_status": "confirmed",
+        },
+    )
+
+    item = characteristics_from_gdt([hit])[0]
+
+    assert (item.detector_confidence, item.ocr_confidence, item.confidence) == (expected, expected, expected)
+    assert item.review_status == "confirmed"
 
 
 def test_old_manual_hit_becomes_confirmed_characteristic() -> None:

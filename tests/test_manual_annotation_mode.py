@@ -47,4 +47,4 @@ def test_edit_modal_labels_generated_annotation_text_in_both_languages() -> None
     assert '<label data-i18n="modal.dimensionText">显示标注文本（自动生成）</label>' in html
     assert '"modal.dimensionText": "显示标注文本（自动生成）"' in translations
     assert '"modal.dimensionText": "Displayed Annotation Text (Auto-generated)"' in translations
-    assert '/static/i18n.js?v=20261210-sample-v1' in html
+    assert '/static/i18n.js?v=20261212-export-error-v1' in html

@@ -183,6 +183,9 @@ const exportTemplateCancel = document.querySelector("#export-template-cancel");
 const exportTemplateConfirm = document.querySelector("#export-template-confirm");
 const exportTemplateForm = document.querySelector("#export-template-form");
 const exportTemplatePreview = document.querySelector("#export-template-preview");
+const exportTemplateError = document.querySelector("#export-template-error");
+const exportTemplateErrorMessage = document.querySelector("#export-template-error-message");
+const exportTemplateReview = document.querySelector("#export-template-review");
 const pdfPageModal = document.querySelector("#pdf-page-modal");
 const pdfPageClose = document.querySelector("#pdf-page-close");
 const pdfPageCancel = document.querySelector("#pdf-page-cancel");
@@ -1203,7 +1206,7 @@ newDrawingButton?.addEventListener("click", requestDrawingUpload);
 feedbackOpenButton?.addEventListener("click", openFeedbackPanel);
 feedbackCloseButton?.addEventListener("click", closeFeedbackPanel);
 feedbackOverlay?.addEventListener("click", (event) => {
-  if (event.target === feedbackOverlay && !isCompactFeedbackLayout()) {
+  if (event.target === feedbackOverlay) {
     closeFeedbackPanel();
   }
 });
@@ -2724,15 +2727,10 @@ function showFeedbackForCurrentJob() {
   setFeedbackStatus("", "");
 }
 
-function isCompactFeedbackLayout() {
-  return window.matchMedia("(max-width: 768px)").matches;
-}
-
 function syncFeedbackPanelVisibility() {
   const hasFeedbackContext = Boolean(currentJobId);
-  const embedded = isCompactFeedbackLayout();
-  setHidden(feedbackOpenButton, !hasFeedbackContext || embedded);
-  setHidden(feedbackOverlay, !hasFeedbackContext || (!embedded && !feedbackPanelOpen));
+  setHidden(feedbackOpenButton, !hasFeedbackContext);
+  setHidden(feedbackOverlay, !hasFeedbackContext || !feedbackPanelOpen);
   feedbackOpenButton?.setAttribute("aria-expanded", String(!feedbackOverlay?.hidden));
 }
 
@@ -2747,15 +2745,10 @@ function openFeedbackPanel() {
 }
 
 function closeFeedbackPanel() {
-  if (isCompactFeedbackLayout()) {
-    return;
-  }
   feedbackPanelOpen = false;
   syncFeedbackPanelVisibility();
-  feedbackOpenButton?.focus();
+  document.getElementById("coss-tools-toggle")?.focus({ preventScroll: true });
 }
-
-window.addEventListener("resize", syncFeedbackPanelVisibility);
 
 async function submitFeedback(event) {
   event.preventDefault();
@@ -3308,8 +3301,24 @@ function renderExportTemplatePreview() {
   }
 }
 
+function showExportTemplateError(message = "", bubbleNumber = null) {
+  setHidden(exportTemplateError, !message);
+  exportTemplateErrorMessage.textContent = message;
+
+  const canReview = bubbleNumber != null &&
+    currentGdtDimensions.some((hit) => String(hit.bubble_number) === String(bubbleNumber));
+  exportTemplateReview.hidden = !canReview;
+  exportTemplateReview.dataset.bubbleNumber = canReview ? String(bubbleNumber) : "";
+  exportTemplateReview.textContent = canReview ? t("exportTemplate.reviewBubble", { number: bubbleNumber }) : "";
+
+  if (message && !exportTemplateModal.hidden) {
+    exportTemplateErrorMessage.focus();
+  }
+}
+
 function openExportTemplateModal() {
   if (!exportTemplateModal || !currentJobId) return;
+  showExportTemplateError();
   renderExportTemplatePreview();
   exportTemplateModal.hidden = false;
   window.requestAnimationFrame(() => exportTemplateConfirm?.focus());
@@ -3322,42 +3331,42 @@ function closeExportTemplateModal() {
 }
 
 async function confirmExportTemplate() {
-  if (!currentJobId || !exportTemplateConfirm) return;
+  if (!currentJobId || !exportTemplateConfirm || exportTemplateConfirm.disabled) return;
+  const jobId = currentJobId;
   const checked = exportTemplateForm?.querySelector('input[name="export_template"]:checked');
   const templateKey = checked?.value || "size_report";
   const embedCrops = Boolean(document.getElementById("export-embed-crops")?.checked);
   const expandQuantity = Boolean(document.getElementById("export-expand-quantity")?.checked);
-  if (!(await flushAnnotationStateBeforeExport())) {
-    return;
-  }
-  const originalLabel = exportTemplateConfirm.textContent;
   exportTemplateConfirm.disabled = true;
   exportTemplateConfirm.textContent = t("exportTemplate.exporting");
+  showExportTemplateError();
   try {
+    const saved = await flushAnnotationStateBeforeExport();
+    if (jobId !== currentJobId || exportTemplateModal.hidden) return;
+    if (!saved) {
+      showExportTemplateError(t("canvas.exportSaveFailed"));
+      return;
+    }
     const query = new URLSearchParams({ template: templateKey });
     if (embedCrops) query.set("embed_crops", "true");
     if (expandQuantity) query.set("expand_quantity", "true");
     const response = await fetch(
-      `/api/jobs/${currentJobId}/excel?${query.toString()}`,
+      `/api/jobs/${jobId}/excel?${query.toString()}`,
       { method: "GET", credentials: "include" },
     );
-    if (response.status === 409) {
+    if (!response.ok) {
       const payload = await response.json().catch(() => ({}));
-      const detail = payload?.detail || {};
-      const msg = detail?.message || "仍有标红项未人工复核，请确认后再导出。";
-      closeExportTemplateModal();
-      currentStatusKey = null;
-      statusText.textContent = msg;
-      const firstRed = Array.isArray(detail?.unresolved_red) ? detail.unresolved_red[0] : null;
-      if (firstRed?.bubble_number != null) {
-        openEditModalForBubble(firstRed.bubble_number);
-      }
+      if (jobId !== currentJobId || exportTemplateModal.hidden) return;
+      const detail = payload?.detail;
+      const blockers = response.status === 409 && detail?.code === "unresolved_red_quality_gate"
+        ? detail.unresolved_red
+        : null;
+      const firstRed = Array.isArray(blockers) ? blockers[0] : null;
+      showExportTemplateError(apiErrorMessage(payload, t("exportTemplate.failed")), firstRed?.bubble_number);
       return;
     }
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
     const blob = await response.blob();
+    if (jobId !== currentJobId || exportTemplateModal.hidden) return;
     const downloadName = buildExportTemplateFilename(templateKey);
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -3370,16 +3379,23 @@ async function confirmExportTemplate() {
     closeExportTemplateModal();
   } catch (err) {
     console.error("export template failed", err);
-    window.alert(t("exportTemplate.failed"));
+    if (jobId === currentJobId && !exportTemplateModal.hidden) {
+      showExportTemplateError(t("exportTemplate.failed"));
+    }
   } finally {
     exportTemplateConfirm.disabled = false;
-    exportTemplateConfirm.textContent = originalLabel;
+    exportTemplateConfirm.textContent = t("exportTemplate.confirm");
   }
 }
 
 exportTemplateClose?.addEventListener("click", closeExportTemplateModal);
 exportTemplateCancel?.addEventListener("click", closeExportTemplateModal);
 exportTemplateConfirm?.addEventListener("click", confirmExportTemplate);
+exportTemplateReview?.addEventListener("click", () => {
+  if (openEditModalForBubble(exportTemplateReview.dataset.bubbleNumber)) {
+    closeExportTemplateModal();
+  }
+});
 exportTemplateForm?.addEventListener("change", renderExportTemplatePreview);
 exportTemplateModal?.addEventListener("click", (event) => {
   if (event.target === exportTemplateModal) {
@@ -4287,13 +4303,11 @@ function drawHighlightCanvas(canvas, hits, scaleX, scaleY) {
   }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (const hit of hits) {
-    const highlightRect = highlightRectForHit(hit, scaleX, scaleY);
-    const angle = hit.angle || 0;
     ctx.save();
     ctx.fillStyle = "rgba(67, 224, 137, 0.14)";
     ctx.strokeStyle = "#00a86d";
     ctx.lineWidth = 2;
-    drawHitOutline(ctx, hit, highlightRect, angle, scaleX, scaleY, true);
+    drawHitOutline(ctx, hit, scaleX, scaleY);
     ctx.restore();
   }
   if (activeAnnotationResizeNumber === null) {
@@ -4310,7 +4324,7 @@ function drawHighlightCanvas(canvas, hits, scaleX, scaleY) {
   ctx.strokeStyle = "#0066cc";
   ctx.lineWidth = 2;
   ctx.setLineDash([5, 3]);
-  drawHitOutline(ctx, activeHit, activeRect, activeAngle, scaleX, scaleY, true);
+  drawHitOutline(ctx, activeHit, scaleX, scaleY);
   ctx.restore();
   drawResizedHandles(ctx, activeRect, activeAngle, 10);
 }
@@ -4366,40 +4380,27 @@ function hitPolygon(hit) {
     : [];
 }
 
-function drawHitOutline(ctx, hit, rect, angle, scaleX, scaleY, fill = false) {
+function highlightOutlineForHit(hit, scaleX, scaleY) {
   const polygon = hitPolygon(hit);
-  if (!polygon.length) {
-    drawRotatedRect(ctx, rect, angle, fill);
-    return;
+  if (polygon.length) {
+    return polygon.map(([x, y]) => ({ x: Number(x) * scaleX, y: Number(y) * scaleY }));
   }
-  ctx.beginPath();
-  polygon.forEach((point, index) => {
-    const x = Number(point[0]) * scaleX;
-    const y = Number(point[1]) * scaleY;
-    if (index === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.closePath();
-  if (fill) ctx.fill();
-  ctx.stroke();
+  const { x, y, width, height } = highlightRectForHit(hit, scaleX, scaleY);
+  const cx = x + width / 2;
+  const cy = y + height / 2;
+  const angle = hit.angle || 0;
+  return bboxPolygon([x, y, x + width, y + height])
+    .map(([cornerX, cornerY]) => rotatePoint({ x: cornerX, y: cornerY }, cx, cy, angle));
 }
 
-function drawRotatedRect(ctx, rect, angle, fill = false) {
-  if (angle === 0) {
-    if (fill) {
-      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-    }
-    ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
-    return;
-  }
-  const cx = rect.x + rect.width / 2;
-  const cy = rect.y + rect.height / 2;
-  ctx.translate(cx, cy);
-  ctx.rotate((angle * Math.PI) / 180);
-  if (fill) {
-    ctx.fillRect(-rect.width / 2, -rect.height / 2, rect.width, rect.height);
-  }
-  ctx.strokeRect(-rect.width / 2, -rect.height / 2, rect.width, rect.height);
+function drawHitOutline(ctx, hit, scaleX, scaleY) {
+  const [first, ...rest] = highlightOutlineForHit(hit, scaleX, scaleY);
+  ctx.beginPath();
+  ctx.moveTo(first.x, first.y);
+  for (const point of rest) ctx.lineTo(point.x, point.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
 }
 
 function findHitAtPoint(x, y, hits, scaleX, scaleY) {
@@ -5052,9 +5053,8 @@ function drawExportAnnotations(ctx, artifact, width, height) {
 
   for (const hit of hits) {
     const target = sourceBboxToDisplayRect(hit.bbox, 1, 1, targetInflate);
-    const highlight = highlightRectForHit(hit, 1, 1);
     if (toggleBorders.checked) {
-      drawExportHighlight(ctx, highlight, exportScale);
+      drawExportHighlight(ctx, hit, exportScale);
     }
 
     if (!toggleBubbles.checked) {
@@ -5106,13 +5106,12 @@ function exportStoredBubbleCenter(bubbleNumber, width, height) {
   return null;
 }
 
-function drawExportHighlight(ctx, rect, exportScale) {
+function drawExportHighlight(ctx, hit, exportScale) {
   ctx.save();
   ctx.strokeStyle = "rgba(21, 181, 99, 0.95)";
   ctx.fillStyle = "rgba(67, 224, 137, 0.16)";
   ctx.lineWidth = 1.5 * exportScale;
-  ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-  ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
+  drawHitOutline(ctx, hit, 1, 1);
   ctx.restore();
 }
 
@@ -5237,9 +5236,8 @@ function buildPdfAnnotationOverlay(artifact, width, height) {
 
   for (const hit of hits) {
     const target = sourceBboxToDisplayRect(hit.bbox, 1, 1, targetInflate);
-    const highlight = highlightRectForHit(hit, 1, 1);
     if (toggleBorders.checked) {
-      commands.push(pdfHighlightCommand(highlight, height, exportScale));
+      commands.push(pdfHighlightCommand(highlightOutlineForHit(hit, 1, 1), height, exportScale));
     }
 
     if (!toggleBubbles.checked) {
@@ -5316,17 +5314,15 @@ function buildEditableBubblePdf(pages) {
   return bytes;
 }
 
-function pdfHighlightCommand(rect, pageHeight, exportScale) {
-  const x = rect.x;
-  const y = pageHeight - rect.y - rect.height;
+function pdfHighlightCommand(outline, pageHeight, exportScale) {
   return [
     "q",
     "0.263 0.878 0.537 rg",
     "/GS1 gs",
-    `${pdfNumber(x)} ${pdfNumber(y)} ${pdfNumber(rect.width)} ${pdfNumber(rect.height)} re f`,
     "0.082 0.710 0.388 RG",
     `${pdfNumber(1.5 * exportScale)} w`,
-    `${pdfNumber(x)} ${pdfNumber(y)} ${pdfNumber(rect.width)} ${pdfNumber(rect.height)} re S`,
+    ...outline.map(({ x, y }, index) => `${pdfNumber(x)} ${pdfNumber(pageHeight - y)} ${index === 0 ? "m" : "l"}`),
+    "h B",
     "Q",
   ].join("\n");
 }
@@ -6757,10 +6753,9 @@ function selectBubbleFromRow(bubbleNumber) {
 
 function openEditModalForBubble(bubbleNumber) {
   const index = currentGdtDimensions.findIndex((item) => String(item.bubble_number) === String(bubbleNumber));
-  if (index === -1) {
-    return;
-  }
+  if (index === -1) return false;
   openEditModal(index, currentGdtDimensions[index]);
+  return true;
 }
 window.openEditModalForBubble = openEditModalForBubble;
 
@@ -8018,7 +8013,7 @@ window.addEventListener("keydown", (event) => {
     closeHistoryLibrary();
     return;
   }
-  if (event.key === "Escape" && feedbackOverlay && !feedbackOverlay.hidden && !isCompactFeedbackLayout()) {
+  if (event.key === "Escape" && feedbackOverlay && !feedbackOverlay.hidden) {
     event.preventDefault();
     closeFeedbackPanel();
     return;
@@ -8790,8 +8785,8 @@ function applyAnnotationEditForm(hit, text) {
     "ocr_lines",
     "note_group_index",
   ]) {
-    const value = getAnnotationProperty(hit, key, undefined);
-    if (value !== undefined && value !== null) {
+    const value = getAnnotationProperty(hit, key, null);
+    if (value !== null && value !== "") {
       properties[key] = value;
     }
   }

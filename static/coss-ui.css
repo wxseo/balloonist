@@ -3951,24 +3951,8 @@ body.theme-light .history-library-item:hover {
   }
 }
 
-.modal-overlay[hidden],
-.feedback-overlay[hidden] {
+.modal-overlay[hidden] {
   display: none !important;
-}
-
-@media (max-width: 768px) {
-  .feedback-overlay:not([hidden]) {
-    position: fixed !important;
-    inset: 0 !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-
-  .feedback-close {
-    display: grid !important;
-  }
 }
 
 @media (max-width: 640px) {
