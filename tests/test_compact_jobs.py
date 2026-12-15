@@ -65,3 +65,20 @@ def test_abort_on_space_sidecar_or_interruption(source, monkeypatch):
         tool.compact(source, True)
     assert source.read_bytes() == original
     assert not list(source.parent.glob("*.compact*"))
+
+
+def test_store_releases_database_after_transaction(tmp_path, monkeypatch):
+    connections = []
+    connect = store.connect
+
+    def track(path):
+        db = connect(path)
+        connections.append(db)
+        return db
+
+    monkeypatch.setattr(store, "connect", track)
+    store.init_job_store(tmp_path / "jobs.sqlite3")
+    assert connections
+    for db in connections:
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            db.execute("SELECT 1")

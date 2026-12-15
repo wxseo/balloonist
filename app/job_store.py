@@ -1,3 +1,4 @@
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, replace
 import json
 from pathlib import Path
@@ -41,7 +42,7 @@ class BatchRecord:
 
 def init_job_store(db_path: Path = JOB_DB_PATH) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS jobs (
@@ -190,7 +191,7 @@ def save_job(record: JobRecord, db_path: Path = JOB_DB_PATH) -> None:
     result_json = record.result.model_dump_json() if record.result is not None else None
     annotation_state_json = json.dumps(record.annotation_state or {}, ensure_ascii=False)
     options_json = record.options.model_dump_json() if record.options is not None else None
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         connection.execute(
             """
             INSERT INTO jobs (
@@ -260,7 +261,7 @@ def save_annotation_revision(
     if before == after:
         return None
     timestamp = time() if created_at is None else created_at
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         if record is not None:
             # Guard against a stale writer across API processes. Roll back state and history together.
             changed = connection.execute(
@@ -306,7 +307,7 @@ def list_annotation_revisions(
 ) -> list[dict[str, Any]]:
     if not db_path.exists():
         return []
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         rows = connection.execute(
             """
             SELECT revision_id, job_id, user_id, before_json, after_json, created_at
@@ -338,7 +339,7 @@ def load_jobs(db_path: Path = JOB_DB_PATH, *, recover_interrupted: bool = True) 
 
 def recover_interrupted_jobs(db_path: Path = JOB_DB_PATH) -> None:
     if db_path.exists():
-        with connect(db_path) as connection:
+        with _transaction(db_path) as connection:
             connection.execute(
                 """UPDATE jobs SET status='failed', message=?, progress=100, updated_at=?
                    WHERE status IN ('queued','running')""",
@@ -362,7 +363,7 @@ def _read_jobs(db_path: Path, job_id: str | None = None, *, metadata=False, user
     elif user_id is not None:
         sql += " WHERE user_id = ?"
         args = (user_id,)
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         rows = connection.execute(sql, args).fetchall()
     for row in rows:
         result = None
@@ -452,7 +453,7 @@ def summary_from_row(row: sqlite3.Row, db_path: Path = JOB_DB_PATH) -> JobSummar
 def clear_anonymous_jobs(db_path: Path = JOB_DB_PATH) -> int:
     if not db_path.exists():
         return 0
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         rows = connection.execute(
             """
             SELECT job_id, upload_path
@@ -497,7 +498,7 @@ def clear_anonymous_jobs(db_path: Path = JOB_DB_PATH) -> int:
 def delete_job_record(job_id: str, upload_path: str | None = None, db_path: Path = JOB_DB_PATH) -> bool:
     deleted = False
     if db_path.exists():
-        with connect(db_path) as connection:
+        with _transaction(db_path) as connection:
             feedback_rows = connection.execute(
                 "SELECT feedback_id FROM feedback WHERE job_id = ?",
                 (job_id,),
@@ -611,7 +612,7 @@ def save_feedback(
     db_path: Path = JOB_DB_PATH,
 ) -> FeedbackRecord:
     created = time() if created_at is None else created_at
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         cursor = connection.execute(
             """
             INSERT INTO feedback (
@@ -644,7 +645,7 @@ def save_feedback_attachment(
     db_path: Path = JOB_DB_PATH,
 ) -> FeedbackAttachment:
     created = time() if created_at is None else created_at
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         cursor = connection.execute(
             """
             INSERT INTO feedback_attachments (feedback_id, name, content_type, size, created_at)
@@ -664,7 +665,7 @@ def save_feedback_attachment(
 def get_feedback(feedback_id: int, db_path: Path = JOB_DB_PATH) -> FeedbackRecord | None:
     if not db_path.exists():
         return None
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         row = connection.execute(
             """
             SELECT feedback_id, job_id, user_id, rating, message, contact, created_at,
@@ -686,7 +687,7 @@ def get_feedback(feedback_id: int, db_path: Path = JOB_DB_PATH) -> FeedbackRecor
 def list_feedback(db_path: Path = JOB_DB_PATH) -> list[FeedbackRecord]:
     if not db_path.exists():
         return []
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         rows = connection.execute(
             """
             SELECT feedback_id, job_id, user_id, rating, message, contact, created_at,
@@ -786,7 +787,7 @@ def save_feedback_message(
     db_path: Path = JOB_DB_PATH,
 ) -> FeedbackMessageRecord:
     created = time() if created_at is None else created_at
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         cursor = connection.execute(
             """
             INSERT INTO feedback_messages (
@@ -851,14 +852,14 @@ def update_feedback_thread(
         assignments.append("updated_at = ?")
         values.append(time())
         values.append(feedback_id)
-        with connect(db_path) as connection:
+        with _transaction(db_path) as connection:
             connection.execute(f"UPDATE feedback SET {', '.join(assignments)} WHERE feedback_id = ?", values)
     return get_feedback(feedback_id, db_path)
 
 
 def mark_feedback_read(feedback_id: int, reader_role: str, db_path: Path = JOB_DB_PATH) -> None:
     column = "user_unread" if reader_role == "user" else "admin_unread"
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         connection.execute(f"UPDATE feedback SET {column} = 0 WHERE feedback_id = ?", (feedback_id,))
 
 
@@ -877,7 +878,7 @@ def create_notification_delivery(
     db_path: Path = JOB_DB_PATH,
 ) -> int:
     created = time() if created_at is None else created_at
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         cursor = connection.execute(
             """
             INSERT INTO notification_deliveries (
@@ -913,7 +914,7 @@ def update_notification_delivery(
         assignments.append("payload_json = ?")
         values.append(json.dumps(payload, ensure_ascii=False))
     values.append(delivery_id)
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         connection.execute(
             f"UPDATE notification_deliveries SET {', '.join(assignments)} WHERE delivery_id = ?",
             values,
@@ -924,7 +925,7 @@ def list_notification_deliveries(
     feedback_id: int,
     db_path: Path = JOB_DB_PATH,
 ) -> list[NotificationDeliveryRecord]:
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         rows = connection.execute(
             """
             SELECT delivery_id, feedback_id, message_id, recipient_user_id, channel, status,
@@ -942,7 +943,7 @@ def get_notification_delivery(
     delivery_id: int,
     db_path: Path = JOB_DB_PATH,
 ) -> NotificationDeliveryRecord | None:
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         row = connection.execute(
             """
             SELECT delivery_id, feedback_id, message_id, recipient_user_id, channel, status,
@@ -1006,7 +1007,7 @@ def record_admin_audit(
     db_path: Path = JOB_DB_PATH,
 ) -> int:
     created = time() if created_at is None else created_at
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         cursor = connection.execute(
             """
             INSERT INTO admin_audit_logs (
@@ -1032,7 +1033,7 @@ def record_admin_audit(
 def list_admin_audit(db_path: Path = JOB_DB_PATH, limit: int = 100) -> list[dict[str, Any]]:
     if not db_path.exists():
         return []
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         rows = connection.execute(
             """
             SELECT audit_id, actor_user_id, action, target_type, target_id,
@@ -1065,9 +1066,16 @@ def connect(db_path: Path = JOB_DB_PATH) -> sqlite3.Connection:
     return connection
 
 
+@contextmanager
+def _transaction(db_path: Path):
+    # SQLite's context manager commits or rolls back but leaves the file open.
+    with closing(connect(db_path)) as connection, connection:
+        yield connection
+
+
 def save_batch(record: BatchRecord, db_path: Path = JOB_DB_PATH) -> None:
     init_job_store(db_path)
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         connection.execute(
             """
             INSERT INTO batches (batch_id, user_id, name, job_ids_json, created_at, updated_at)
@@ -1093,7 +1101,7 @@ def load_batch(batch_id: str, db_path: Path = JOB_DB_PATH) -> BatchRecord | None
     if not db_path.exists():
         return None
     init_job_store(db_path)
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         row = connection.execute(
             "SELECT batch_id, user_id, name, job_ids_json, created_at, updated_at FROM batches WHERE batch_id = ?",
             (batch_id,),
@@ -1123,7 +1131,7 @@ def load_batches(
     if not db_path.exists():
         return []
     init_job_store(db_path)
-    with connect(db_path) as connection:
+    with _transaction(db_path) as connection:
         if user_id is not None:
             rows = connection.execute(
                 """
