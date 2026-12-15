@@ -31,6 +31,11 @@ def test_oss_root_serves_workbench_without_wechat_or_analytics(monkeypatch):
     assert 'id="click-balloon-toggle"' in resp.text
     assert 'id="toggle-translucent-bubbles"' in resp.text
     assert 'id="edit-crop-review-card"' in resp.text
+    assert 'href="https://github.com/wxseo/balloonist" target="_blank"' in resp.text
+    assert 'id="idle-guide-panel" class="idle-guide-panel">' in resp.text
+    assert 'id="idle-guide-button"' not in resp.text
+    assert 'class="coss-idle-preview-card"' not in resp.text
+    assert "/static/workbench-3d.js" not in resp.text
 
 
 def test_oss_disables_wechat_qr_routes(monkeypatch):

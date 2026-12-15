@@ -131,6 +131,7 @@ def test_job_persists_partial_result_and_keeps_it_when_later_tile_fails(monkeypa
                        created_at=1, updated_at=1, user_id='test-user')
     monkeypatch.setattr(main, 'jobs', {record.job_id:record})
     monkeypatch.setattr(main, 'save_job', lambda record: save_job(record, database))
+    monkeypatch.setattr(main, 'load_job', lambda key: load_job(key, database))
     monkeypatch.setattr(main, 'sync_vnext_job', lambda *args: None)
     monkeypatch.setattr(main, 'archive_job_artifacts', lambda *args: pytest.fail('must not archive partial result'))
     main.run_job(record.job_id, drawing, 'drawing.png', qwen_options(), [3])

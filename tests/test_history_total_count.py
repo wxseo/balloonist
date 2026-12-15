@@ -12,9 +12,11 @@ def test_history_entry_uses_api_total_instead_of_page_length() -> None:
     assert 't("idle.historyCount", { count: jobs.length })' not in script
 
 
-def test_job_list_response_exposes_total() -> None:
-    models = (ROOT / "app" / "models.py").read_text(encoding="utf-8")
-    main = (ROOT / "app" / "main.py").read_text(encoding="utf-8")
+def test_job_list_response_exposes_total(monkeypatch) -> None:
+    from app import main
+    from app.auth import CurrentUser
 
-    assert "total: int = 0" in models
-    assert "total=len(all_records)" in main
+    monkeypatch.setattr(main, "recent_jobs", lambda user, limit, offset: ([], 25))
+    response = main.list_recent_jobs(CurrentUser(user_id="u"), limit=1, offset=25)
+    assert response.jobs == []
+    assert response.total == 25

@@ -90,8 +90,10 @@ def test_v2_patch_persists_v2_and_legacy_views(monkeypatch, tmp_path) -> None:
     job_id = "v2patch123"
     record = install_record(job_id, user, tmp_path)
     revisions = []
-    monkeypatch.setattr(main, "save_job", lambda _record: None)
-    monkeypatch.setattr(main, "save_annotation_revision", lambda *args: revisions.append(args))
+    def save_revision(job_id, user_id, before, after, record):
+        revisions.append((job_id, user_id, before, after))
+        record.annotation_state = after
+    monkeypatch.setattr(main, "save_annotation_revision", save_revision)
     monkeypatch.setattr(main, "append_training_feedback", lambda *args: None)
     item_id = main.v2_items_for_record(record)[0].id
     try:

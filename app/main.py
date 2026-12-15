@@ -59,7 +59,7 @@ from app.rules.custom_dictionary import (
 from app.characteristics import characteristics_from_gdt, gdt_from_characteristics
 from app.error_advice import user_facing_error
 from app.extractors import supplement_engineering_note_hits
-from app.job_store import BatchRecord, JobRecord, cleanup_old_files, clear_anonymous_jobs, delete_job_record, get_feedback, init_job_store, job_summary, list_annotation_revisions, list_feedback, list_feedback_for_user, load_batch, load_batches, load_job, load_jobs, mark_feedback_read, save_annotation_revision, save_batch, save_feedback, save_feedback_attachment, save_feedback_message, save_job, update_feedback_thread
+from app.job_store import StaleAnnotationError, BatchRecord, JobRecord, cleanup_old_files, clear_anonymous_jobs, delete_job_record, get_feedback, init_job_store, job_summary, list_annotation_revisions, list_feedback, list_feedback_for_user, load_batch, load_batches, load_job, job_metadata, recent_jobs, recover_interrupted_jobs, mark_feedback_read, save_annotation_revision, save_batch, save_feedback, save_feedback_attachment, save_feedback_message, save_job, update_feedback_thread
 from app.excel import write_excel
 from app.gdt_symbols import gdt_symbol_catalog
 from app.template_export import (
@@ -132,15 +132,19 @@ init_model_settings()
 init_job_store()
 init_vnext_store()
 init_auth_store()
-clear_anonymous_jobs()
-cleanup_old_files(JOB_RETENTION_SECONDS, CACHE_RETENTION_SECONDS)
+if os.getenv("SKIP_STARTUP_CLEANUP") != "1":
+    clear_anonymous_jobs()
+    cleanup_old_files(JOB_RETENTION_SECONDS, CACHE_RETENTION_SECONDS)
 
 app = FastAPI(title="Drawing OCR MVP", version="0.1.0")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 executor = ThreadPoolExecutor(max_workers=1)
-jobs: dict[str, JobRecord] = load_jobs(recover_interrupted=JOB_EXECUTION_BACKEND == "local")
+if JOB_EXECUTION_BACKEND == "local":
+    recover_interrupted_jobs()
+# Only in-flight local work belongs in memory. Celery workers publish through SQLite.
+jobs: dict[str, JobRecord] = {}
 
 
 def _check_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
@@ -215,19 +219,33 @@ def is_sample_drawing_upload(upload_path: Path) -> bool:
     return SAMPLE_DRAWING_PATH.exists() and file_sha256(upload_path) == file_sha256(SAMPLE_DRAWING_PATH)
 
 
+def lookup_job(job_id: str) -> JobRecord | None:
+    return jobs.get(job_id) or load_job(job_id)
+
+
+def feedback_summaries(records):
+    summaries = {}
+    for job_id in {item.job_id for item in records}:
+        if job_id and (record := lookup_job(job_id)):
+            summaries[job_id] = job_summary(record)
+    return summaries
+
+
 def owned_job_or_404(job_id: str, user: CurrentUser) -> JobRecord:
     if not job_id.isalnum():
         raise HTTPException(status_code=400, detail="Invalid job id")
     with jobs_lock:
-        record = jobs.get(job_id)
-        if JOB_EXECUTION_BACKEND == "celery":
-            refreshed = load_job(job_id)
-            if refreshed is not None:
-                jobs[job_id] = refreshed
-                record = refreshed
+        record = lookup_job(job_id)
     if record is None or record.user_id != user.user_id:
         raise HTTPException(status_code=404, detail="Job not found")
     return record
+
+
+def persist_annotations(record: JobRecord, state: dict) -> None:
+    try:
+        save_annotation_revision(record.job_id, record.user_id, record.annotation_state or {}, state, record)
+    except StaleAnnotationError as exc:
+        raise HTTPException(status_code=409, detail="标注已发生变化，请刷新后再保存。") from exc
 
 
 def require_complete_result(record: JobRecord) -> None:
@@ -427,16 +445,9 @@ def auth_me(request: Request) -> AuthMeResponse:
 
 
 @app.get("/api/jobs", response_model=JobListResponse)
-def list_recent_jobs(user: Annotated[CurrentUser, Depends(require_app_user)], limit: int = 20) -> JobListResponse:
-    limit = max(1, min(limit, 100))
-    with jobs_lock:
-        all_records = sorted(
-            (record for record in jobs.values() if record.user_id == user.user_id),
-            key=lambda record: record.updated_at,
-            reverse=True,
-        )
-        records = all_records[:limit]
-    return JobListResponse(jobs=[job_summary(record) for record in records], total=len(all_records))
+def list_recent_jobs(user: Annotated[CurrentUser, Depends(require_app_user)], limit: int = 20, offset: int = 0) -> JobListResponse:
+    records, total = recent_jobs(user.user_id, max(1, min(limit, 100)), max(0, offset))
+    return JobListResponse(jobs=records, total=total)
 
 
 @app.get("/api/feedback", response_model=FeedbackListResponse)
@@ -445,7 +456,7 @@ def list_trial_feedback(x_api_key: Annotated[str | None, Header()] = None, limit
     limit = max(1, min(limit, 500))
     records = list_feedback()[:limit]
     with jobs_lock:
-        summaries = {job_id: job_summary(record) for job_id, record in jobs.items()}
+        summaries = feedback_summaries(records)
     return FeedbackListResponse(
         feedback=[
             FeedbackListItem(**record.model_dump(), job=summaries.get(record.job_id))
@@ -592,15 +603,16 @@ async def process_upload(
 
     try:
         with jobs_lock:
+            user_jobs = job_metadata(user.user_id)
             APP_EXTENSION.quota_provider.check_submission(
                 user,
                 is_sample_drawing=is_sample_drawing,
-                context={"jobs": jobs},
+                context={"jobs": user_jobs},
             )
             if replace_sample:
                 replaced_sample_records = [
                     existing
-                    for existing in jobs.values()
+                    for existing in user_jobs.values()
                     if existing.user_id == user.user_id
                     and (existing.is_sample_drawing or (existing.original_filename or "").lower() == "sample.jpg")
                 ]
@@ -621,8 +633,9 @@ async def process_upload(
                 is_sample_drawing=is_sample_drawing,
                 selected_pages=chosen_pages,
             )
-            jobs[job_id] = record
             save_job(record)
+            if JOB_EXECUTION_BACKEND == "local":
+                jobs[job_id] = record
     except HTTPException:
         upload_path.unlink(missing_ok=True)
         raise
@@ -873,9 +886,11 @@ def patch_inspection_items_v2(
     hits = inspection_items_to_hits(updated_items)
     characteristics = characteristics_from_gdt(hits)
     with jobs_lock:
-        current = jobs.get(job_id)
+        current = lookup_job(job_id)
         if current is None or current.user_id != user.user_id:
             raise HTTPException(status_code=404, detail="Job not found")
+        if current.updated_at != record.updated_at:
+            raise HTTPException(status_code=409, detail="标注已发生变化，请刷新后再保存。")
         before = current.annotation_state or {}
         state = dict(before)
         state.update(
@@ -885,10 +900,9 @@ def patch_inspection_items_v2(
                 "characteristics": [item.model_dump(mode="json") for item in characteristics],
             }
         )
-        save_annotation_revision(job_id, user.user_id, before, state)
-        current.annotation_state = state
-        current.updated_at = time()
-        save_job(current)
+        if state == before:
+            return InspectionItemsResponseV2(job_id=job_id, items=updated_items)
+        persist_annotations(current, state)
         sync_vnext_job(current)
         save_vnext_revision(current, user.user_id, before, updated_items)
         append_training_feedback(job_id, user.user_id, previous_items, updated_items)
@@ -917,11 +931,11 @@ def delete_job(job_id: str, user: Annotated[CurrentUser, Depends(require_app_use
     if not job_id.isalnum():
         raise HTTPException(status_code=400, detail="Invalid job id")
     with jobs_lock:
-        record = jobs.get(job_id)
+        record = lookup_job(job_id)
         if record is None or record.user_id != user.user_id:
             raise HTTPException(status_code=404, detail="Job not found")
         jobs.pop(job_id, None)
-    delete_job_record(job_id, record.upload_path)
+        delete_job_record(job_id, record.upload_path)
     return {"deleted": True}
 
 
@@ -968,6 +982,8 @@ def reprocess_job_with_overrides(
         record.options = base_options
         record.annotation_state = None
         save_job(record)
+        if JOB_EXECUTION_BACKEND == "local":
+            jobs[job_id] = record
     sync_vnext_job(record)
     submit_processing_job(
         job_id,
@@ -1073,8 +1089,8 @@ def save_annotation_state(
         characteristics = request.characteristics
         gdt_dimensions = gdt_from_characteristics(characteristics)
     state = {
-        "gdt_dimensions": [hit.model_dump() for hit in gdt_dimensions],
-        "characteristics": [item.model_dump() for item in characteristics],
+        "gdt_dimensions": [hit.model_dump(mode="json") for hit in gdt_dimensions],
+        "characteristics": [item.model_dump(mode="json") for item in characteristics],
         "bubble_positions": request.bubble_positions,
         "drawing_metadata": request.drawing_metadata,
         "bubble_style": request.bubble_style,
@@ -1083,7 +1099,7 @@ def save_annotation_state(
         "show_borders": request.show_borders,
     }
     with jobs_lock:
-        record = jobs.get(job_id)
+        record = lookup_job(job_id)
         if record is None or record.user_id != user.user_id or record.result is None:
             raise HTTPException(status_code=404, detail="Job not found")
         require_complete_result(record)
@@ -1091,10 +1107,9 @@ def save_annotation_state(
         previous_items = v2_items_for_record(record)
         updated_items = inspection_items_from_hits(gdt_dimensions, page_sizes_from_artifacts(record.result.page_artifacts))
         state["inspection_items_v2"] = [item.model_dump(mode="json") for item in updated_items]
-        save_annotation_revision(job_id, user.user_id, before, state)
-        record.annotation_state = state
-        record.updated_at = time()
-        save_job(record)
+        if state == before:
+            return AnnotationStateResponse(annotation_state=before)
+        persist_annotations(record, state)
         append_training_feedback(job_id, user.user_id, previous_items, updated_items)
     return AnnotationStateResponse(annotation_state=state)
 
@@ -1291,7 +1306,7 @@ def update_job(
 ) -> None:
     record: JobRecord | None = None
     with jobs_lock:
-        record = jobs.get(job_id)
+        record = lookup_job(job_id)
         if record is None:
             return
         record.status = status
@@ -1301,6 +1316,8 @@ def update_job(
         if result is not None:
             record.result = result
         save_job(record)
+        if status not in {"queued", "running"}:
+            jobs.pop(job_id, None)
     sync_vnext_job(record, v2_items_for_record(record) if record.result is not None else None)
 
 
@@ -1671,10 +1688,7 @@ def download_ecn_diff_excel(
 
 def _get_job_record(job_id: str) -> JobRecord | None:
     with jobs_lock:
-        record = jobs.get(job_id)
-    if record is not None:
-        return record
-    return load_job(job_id)
+        return lookup_job(job_id)
 
 
 def _owned_batch_or_404(batch_id: str, user: CurrentUser) -> BatchRecord:
@@ -1847,8 +1861,9 @@ async def create_batch_jobs(
                 upload_path=str(upload_path),
                 options=options,
             )
-            jobs[job_id] = record
             save_job(record)
+            if JOB_EXECUTION_BACKEND == "local":
+                jobs[job_id] = record
         sync_vnext_job(record)
         submit_processing_job(job_id, upload_path, orig_name, options, None)
         job_ids.append(job_id)

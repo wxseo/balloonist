@@ -17,14 +17,6 @@ import {
   updateQualityGateBar,
 } from "./quality-gate.js?v=20261202-coss-v6";
 
-const OCR_PROVIDER_LABELS = {
-  rapidocr: "RapidOCR (本地离线 ONNX)",
-  local_paddle: "PaddleOCR (本地高精度)",
-  cloud_baidu: "百度智能云 OCR",
-  cloud_aliyun: "阿里云 OCR",
-  qwen3_vl_30b_a3b: "Qwen3-VL-30B-A3B-Instruct (可选云 VLM)",
-};
-
 let clickBalloonMode = false;
 
 async function syncEditionConfig() {
@@ -59,7 +51,13 @@ async function syncEditionConfig() {
       availableList.forEach((providerId) => {
         const opt = document.createElement("option");
         opt.value = providerId;
-        opt.textContent = OCR_PROVIDER_LABELS[providerId] || providerId;
+        const labelKey = `provider.${providerId}`;
+        if (Object.hasOwn(I18N.zh, labelKey)) {
+          opt.dataset.i18n = labelKey;
+          opt.textContent = t(labelKey);
+        } else {
+          opt.textContent = providerId;
+        }
         select.appendChild(opt);
       });
       select.value = availableList.includes(previous) ? previous : preferredProvider;
@@ -72,7 +70,8 @@ async function syncEditionConfig() {
         vlmWrap.hidden = false;
         if (vlmBadge) {
           const shortModel = String(cfg.local_vlm.model || "Local VLM").split("/").pop();
-          vlmBadge.textContent = `在线 · ${shortModel}`;
+          vlmBadge.dataset.model = shortModel;
+          vlmBadge.textContent = t("models.vlmOnline", { model: shortModel });
         }
       } else {
         vlmWrap.hidden = true;
@@ -124,16 +123,21 @@ function initModelSettingsModal() {
     cropModeSelect.value = data.vlm_crop_reread || "off";
     clearVlmCheck.checked = false;
     clearVlmWrap.hidden = !data.has_vlm_api_key;
-    vlmKeyHint.textContent = data.has_vlm_api_key ? "（已保存，留空保持不变）" : "（本地服务可留空）";
+    vlmKeyHint.dataset.i18n = data.has_vlm_api_key ? "models.savedKey" : "models.localKey";
+    vlmKeyHint.textContent = t(vlmKeyHint.dataset.i18n);
 
     if (data.vlm_status?.available) {
-      vlmLivePill.textContent = `在线 · ${String(data.vlm_status.model || "VLM").split("/").pop()}`;
+      delete vlmLivePill.dataset.i18n;
+      const model = String(data.vlm_status.model || "VLM").split("/").pop();
+      vlmLivePill.textContent = t("models.vlmOnline", { model });
       vlmLivePill.className = "coss-ms-pill online";
     } else if (data.vlm_base_url && data.vlm_model) {
-      vlmLivePill.textContent = "已配置（未探测到在线）";
+      vlmLivePill.dataset.i18n = "models.configuredOffline";
+      vlmLivePill.textContent = t(vlmLivePill.dataset.i18n);
       vlmLivePill.className = "coss-ms-pill neutral";
     } else {
-      vlmLivePill.textContent = "未配置";
+      vlmLivePill.dataset.i18n = "models.unconfigured";
+      vlmLivePill.textContent = t(vlmLivePill.dataset.i18n);
       vlmLivePill.className = "coss-ms-pill neutral";
     }
 
@@ -144,7 +148,8 @@ function initModelSettingsModal() {
         row.className = "coss-ms-provider-item";
         const info = document.createElement("div");
         const title = document.createElement("strong");
-        title.textContent = p.label;
+        const labelKey = `provider.${p.id}`;
+        title.textContent = Object.hasOwn(I18N.zh, labelKey) ? t(labelKey) : p.label;
         const hint = document.createElement("small");
         hint.textContent = p.hint;
         info.append(title, hint);

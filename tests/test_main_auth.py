@@ -31,7 +31,7 @@ def test_check_api_key_accepts_matching_key(monkeypatch) -> None:
     main._check_api_key("secret")
 
 
-def test_list_recent_jobs_only_returns_current_user_jobs() -> None:
+def test_list_recent_jobs_only_returns_current_user_jobs(tmp_path, monkeypatch) -> None:
     user = CurrentUser(user_id="user-a", openid="openid-a")
     own = JobRecord(
         job_id="own123",
@@ -53,17 +53,13 @@ def test_list_recent_jobs_only_returns_current_user_jobs() -> None:
         user_id="user-b",
         original_filename="other.png",
     )
-    with main.jobs_lock:
-        previous = dict(main.jobs)
-        main.jobs.clear()
-        main.jobs[own.job_id] = own
-        main.jobs[other.job_id] = other
-    try:
-        response = main.list_recent_jobs(user)
-    finally:
-        with main.jobs_lock:
-            main.jobs.clear()
-            main.jobs.update(previous)
+    from app import job_store
+    path = tmp_path / "jobs.sqlite3"
+    job_store.init_job_store(path)
+    for record in (own, other):
+        job_store.save_job(record, path)
+    monkeypatch.setattr(main, "recent_jobs", lambda *args: job_store.recent_jobs(*args, path))
+    response = main.list_recent_jobs(user)
 
     assert [job.job_id for job in response.jobs] == ["own123"]
     assert response.total == 1

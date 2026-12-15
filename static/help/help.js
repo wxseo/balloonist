@@ -391,7 +391,7 @@ const searchCount = document.querySelector("#help-search-count");
 const searchReset = document.querySelector("#help-search-reset");
 const searchEmpty = document.querySelector("#help-search-empty");
 
-let currentLanguage = window.localStorage.getItem("drawingOcrLanguage") === "en" ? "en" : "zh";
+let currentLanguage = languagePreference.get();
 let currentTheme = window.localStorage.getItem("drawingOcrTheme") === "dark" ? "dark" : "light";
 let currentEdition = "oss";
 
@@ -626,7 +626,7 @@ function setupSectionMotion() {
 // Event wiring
 languageButton?.addEventListener("click", () => {
   currentLanguage = currentLanguage === "en" ? "zh" : "en";
-  window.localStorage.setItem("drawingOcrLanguage", currentLanguage);
+  languagePreference.save(currentLanguage);
   applyLanguage();
 });
 

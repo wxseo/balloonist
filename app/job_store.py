@@ -1,8 +1,9 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import shutil
 import sqlite3
+import zlib
 from time import time
 from typing import Any
 
@@ -61,6 +62,7 @@ def init_job_store(db_path: Path = JOB_DB_PATH) -> None:
             )
             """
         )
+        ensure_column(connection, "jobs", "counts_json", "TEXT")
         ensure_column(connection, "jobs", "annotation_state_json", "TEXT")
         ensure_column(connection, "jobs", "options_json", "TEXT")
         ensure_column(connection, "jobs", "user_id", "TEXT")
@@ -172,6 +174,7 @@ def init_job_store(db_path: Path = JOB_DB_PATH) -> None:
             )
             """
         )
+        connection.execute("CREATE INDEX IF NOT EXISTS idx_jobs_user_updated ON jobs(user_id, updated_at DESC)")
         connection.execute("CREATE INDEX IF NOT EXISTS idx_jobs_user_created ON jobs(user_id, created_at DESC)")
         connection.execute("CREATE INDEX IF NOT EXISTS idx_jobs_status_created ON jobs(status, created_at DESC)")
         connection.execute("CREATE INDEX IF NOT EXISTS idx_audit_created ON admin_audit_logs(created_at DESC)")
@@ -193,9 +196,9 @@ def save_job(record: JobRecord, db_path: Path = JOB_DB_PATH) -> None:
             INSERT INTO jobs (
                 job_id, status, message, progress, created_at, updated_at,
                 user_id, original_filename, upload_path, result_json, annotation_state_json,
-                options_json, is_sample_drawing, selected_pages_json
+                options_json, is_sample_drawing, selected_pages_json, counts_json
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(job_id) DO UPDATE SET
                 status=excluded.status,
                 message=excluded.message,
@@ -208,7 +211,8 @@ def save_job(record: JobRecord, db_path: Path = JOB_DB_PATH) -> None:
                 annotation_state_json=excluded.annotation_state_json,
                 options_json=excluded.options_json,
                 is_sample_drawing=excluded.is_sample_drawing,
-                selected_pages_json=excluded.selected_pages_json
+                selected_pages_json=excluded.selected_pages_json,
+                counts_json=excluded.counts_json
             """,
             (
                 record.job_id,
@@ -225,8 +229,22 @@ def save_job(record: JobRecord, db_path: Path = JOB_DB_PATH) -> None:
                 options_json,
                 int(record.is_sample_drawing),
                 json.dumps(record.selected_pages) if record.selected_pages is not None else None,
+                _counts_json(record),
             ),
         )
+
+
+def _encode_snapshot(state: dict) -> bytes:
+    return zlib.compress(json.dumps(state, ensure_ascii=False, separators=(",", ":")).encode(), 1)
+
+
+def _decode_snapshot(value: bytes | str) -> dict:
+    # Legacy TEXT rows remain readable alongside compressed SQLite BLOBs.
+    return json.loads(zlib.decompress(value) if isinstance(value, bytes) else value)
+
+
+class StaleAnnotationError(Exception):
+    pass
 
 
 def save_annotation_revision(
@@ -234,13 +252,25 @@ def save_annotation_revision(
     user_id: str | None,
     before: dict[str, Any],
     after: dict[str, Any],
+    record: JobRecord | None = None,
     *,
     created_at: float | None = None,
     db_path: Path = JOB_DB_PATH,
 ) -> int | None:
     if before == after:
         return None
+    timestamp = time() if created_at is None else created_at
     with connect(db_path) as connection:
+        if record is not None:
+            # Guard against a stale writer across API processes. Roll back state and history together.
+            changed = connection.execute(
+                """UPDATE jobs SET annotation_state_json=?, counts_json=?, updated_at=?
+                   WHERE job_id=? AND user_id IS ? AND updated_at=?""",
+                (json.dumps(after, ensure_ascii=False), _counts_json(replace(record, annotation_state=after)),
+                 timestamp, job_id, user_id, record.updated_at),
+            )
+            if not changed.rowcount:
+                raise StaleAnnotationError(job_id)
         cursor = connection.execute(
             """
             INSERT INTO annotation_revisions (job_id, user_id, before_json, after_json, created_at)
@@ -249,11 +279,22 @@ def save_annotation_revision(
             (
                 job_id,
                 user_id,
-                json.dumps(before, ensure_ascii=False, sort_keys=True),
-                json.dumps(after, ensure_ascii=False, sort_keys=True),
-                time() if created_at is None else created_at,
+                _encode_snapshot(before),
+                _encode_snapshot(after),
+                timestamp,
             ),
         )
+        connection.execute(
+            """DELETE FROM annotation_revisions
+               WHERE job_id = ? AND revision_id < (
+                   SELECT revision_id FROM annotation_revisions
+                   WHERE job_id = ? ORDER BY revision_id DESC LIMIT 1 OFFSET 9
+               )""",
+            (job_id, job_id),
+        )
+    if record is not None:
+        record.annotation_state = after
+        record.updated_at = timestamp
     return int(cursor.lastrowid)
 
 
@@ -281,8 +322,8 @@ def list_annotation_revisions(
             "revision_id": int(row["revision_id"]),
             "job_id": row["job_id"],
             "user_id": row["user_id"],
-            "before": json.loads(row["before_json"]),
-            "after": json.loads(row["after_json"]),
+            "before": _decode_snapshot(row["before_json"]),
+            "after": _decode_snapshot(row["after_json"]),
             "created_at": float(row["created_at"]),
         }
         for row in rows
@@ -290,19 +331,39 @@ def list_annotation_revisions(
 
 
 def load_jobs(db_path: Path = JOB_DB_PATH, *, recover_interrupted: bool = True) -> dict[str, JobRecord]:
+    if recover_interrupted:
+        recover_interrupted_jobs(db_path)
+    return _read_jobs(db_path)
+
+
+def recover_interrupted_jobs(db_path: Path = JOB_DB_PATH) -> None:
+    if db_path.exists():
+        with connect(db_path) as connection:
+            connection.execute(
+                """UPDATE jobs SET status='failed', message=?, progress=100, updated_at=?
+                   WHERE status IN ('queued','running')""",
+                ("服务重启后任务已中断，请重新上传处理。", time()),
+            )
+
+
+def _read_jobs(db_path: Path, job_id: str | None = None, *, metadata=False, user_id=None) -> dict[str, JobRecord]:
     if not db_path.exists():
         return {}
-    records: dict[str, JobRecord] = {}
-    interrupted_job_ids: list[str] = []
+    records = {}
+    columns = ("NULL AS result_json, NULL AS annotation_state_json, NULL AS options_json" if metadata
+               else "result_json, annotation_state_json, options_json")
+    sql = f"""SELECT job_id, status, message, progress, created_at, updated_at,
+                     user_id, original_filename, upload_path, {columns},
+                     is_sample_drawing, selected_pages_json FROM jobs"""
+    args = ()
+    if job_id is not None:
+        sql += " WHERE job_id = ?"
+        args = (job_id,)
+    elif user_id is not None:
+        sql += " WHERE user_id = ?"
+        args = (user_id,)
     with connect(db_path) as connection:
-        rows = connection.execute(
-            """
-            SELECT job_id, status, message, progress, created_at, updated_at,
-                   user_id, original_filename, upload_path, result_json, annotation_state_json,
-                   options_json, is_sample_drawing, selected_pages_json
-            FROM jobs
-            """
-        ).fetchall()
+        rows = connection.execute(sql, args).fetchall()
     for row in rows:
         result = None
         annotation_state = {}
@@ -331,11 +392,6 @@ def load_jobs(db_path: Path = JOB_DB_PATH, *, recover_interrupted: bool = True) 
         status = row["status"]
         message = row["message"] or ""
         progress = int(row["progress"])
-        if recover_interrupted and status in {"queued", "running"}:
-            status = "failed"
-            message = "服务重启后任务已中断，请重新上传处理。"
-            progress = 100
-            interrupted_job_ids.append(row["job_id"])
         records[row["job_id"]] = JobRecord(
             job_id=row["job_id"],
             status=status,
@@ -352,27 +408,45 @@ def load_jobs(db_path: Path = JOB_DB_PATH, *, recover_interrupted: bool = True) 
             is_sample_drawing=bool(row["is_sample_drawing"]),
             selected_pages=selected_pages,
         )
-    if interrupted_job_ids:
-        with connect(db_path) as connection:
-            connection.executemany(
-                """
-                UPDATE jobs
-                SET status = 'failed',
-                    message = ?,
-                    progress = 100,
-                    updated_at = ?
-                WHERE job_id = ?
-                """,
-                [
-                    ("服务重启后任务已中断，请重新上传处理。", time(), job_id)
-                    for job_id in interrupted_job_ids
-                ],
-            )
     return records
 
 
 def load_job(job_id: str, db_path: Path = JOB_DB_PATH) -> JobRecord | None:
-    return load_jobs(db_path, recover_interrupted=False).get(job_id)
+    return _read_jobs(db_path, job_id).get(job_id)
+
+
+def job_metadata(user_id: str | None = None, db_path: Path = JOB_DB_PATH) -> dict[str, JobRecord]:
+    return _read_jobs(db_path, metadata=True, user_id=user_id)
+
+
+def _counts_json(record: JobRecord) -> str:
+    return job_summary(record).model_dump_json(include={"pages", "dimensions", "gdt_dimensions", "notes", "total_inspection_items"})
+
+
+def recent_jobs(user_id: str, limit: int, offset: int, db_path: Path = JOB_DB_PATH) -> tuple[list[JobSummary], int]:
+    with connect(db_path) as db:
+        total = db.execute("SELECT count(*) FROM jobs WHERE user_id=?", (user_id,)).fetchone()[0]
+        rows = db.execute(
+            """SELECT job_id, user_id, status, message, progress, original_filename, is_sample_drawing,
+                      created_at, updated_at, counts_json FROM jobs WHERE user_id=?
+               ORDER BY updated_at DESC LIMIT ? OFFSET ?""",
+            (user_id, limit, offset),
+        ).fetchall()
+    return [summary for row in rows if (summary := summary_from_row(row, db_path))], total
+
+
+def summary_from_row(row: sqlite3.Row, db_path: Path = JOB_DB_PATH) -> JobSummary | None:
+    counts = row["counts_json"]
+    if counts is None:
+        # Upgrade old jobs only as they are displayed. Never load a whole page of results.
+        record = load_job(row["job_id"], db_path)
+        if record is None or record.user_id != row["user_id"]:
+            return None
+        counts = _counts_json(record)
+        with connect(db_path) as db:
+            db.execute("UPDATE jobs SET counts_json=? WHERE job_id=? AND counts_json IS NULL AND updated_at=?",
+                       (counts, record.job_id, record.updated_at))
+    return JobSummary(**dict(row), **json.loads(counts))
 
 
 def clear_anonymous_jobs(db_path: Path = JOB_DB_PATH) -> int:
@@ -985,7 +1059,7 @@ def list_admin_audit(db_path: Path = JOB_DB_PATH, limit: int = 100) -> list[dict
     ]
 
 
-def connect(db_path: Path) -> sqlite3.Connection:
+def connect(db_path: Path = JOB_DB_PATH) -> sqlite3.Connection:
     connection = sqlite3.connect(db_path)
     connection.row_factory = sqlite3.Row
     return connection

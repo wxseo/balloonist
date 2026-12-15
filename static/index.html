@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/static/workbench-prototype.css?v=20260822-brand-home-link-v1" />
     <link rel="stylesheet" href="/static/js/phase1-hitl.css" />
     <link rel="stylesheet" href="/static/coss-ui.css?v=20261212-feedback-v1" />
+    <link rel="stylesheet" href="/static/brand/github-link.css?v=1" />
     <script src="/static/baidu-analytics.js"></script>
   </head>
   <body class="theme-light coss-idle-mode">
@@ -37,7 +38,7 @@
               <img class="brand-logo brand-logo-light" src="/static/brand/logo-light.png" alt="" />
             </div>
             <div class="brand-copy">
-              <h1 data-i18n="brand.title" data-i18n-html="1">工程图纸 <span class="grad">AI</span> 气泡标注</h1>
+              <h1 data-i18n="brand.title" data-i18n-html="1">图纸智标</h1>
               <p data-i18n="brand.subtitle">图纸 OCR · GD&amp;T 候选审核 · 气泡编号 · Excel 检测表导出</p>
             </div>
           </a>
@@ -71,7 +72,7 @@
           <section class="workflow-card coss-inline-stepper" aria-label="工作流程">
             <div class="section-head" hidden>
               <h2 data-i18n="workflow.title">工作流程</h2>
-              <button id="workflow-new-drawing" class="icon-button subtle" type="button" title="新图纸">+新图纸</button>
+              <button id="workflow-new-drawing" class="icon-button subtle" type="button" title="新图纸" data-i18n="workbench.newDrawing">+新图纸</button>
             </div>
             <div class="steps" aria-label="pipeline">
               <span class="workflow-step" data-workflow-step="upload" data-step="1">
@@ -100,35 +101,35 @@
 
         <div class="topbar-actions">
           <div class="coss-popover-anchor" id="coss-engine-menu">
-            <button id="coss-engine-trigger" class="coss-btn coss-btn-outline coss-btn-sm" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="coss-engine-popover" title="切换识别引擎">
+            <button id="coss-engine-trigger" class="coss-btn coss-btn-outline coss-btn-sm" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="coss-engine-popover" title="切换识别引擎" data-i18n-title="engine.choose">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
               <span id="coss-engine-label">RapidOCR</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div id="coss-engine-popover" class="coss-popover coss-engine-popover" hidden>
-              <div class="coss-popover-title">识别方案与引擎</div>
+              <div class="coss-popover-title" data-i18n="engine.title">识别方案与引擎</div>
               <form id="upload-form" class="control-stack">
                 <label class="coss-field">
-                  <span class="coss-field-label">识别方案</span>
+                  <span class="coss-field-label" data-i18n="engine.choose">识别方案</span>
                   <select id="recognition-route" class="coss-select">
-                    <option value="rapidocr" selected>RapidOCR (本地离线 ONNX)</option>
-                    <option value="local_paddle">PaddleOCR (本地高精度)</option>
-                    <option value="qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
+                    <option value="rapidocr" selected data-i18n="provider.rapidocr">RapidOCR (本地离线 ONNX)</option>
+                    <option value="local_paddle" data-i18n="provider.local_paddle">PaddleOCR (本地高精度)</option>
+                    <option value="qwen3_vl_30b_a3b" data-i18n="provider.qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
                   </select>
                 </label>
                 <div id="vlm-crop-reread-wrap" class="local-vlm-control" hidden>
                   <label class="check-control">
                     <input id="vlm-crop-reread-toggle" type="checkbox" />
-                    <span>启用本地 VLM 局部复核与标题栏抽取</span>
+                    <span data-i18n="engine.localVlm">启用本地 VLM 局部复核与标题栏抽取</span>
                   </label>
                   <span id="local-vlm-status-badge" class="qg-pill qg-green"></span>
                 </div>
                 <div class="coss-engine-settings-footer" id="engine-model-settings-wrap">
                   <button id="open-model-settings-btn" class="coss-btn coss-btn-outline coss-btn-sm coss-btn-full" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    <span>配置 OCR / VLM 模型…</span>
+                    <span data-i18n="engine.configure">配置 OCR / VLM 模型…</span>
                   </button>
-                  <a class="coss-engine-help-link" href="/help#models" target="_blank" rel="noreferrer">OCR 与 VLM 有什么区别？↗</a>
+                  <a class="coss-engine-help-link" href="/help#models" target="_blank" rel="noreferrer" data-i18n="engine.explain">OCR 与 VLM 有什么区别？↗</a>
                 </div>
                 <input id="file-input" name="file" type="file" accept=".dxf,.dwg,.stp,.step,.qif,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" hidden />
                 <span id="file-name" hidden data-i18n="upload.placeholder">选择 DXF、DWG、STEP/QIF、PDF、PNG、JPG、TIFF、BMP、WebP 图纸</span>
@@ -140,9 +141,9 @@
                     <label>
                       <span data-i18n="settings.ocrProvider">OCR 引擎</span>
                       <select id="ocr-provider" name="ocr_provider">
-                        <option value="rapidocr" selected>RapidOCR (本地离线 ONNX)</option>
-                        <option value="local_paddle">PaddleOCR (本地高精度)</option>
-                        <option value="qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
+                        <option value="rapidocr" selected data-i18n="provider.rapidocr">RapidOCR (本地离线 ONNX)</option>
+                        <option value="local_paddle" data-i18n="provider.local_paddle">PaddleOCR (本地高精度)</option>
+                        <option value="qwen3_vl_30b_a3b" data-i18n="provider.qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
                       </select>
                     </label>
                     <label>
@@ -213,6 +214,10 @@
           </div>
           <a id="admin-nav-link" class="icon-button" href="/admin" data-i18n="admin.nav" hidden>运营后台</a>
           <a id="help-nav-link" class="icon-button primary" href="/help" aria-label="打开使用帮助与隐私政策" data-i18n="help.nav" data-i18n-aria-label="help.navAria">使用帮助</a>
+          <a class="nav-github nav-github--compact" href="https://github.com/wxseo/balloonist" target="_blank" rel="noopener noreferrer" aria-label="Balloonist · GitHub" title="Balloonist · GitHub">
+            <span class="nav-github-icon" aria-hidden="true"></span>
+            <span class="nav-github-label">GitHub</span>
+          </a>
         </div>
       </header>
 
@@ -239,7 +244,7 @@
             <div class="coss-tool-rail" role="toolbar" aria-label="画布标注工具" aria-orientation="vertical">
               <button id="coss-cursor-mode" class="coss-rail-btn active" type="button" aria-pressed="true" title="浏览与选择 (Esc / 空格平移)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/></svg>
-                <span class="coss-rail-label">选择</span>
+                <span class="coss-rail-label" data-i18n="workbench.selectTool">选择</span>
               </button>
               <button id="manual-annotation-toggle" class="manual-annotation-button coss-rail-btn overlay-control" type="button" aria-pressed="false" data-i18n-aria-label="canvas.manualAnnotation" title="Mode 2: 矩形框选即识别">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -253,14 +258,14 @@
                   <circle cx="12" cy="11" r="6"></circle>
                   <path d="M12 17v4M12 8v6M9 11h6"></path>
                 </svg>
-                <span class="coss-rail-label">点击落泡</span>
+                <span class="coss-rail-label" data-i18n="workbench.dropBubble">点击落泡</span>
               </button>
               <button id="protected-area-toggle" class="manual-annotation-button coss-rail-btn overlay-control" type="button" aria-pressed="false" title="框选排除区（Protected Area）跳过说明/无关视图">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                   <path d="m9.5 9.5 5 5M14.5 9.5l-5 5"></path>
                 </svg>
-                <span class="coss-rail-label">排除区</span>
+                <span class="coss-rail-label" data-i18n="workbench.protectedArea">排除区</span>
               </button>
             </div>
 
@@ -269,12 +274,12 @@
                 <span class="qg-pill qg-green">绿 <strong id="qg-green-count">0</strong></span>
                 <span class="qg-pill qg-yellow">黄 <strong id="qg-yellow-count">0</strong></span>
                 <span class="qg-pill qg-red">红 <strong id="qg-red-count">0</strong></span>
-                <button id="qg-next-review-btn" class="qg-jump-btn" type="button" title="按 Tab 键在红/黄项间快速跳转">复核下一项 (Tab)</button>
+                <button id="qg-next-review-btn" class="qg-jump-btn" type="button" title="按 Tab 键在红/黄项间快速跳转" data-i18n="workbench.nextReview">复核下一项 (Tab)</button>
               </div>
               <div id="protected-area-bar" class="protected-area-bar overlay-control" hidden>
                 <span class="protected-area-count">排除区 <strong id="protected-area-count">0</strong></span>
-                <button id="protected-area-apply" class="qg-jump-btn" type="button" disabled title="涂白所选排除区并重新识别当前图纸">应用重识别</button>
-                <button id="protected-area-clear" class="qg-jump-btn subtle" type="button" disabled>清空</button>
+                <button id="protected-area-apply" class="qg-jump-btn" type="button" disabled title="涂白所选排除区并重新识别当前图纸" data-i18n="workbench.applyRerun">应用重识别</button>
+                <button id="protected-area-clear" class="qg-jump-btn subtle" type="button" disabled data-i18n="workbench.clear">清空</button>
               </div>
             </div>
 
@@ -309,14 +314,14 @@
               <div class="coss-dock-popover-wrap" id="coss-layers-menu">
                 <button id="coss-layers-toggle" class="coss-dock-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="coss-layers-popover" title="显示图层与气泡样式设置">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                  <span>显示与气泡</span>
+                  <span data-i18n="workbench.layersBubbles">显示与气泡</span>
                 </button>
                 <div id="coss-layers-popover" class="coss-popover coss-popover-up coss-layers-popover" hidden>
                   <div class="coss-popover-section">
-                    <div class="coss-popover-title">画布图层</div>
+                    <div class="coss-popover-title" data-i18n="workbench.canvasLayers">画布图层</div>
                     <div class="coss-toggle-stack">
                       <label class="check-control overlay-control"><input id="toggle-bubbles" type="checkbox" checked /> <span data-i18n="canvas.bubbles">气泡</span></label>
-                      <label class="check-control overlay-control"><input id="toggle-translucent-bubbles" type="checkbox" /> <span>半透明气泡</span></label>
+                      <label class="check-control overlay-control"><input id="toggle-translucent-bubbles" type="checkbox" /> <span data-i18n="workbench.translucent">半透明气泡</span></label>
                       <label class="check-control overlay-control"><input id="toggle-borders" type="checkbox" checked /> <span data-i18n="canvas.borders">标注框</span></label>
                       <label class="check-control overlay-control diagnostic-toggle"><input id="toggle-diagnostics" type="checkbox" /> <span data-i18n="canvas.diagnostics">识别诊断</span></label>
                     </div>
@@ -328,7 +333,7 @@
                     </div>
                   </div>
                   <div class="coss-popover-section">
-                    <div class="coss-popover-title">气泡样式与尺寸</div>
+                    <div class="coss-popover-title" data-i18n="workbench.bubbleStyleSize">气泡样式与尺寸</div>
                     <div class="bubble-controls" aria-label="气泡设置">
                       <div class="bubble-style-toggle">
                         <button id="bubble-style-teardrop" class="bubble-style-btn" type="button" title="水滴状气泡" aria-label="水滴状气泡">
@@ -359,20 +364,20 @@
               <div class="coss-dock-popover-wrap" id="coss-tools-menu">
                 <button id="coss-tools-toggle" class="coss-dock-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="coss-tools-popover" title="高级工程工具：ECN、字典、批量队列">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-                  <span>高级工具</span>
+                  <span data-i18n="workbench.advancedTools">高级工具</span>
                 </button>
                 <div id="coss-tools-popover" class="coss-popover coss-popover-up coss-menu-popover" role="menu" hidden>
                   <button id="ecn-compare-open" class="coss-menu-item overlay-control" type="button" role="menuitem" title="新旧图纸版本比对与气泡继承 (ECN)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
-                    <span>版本比对 (ECN)</span>
+                    <span data-i18n="workbench.ecn">版本比对 (ECN)</span>
                   </button>
                   <button id="custom-dict-open" class="coss-menu-item overlay-control" type="button" role="menuitem" title="管理企业自定义 OCR 符号字典">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                    <span>自定义符号字典</span>
+                    <span data-i18n="workbench.customDictionary">自定义符号字典</span>
                   </button>
                   <button id="batch-queue-open" class="coss-menu-item overlay-control" type="button" role="menuitem" title="批量图纸上传队列与 ZIP 汇总导出">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
-                    <span>批量图纸队列</span>
+                    <span data-i18n="workbench.batchQueue">批量图纸队列</span>
                   </button>
                   <button id="feedback-open" class="coss-menu-item feedback-trigger" type="button" role="menuitem" aria-expanded="false" hidden>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true">
@@ -470,13 +475,13 @@
                   </label>
                   <div class="coss-upload-card-footer">
                     <div class="coss-upload-route-inline">
-                      <span class="coss-upload-route-label">识别方案</span>
-                      <select id="coss-idle-route-mirror" class="coss-select coss-select-sm" aria-label="选择识别方案">
-                        <option value="rapidocr" selected>RapidOCR (本地离线 ONNX)</option>
-                        <option value="local_paddle">PaddleOCR (本地高精度)</option>
-                        <option value="qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
+                      <span class="coss-upload-route-label" data-i18n="engine.choose">识别方案</span>
+                      <select id="coss-idle-route-mirror" class="coss-select coss-select-sm" aria-label="选择识别方案" data-i18n-aria-label="engine.choose">
+                        <option value="rapidocr" selected data-i18n="provider.rapidocr">RapidOCR (本地离线 ONNX)</option>
+                        <option value="local_paddle" data-i18n="provider.local_paddle">PaddleOCR (本地高精度)</option>
+                        <option value="qwen3_vl_30b_a3b" data-i18n="provider.qwen3_vl_30b_a3b">Qwen3-VL-30B-A3B-Instruct (可选云 VLM)</option>
                       </select>
-                      <button id="idle-model-settings-btn" class="coss-btn coss-btn-outline coss-btn-xs" type="button" title="配置可选 VLM 视觉模型或扩展 OCR 引擎">配置模型</button>
+                      <button id="idle-model-settings-btn" class="coss-btn coss-btn-outline coss-btn-xs" type="button" title="配置可选 VLM 视觉模型或扩展 OCR 引擎" data-i18n-title="engine.settings" data-i18n="engine.settings">配置模型</button>
                     </div>
                     <div class="coss-upload-scope-chips" aria-label="可识别标注类型">
                       <span data-i18n="sidebar.tagDimension">尺寸</span>
@@ -514,60 +519,12 @@
               </div>
 
               <div class="coss-idle-aside">
-                <section class="coss-idle-preview-card" aria-label="工程图纸三维预览">
-                  <div class="coss-idle-card-head">
-                    <span class="coss-idle-card-title">三维工程零件预览</span>
-                    <span class="coss-idle-card-badge">可拖拽旋转</span>
-                  </div>
-                  <div class="idle-hero-art" aria-hidden="true">
-                    <div id="idle-part-3d"></div>
-                    <svg id="idle-blueprint-fallback" viewBox="0 0 520 360" fill="none">
-                      <defs>
-                        <linearGradient id="idle-blueprint-gradient" x1="0" y1="0" x2="520" y2="360">
-                          <stop offset="0" stop-color="#2563eb" />
-                          <stop offset="1" stop-color="#4f46e5" />
-                        </linearGradient>
-                      </defs>
-                      <ellipse cx="260" cy="238" rx="154" ry="60" stroke="currentColor" opacity=".2" />
-                      <ellipse cx="260" cy="196" rx="132" ry="56" stroke="currentColor" opacity=".72" />
-                      <ellipse cx="260" cy="170" rx="132" ry="56" stroke="currentColor" opacity=".92" />
-                      <path d="M128 170v26c0 31 59 56 132 56s132-25 132-56v-26" stroke="currentColor" opacity=".62" />
-                      <ellipse cx="260" cy="170" rx="45" ry="22" stroke="currentColor" opacity=".9" />
-                      <ellipse cx="260" cy="196" rx="45" ry="22" stroke="currentColor" opacity=".55" />
-                      <path d="M215 170v26M305 170v26" stroke="currentColor" opacity=".55" />
-                      <g stroke="currentColor" opacity=".8">
-                        <ellipse cx="194" cy="145" rx="18" ry="9" /><path d="M176 145v28c0 5 8 9 18 9s18-4 18-9v-28" />
-                        <ellipse cx="326" cy="145" rx="18" ry="9" /><path d="M308 145v28c0 5 8 9 18 9s18-4 18-9v-28" />
-                        <ellipse cx="194" cy="204" rx="18" ry="9" /><path d="M176 204v28c0 5 8 9 18 9s18-4 18-9v-28" />
-                        <ellipse cx="326" cy="204" rx="18" ry="9" /><path d="M308 204v28c0 5 8 9 18 9s18-4 18-9v-28" />
-                      </g>
-                      <path d="M92 196h336M260 72v232" stroke="currentColor" stroke-dasharray="12 5 3 5" opacity=".28" />
-                      <g class="idle-fallback-bubble">
-                        <circle cx="410" cy="90" r="17" fill="var(--coss-surface)" stroke="url(#idle-blueprint-gradient)" stroke-width="2" />
-                        <text x="410" y="96">1</text>
-                        <path d="m395 101-55 45" />
-                      </g>
-                      <g class="idle-fallback-bubble">
-                        <circle cx="440" cy="144" r="17" fill="var(--coss-surface)" stroke="url(#idle-blueprint-gradient)" stroke-width="2" />
-                        <text x="440" y="150">2</text>
-                        <path d="m423 146-79 3" />
-                      </g>
-                      <g class="idle-fallback-bubble">
-                        <circle cx="100" cy="244" r="17" fill="var(--coss-surface)" stroke="url(#idle-blueprint-gradient)" stroke-width="2" />
-                        <text x="100" y="250">3</text>
-                        <path d="m117 239 59-21" />
-                      </g>
-                    </svg>
-                  </div>
-                </section>
-
-                <section class="coss-idle-guide-card" aria-labelledby="idle-guide-title">
+                <section class="coss-idle-guide-card" aria-labelledby="idle-guide-heading">
                   <div class="coss-idle-guide-head">
-                    <button id="idle-guide-button" class="idle-guide-button" type="button" aria-expanded="true" aria-controls="idle-guide-panel">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                      <span data-i18n="idle.guideButton">使用指南</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
+                    <h3 id="idle-guide-heading" class="coss-idle-guide-heading">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+                      <span data-i18n="idle.guideHeading">使用指南</span>
+                    </h3>
                     <a class="coss-idle-spec-link" href="/help">
                       <span data-i18n="sidebar.helpLink">上传规范</span>
                       <span aria-hidden="true">→</span>
@@ -1173,22 +1130,22 @@
       <div id="ecn-compare-modal" class="modal-overlay phase3-modal-overlay" hidden>
         <section class="modal-dialog phase3-modal-dialog phase3-modal-wide" role="dialog" aria-modal="true" aria-labelledby="ecn-compare-title">
           <div class="modal-header">
-            <h3 id="ecn-compare-title">ECN 图纸版本比对与气泡继承</h3>
+            <h3 id="ecn-compare-title" data-i18n="ecn.title">ECN 图纸版本比对与气泡继承</h3>
             <button id="ecn-compare-close" class="modal-close" type="button" aria-label="关闭">×</button>
           </div>
           <div class="modal-body phase3-modal-body">
             <div class="phase3-form-grid">
               <label class="phase3-field">
-                <span>旧版基准图纸（历史已完成任务）</span>
+                <span data-i18n="ecn.baseline">旧版基准图纸（历史已完成任务）</span>
                 <select id="ecn-old-job-select">
                   <option value="">-- 正在加载历史任务 --</option>
                 </select>
               </label>
               <label class="phase3-field">
-                <span>已删除气泡处理策略</span>
+                <span data-i18n="ecn.deletedStrategy">已删除气泡处理策略</span>
                 <select id="ecn-deleted-policy">
-                  <option value="keep_gap">保留删除气泡空号（keep_gap，推荐）</option>
-                  <option value="renumber">后续气泡顺延重排（renumber）</option>
+                  <option value="keep_gap" data-i18n="ecn.keepGap">保留删除气泡空号（keep_gap，推荐）</option>
+                  <option value="renumber" data-i18n="ecn.renumber">后续气泡顺延重排（renumber）</option>
                 </select>
               </label>
             </div>
@@ -1224,9 +1181,9 @@
             </div>
           </div>
           <div class="modal-footer">
-            <a id="ecn-download-excel-btn" class="pill-button subtle" href="#" download hidden>下载 ECN 差异报告 (.xlsx)</a>
-            <button id="ecn-compare-cancel" class="pill-button" type="button">关闭</button>
-            <button id="ecn-compare-run" class="pill-button primary" type="button">开始比对并继承气泡</button>
+            <a id="ecn-download-excel-btn" class="pill-button subtle" href="#" download hidden data-i18n="ecn.download">下载 ECN 差异报告 (.xlsx)</a>
+            <button id="ecn-compare-cancel" class="pill-button" type="button" data-i18n="tools.close">关闭</button>
+            <button id="ecn-compare-run" class="pill-button primary" type="button" data-i18n="ecn.run">开始比对并继承气泡</button>
           </div>
         </section>
       </div>
@@ -1235,7 +1192,7 @@
       <div id="custom-dict-modal" class="modal-overlay phase3-modal-overlay" hidden>
         <section class="modal-dialog phase3-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-dict-title">
           <div class="modal-header">
-            <h3 id="custom-dict-title">企业自定义 OCR 符号字典</h3>
+            <h3 id="custom-dict-title" data-i18n="dictionary.title">企业自定义 OCR 符号字典</h3>
             <button id="custom-dict-close" class="modal-close" type="button" aria-label="关闭">×</button>
           </div>
           <div class="modal-body phase3-modal-body">
@@ -1244,17 +1201,17 @@
               <input id="custom-dict-misread" type="text" placeholder="误识文本，如 Q20" required />
               <span class="phase3-arrow">→</span>
               <input id="custom-dict-truth" type="text" placeholder="真值文本，如 ⌀20" required />
-              <button class="pill-button primary" type="submit">添加规则</button>
+              <button class="pill-button primary" type="submit" data-i18n="dictionary.addRule">添加规则</button>
             </form>
             <p id="custom-dict-status" class="phase3-status-hint" hidden></p>
             <div class="phase3-table-wrap">
               <table class="phase3-table">
                 <thead>
                   <tr>
-                    <th>误识文本</th>
-                    <th>真值替换</th>
+                    <th data-i18n="dictionary.recognized">误识文本</th>
+                    <th data-i18n="dictionary.replacement">真值替换</th>
                     <th>项目</th>
-                    <th>操作</th>
+                    <th data-i18n="tools.actions">操作</th>
                   </tr>
                 </thead>
                 <tbody id="custom-dict-tbody"></tbody>
@@ -1262,7 +1219,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button id="custom-dict-done" class="pill-button" type="button">关闭</button>
+            <button id="custom-dict-done" class="pill-button" type="button" data-i18n="tools.close">关闭</button>
           </div>
         </section>
       </div>
@@ -1271,24 +1228,24 @@
       <div id="batch-queue-modal" class="modal-overlay phase3-modal-overlay" hidden>
         <section class="modal-dialog phase3-modal-dialog phase3-modal-wide" role="dialog" aria-modal="true" aria-labelledby="batch-queue-title">
           <div class="modal-header">
-            <h3 id="batch-queue-title">批量图纸任务队列与 ZIP 汇总导出</h3>
+            <h3 id="batch-queue-title" data-i18n="batch.title">批量图纸任务队列与 ZIP 汇总导出</h3>
             <button id="batch-queue-close" class="modal-close" type="button" aria-label="关闭">×</button>
           </div>
           <div class="modal-body phase3-modal-body">
             <form id="batch-upload-form" class="phase3-batch-upload-box">
               <div class="phase3-form-grid">
                 <label class="phase3-field">
-                  <span>批次名称（可选）</span>
+                  <span data-i18n="batch.name">批次名称（可选）</span>
                   <input id="batch-name-input" type="text" placeholder="例如：2026-Q4 支架零件首检" />
                 </label>
                 <label class="phase3-field">
-                  <span>选择多张图纸（最多 50 张，支持 PDF/PNG/JPG/DXF/STEP）</span>
+                  <span data-i18n="batch.selectFiles">选择多张图纸（最多 50 张，支持 PDF/PNG/JPG/DXF/STEP）</span>
                   <input id="batch-files-input" type="file" multiple accept=".dxf,.dwg,.stp,.step,.qif,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" required />
                 </label>
               </div>
               <div class="phase3-batch-actions-row">
                 <label class="phase3-field phase3-field-compact">
-                  <span>导出模板</span>
+                  <span data-i18n="batch.template">导出模板</span>
                   <select id="batch-export-template">
                     <option value="standard">标准版检验表</option>
                     <option value="size_report">尺寸检测报告</option>
@@ -1296,19 +1253,19 @@
                     <option value="ppap">PPAP Dimensional</option>
                   </select>
                 </label>
-                <button id="batch-submit-btn" class="pill-button primary" type="submit">创建批量任务</button>
+                <button id="batch-submit-btn" class="pill-button primary" type="submit" data-i18n="batch.create">创建批量任务</button>
               </div>
             </form>
             <p id="batch-queue-status" class="phase3-status-hint" hidden></p>
             <div class="phase3-batch-split">
               <div class="phase3-batch-list-col">
-                <div class="phase3-section-title">最近批次</div>
+                <div class="phase3-section-title" data-i18n="batch.recent">最近批次</div>
                 <div id="batch-list-container" class="phase3-batch-list"></div>
               </div>
               <div class="phase3-batch-detail-col">
                 <div class="phase3-section-header">
-                  <span id="batch-detail-title" class="phase3-section-title">批次明细</span>
-                  <a id="batch-export-zip-btn" class="pill-button subtle" href="#" download hidden>打包下载 ZIP 汇总</a>
+                  <span id="batch-detail-title" class="phase3-section-title" data-i18n="batch.details">批次明细</span>
+                  <a id="batch-export-zip-btn" class="pill-button subtle" href="#" download hidden data-i18n="batch.downloadZip">打包下载 ZIP 汇总</a>
                 </div>
                 <div id="batch-detail-summary" class="phase3-ecn-summary-bar" hidden></div>
                 <div class="phase3-table-wrap">
@@ -1319,7 +1276,7 @@
                         <th>状态</th>
                         <th>识别项</th>
                         <th>质量门禁</th>
-                        <th>操作</th>
+                        <th data-i18n="tools.actions">操作</th>
                       </tr>
                     </thead>
                     <tbody id="batch-jobs-tbody"></tbody>
@@ -1329,8 +1286,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button id="batch-queue-refresh" class="pill-button subtle" type="button">刷新状态</button>
-            <button id="batch-queue-done" class="pill-button" type="button">关闭</button>
+            <button id="batch-queue-refresh" class="pill-button subtle" type="button" data-i18n="batch.refresh">刷新状态</button>
+            <button id="batch-queue-done" class="pill-button" type="button" data-i18n="tools.close">关闭</button>
           </div>
         </section>
       </div>
@@ -1419,9 +1376,9 @@
                 </div>
                 <ul id="edit-validation-warnings" class="edit-validation-warnings" hidden></ul>
                 <div class="edit-crop-actions">
-                  <button id="edit-rerun-ocr-0" class="pill-button subtle" type="button">重跑 OCR</button>
-                  <button id="edit-rerun-ocr-90" class="pill-button subtle" type="button">旋转 90° 重识别</button>
-                  <button id="edit-next-flagged" class="pill-button subtle" type="button" title="跳转到下一条红/黄待复核项">下一待复核 (Tab)</button>
+                  <button id="edit-rerun-ocr-0" class="pill-button subtle" type="button" data-i18n="workbench.rerunOcr">重跑 OCR</button>
+                  <button id="edit-rerun-ocr-90" class="pill-button subtle" type="button" data-i18n="workbench.rotateRerun">旋转 90° 重识别</button>
+                  <button id="edit-next-flagged" class="pill-button subtle" type="button" title="跳转到下一条红/黄待复核项" data-i18n="workbench.nextFlagged">下一待复核 (Tab)</button>
                 </div>
               </div>
             </div>
@@ -1953,8 +1910,8 @@
       <section class="modal-dialog coss-model-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="model-settings-title">
         <div class="modal-header">
           <div>
-            <h2 id="model-settings-title">OCR 与 VLM 模型配置</h2>
-            <p class="coss-modal-sub">OCR 为基础必选（已内置离线 RapidOCR）；VLM 为可选视觉大模型，用于标题栏抽取、疑难切片复读与红灯冲突复核。</p>
+            <h2 id="model-settings-title" data-i18n="models.title">OCR 与 VLM 模型配置</h2>
+            <p class="coss-modal-sub" data-i18n="models.intro">OCR 为基础必选（已内置离线 RapidOCR）；VLM 为可选视觉大模型，用于标题栏抽取、疑难切片复读与红灯冲突复核。</p>
           </div>
           <button id="model-settings-close" class="modal-close" type="button" aria-label="关闭">×</button>
         </div>
@@ -1964,18 +1921,18 @@
           <section class="coss-ms-section">
             <div class="coss-ms-section-head">
               <div>
-                <h3>VLM 视觉大模型 <span class="coss-ms-tag optional">可选增强</span></h3>
-                <p>支持任意 OpenAI 兼容接口（推荐本地 Ollama / mlx-vlm / vLLM，图纸不出内网）。<a href="/help#models" target="_blank" rel="noreferrer">查看详细说明 ↗</a></p>
+                <h3><span data-i18n="models.vlmHeading">VLM 视觉大模型</span> <span class="coss-ms-tag optional" data-i18n="models.optional">可选增强</span></h3>
+                <p><span data-i18n="models.localOptions">支持任意 OpenAI 兼容接口（推荐本地 Ollama / mlx-vlm / vLLM，图纸不出内网）。</span><a href="/help#models" target="_blank" rel="noreferrer" data-i18n="models.learn">查看详细说明 ↗</a></p>
               </div>
-              <span id="ms-vlm-live-pill" class="coss-ms-pill neutral">未配置</span>
+              <span id="ms-vlm-live-pill" class="coss-ms-pill neutral" data-i18n="models.unconfigured">未配置</span>
             </div>
 
             <div class="coss-ms-presets" aria-label="常用接口模板">
-              <span class="coss-ms-preset-label">快速填入：</span>
-              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:11434/v1" data-vlm-preset-model="qwen2.5vl:7b">Ollama 本地</button>
-              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:8090/v1" data-vlm-preset-model="mlx-community/Qwen3-VL-8B-Instruct-4bit">mlx-vlm 本地</button>
-              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:8001/v1" data-vlm-preset-model="">vLLM 本地</button>
-              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="https://api.siliconflow.cn/v1" data-vlm-preset-model="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动</button>
+              <span class="coss-ms-preset-label" data-i18n="models.presets">快速填入：</span>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:11434/v1" data-vlm-preset-model="qwen2.5vl:7b" data-i18n="models.ollama">Ollama 本地</button>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:8090/v1" data-vlm-preset-model="mlx-community/Qwen3-VL-8B-Instruct-4bit" data-i18n="models.mlx">mlx-vlm 本地</button>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="http://127.0.0.1:8001/v1" data-vlm-preset-model="" data-i18n="models.vllm">vLLM 本地</button>
+              <button type="button" class="coss-ms-preset-btn" data-vlm-preset-url="https://api.siliconflow.cn/v1" data-vlm-preset-model="Qwen/Qwen2.5-VL-72B-Instruct" data-i18n="models.siliconflow">硅基流动</button>
             </div>
 
             <div class="coss-ms-grid">
@@ -1988,24 +1945,24 @@
                 <input id="ms-vlm-model" type="text" placeholder="例如 qwen2.5vl:7b" autocomplete="off" />
               </label>
               <label class="coss-ms-field">
-                <span>API Key <small id="ms-vlm-key-hint">（本地服务可留空）</small></span>
+                <span>API Key <small id="ms-vlm-key-hint" data-i18n="models.localKey">（本地服务可留空）</small></span>
                 <input id="ms-vlm-api-key" type="password" placeholder="留空则保持不变 / 本地免密" autocomplete="new-password" />
               </label>
               <label class="coss-ms-field">
-                <span>标注切片复读策略</span>
+                <span data-i18n="models.cropStrategy">标注切片复读策略</span>
                 <select id="ms-vlm-crop-mode">
-                  <option value="off">关闭（仅用于标题栏与红灯冲突复核）</option>
-                  <option value="uncertain">仅复读低置信 / 疑难标注（推荐）</option>
-                  <option value="all">复读全部标注（最准但较慢）</option>
+                  <option value="off" data-i18n="models.cropOff">关闭（仅用于标题栏与红灯冲突复核）</option>
+                  <option value="uncertain" data-i18n="models.cropUncertain">仅复读低置信 / 疑难标注（推荐）</option>
+                  <option value="all" data-i18n="models.cropAll">复读全部标注（最准但较慢）</option>
                 </select>
               </label>
             </div>
 
             <div class="coss-ms-test-row">
-              <button id="ms-vlm-test-btn" class="coss-btn coss-btn-outline coss-btn-sm" type="button">测试 VLM 连接</button>
+              <button id="ms-vlm-test-btn" class="coss-btn coss-btn-outline coss-btn-sm" type="button" data-i18n="models.testConnection">测试 VLM 连接</button>
               <label class="coss-ms-clear-check" id="ms-clear-vlm-key-wrap" hidden>
                 <input id="ms-clear-vlm-key" type="checkbox" />
-                <span>清除已保存 Key</span>
+                <span data-i18n="models.clearSaved">清除已保存 Key</span>
               </label>
               <span id="ms-vlm-test-msg" class="coss-ms-test-msg"></span>
             </div>
@@ -2016,15 +1973,15 @@
           <section class="coss-ms-section">
             <div class="coss-ms-section-head">
               <div>
-                <h3>OCR 基础识别引擎 <span class="coss-ms-tag required">扫描图必选 · 默认 RapidOCR</span></h3>
-                <p>已就绪的引擎会自动出现在工作台下拉菜单中；未安装或未配置密钥的引擎会自动隐藏。</p>
+                <h3><span data-i18n="models.ocrHeading">OCR 基础识别引擎</span> <span class="coss-ms-tag required" data-i18n="models.required">扫描图必选 · 默认 RapidOCR</span></h3>
+                <p data-i18n="models.engines">已就绪的引擎会自动出现在工作台下拉菜单中；未安装或未配置密钥的引擎会自动隐藏。</p>
               </div>
             </div>
 
             <div id="ms-ocr-provider-list" class="coss-ms-provider-list"></div>
 
             <details class="coss-ms-credentials">
-              <summary>配置扩展云端 OCR / 硅基流动密钥（可选）</summary>
+              <summary data-i18n="models.credentials">配置扩展云端 OCR / 硅基流动密钥（可选）</summary>
               <div class="coss-ms-grid coss-ms-cred-grid">
                 <label class="coss-ms-field">
                   <span>SiliconFlow API Key <small id="ms-sf-key-status"></small></span>
@@ -2044,9 +2001,9 @@
                 </label>
               </div>
               <div class="coss-ms-clear-row">
-                <label class="coss-ms-clear-check" id="ms-clear-sf-wrap" hidden><input id="ms-clear-sf" type="checkbox" /><span>清除硅基流动 Key</span></label>
-                <label class="coss-ms-clear-check" id="ms-clear-aliyun-wrap" hidden><input id="ms-clear-aliyun" type="checkbox" /><span>清除阿里云 AppCode</span></label>
-                <label class="coss-ms-clear-check" id="ms-clear-baidu-wrap" hidden><input id="ms-clear-baidu" type="checkbox" /><span>清除百度 OCR 密钥</span></label>
+                <label class="coss-ms-clear-check" id="ms-clear-sf-wrap" hidden><input id="ms-clear-sf" type="checkbox" /><span data-i18n="models.clearSiliconflow">清除硅基流动 Key</span></label>
+                <label class="coss-ms-clear-check" id="ms-clear-aliyun-wrap" hidden><input id="ms-clear-aliyun" type="checkbox" /><span data-i18n="models.clearAliyun">清除阿里云 AppCode</span></label>
+                <label class="coss-ms-clear-check" id="ms-clear-baidu-wrap" hidden><input id="ms-clear-baidu" type="checkbox" /><span data-i18n="models.clearBaidu">清除百度 OCR 密钥</span></label>
               </div>
             </details>
           </section>
@@ -2056,7 +2013,7 @@
           <span id="ms-save-status" class="coss-ms-save-status"></span>
           <div class="coss-ms-footer-actions">
             <button id="model-settings-cancel" class="coss-btn coss-btn-outline coss-btn-sm" type="button">取消</button>
-            <button id="model-settings-save" class="coss-btn coss-btn-primary coss-btn-sm" type="button">保存并立即生效</button>
+            <button id="model-settings-save" class="coss-btn coss-btn-primary coss-btn-sm" type="button" data-i18n="models.save">保存并立即生效</button>
           </div>
         </div>
       </section>
@@ -2084,12 +2041,12 @@
     </div>
     <script src="https://res.wx.qq.com/connect/zh_CN/htmledition/js/wxLogin.js"></script>
     <script id="gdt-symbol-catalog" type="application/json">__GDT_SYMBOL_CATALOG__</script>
-    <script src="/static/i18n.js?v=20261212-export-error-v1"></script>
+    <script src="/static/js/language-preference.js?v=1"></script>
+    <script src="/static/i18n.js?v=20261212-workbench-brand-v1"></script>
     <script src="/static/annotation-form-config.js?v=20260715-category-group-v1-gdt-font-v1"></script>
     <script src="/static/app.js?v=20261212-rotated-export-v1"></script>
-    <script type="module" src="/static/js/workbench-enhancements.js?v=20261209-model-cfg-v1"></script>
+    <script type="module" src="/static/js/workbench-enhancements.js?v=20261210-language-v1"></script>
     <script type="module" src="/static/js/phase2-3-tools.js"></script>
     <script type="module" src="/static/js/coss-workbench.js?v=20261202-coss-v4"></script>
-    <script type="module" src="/static/workbench-3d.js?v=20261209-offline-3d-v1"></script>
   </body>
 </html>

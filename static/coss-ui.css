@@ -2965,9 +2965,11 @@ body.coss-dock-bottom [data-tab-page="candidates"] .gdt-table tr.candidate-rejec
   transform: translateX(2px);
 }
 
-/* Right Column: 3D Preview Card + Always-Expanded Guide Card */
-.coss-idle-preview-card,
+/* Right Column: Usage Guide */
 .coss-idle-guide-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--coss-border);
   border-radius: var(--coss-radius-2xl);
   background: var(--coss-surface);
@@ -2975,7 +2977,6 @@ body.coss-dock-bottom [data-tab-page="candidates"] .gdt-table tr.candidate-rejec
   overflow: hidden;
 }
 
-.coss-idle-card-head,
 .coss-idle-guide-head {
   display: flex;
   align-items: center;
@@ -2986,70 +2987,18 @@ body.coss-dock-bottom [data-tab-page="candidates"] .gdt-table tr.candidate-rejec
   background: var(--coss-sidebar);
 }
 
-.coss-idle-card-title {
-  color: var(--coss-fg-strong);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.coss-idle-card-badge {
+.coss-idle-guide-heading {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 7px;
-  border: 1px solid var(--coss-border);
-  border-radius: 999px;
-  background: var(--coss-surface);
-  color: var(--coss-muted-fg);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.coss-idle-preview-card .idle-hero-art {
-  position: relative;
-  height: 196px;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background-color: var(--coss-surface-subtle);
-  background-image: radial-gradient(var(--coss-canvas-dot) 1px, transparent 1px);
-  background-size: 16px 16px;
-  color: var(--coss-info);
-  overflow: hidden;
-}
-
-.coss-idle-preview-card .idle-hero-art.is-3d-ready #idle-blueprint-fallback {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.coss-idle-guide-card {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.coss-idle-guide-head .idle-guide-button {
-  width: auto;
-  min-height: 24px;
-  height: 24px;
-  padding: 0;
   gap: 6px;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
+  min-height: 24px;
+  margin: 0;
   color: var(--coss-fg-strong);
   font-size: 12.5px;
   font-weight: 600;
-  box-shadow: none !important;
 }
 
-.coss-idle-guide-head .idle-guide-button:hover {
-  color: var(--coss-info);
-  box-shadow: none !important;
-}
-
-.coss-idle-guide-head .idle-guide-button svg {
+.coss-idle-guide-heading svg {
   width: 14px;
   height: 14px;
   color: var(--coss-muted-fg);
@@ -3959,27 +3908,24 @@ body.theme-light .history-library-item:hover {
   .topbar,
   .theme-light .topbar,
   body.theme-dark .topbar {
-    height: auto !important;
-    min-height: 46px !important;
-    flex-wrap: wrap !important;
-    padding: 6px 8px !important;
-    row-gap: 6px !important;
-  }
-
-  .app-frame {
-    grid-template-rows: auto 0 minmax(0, 1fr) !important;
+    padding-inline: 8px !important;
   }
 
   .topbar-left {
-    flex: 1 1 100%;
-    min-width: 0;
+    flex: 1 1 32px;
+    min-width: 32px;
   }
 
   .topbar-actions {
-    flex: 1 1 100%;
-    justify-content: flex-end;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: safe flex-end;
     overflow-x: auto;
-    padding-bottom: 1px;
+    scrollbar-width: none;
+  }
+
+  .topbar-actions > * {
+    flex-shrink: 0;
   }
 
   #admin-nav-link {

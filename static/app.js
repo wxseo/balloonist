@@ -12,8 +12,6 @@ const idleUploadZone = document.querySelector(".idle-upload-zone");
 const idleHistoryButton = document.querySelector("#idle-history-button");
 const idleHistoryCount = document.querySelector("#idle-history-count");
 const idleActionGrid = document.querySelector(".idle-action-grid");
-const idleGuideButton = document.querySelector("#idle-guide-button");
-const idleGuidePanel = document.querySelector("#idle-guide-panel");
 const sampleHistoryConfirmOverlay = document.querySelector("#sample-history-confirm-overlay");
 const sampleHistoryConfirmDialog = document.querySelector("#sample-history-confirm-dialog");
 const sampleHistoryConfirmClose = document.querySelector("#sample-history-confirm-close");
@@ -1096,7 +1094,7 @@ let partialResultReadOnly = false;
 let partialRenderedJobId = null;
 let partialRenderedRevision = -1;
 let currentTheme = window.localStorage.getItem("drawingOcrTheme") || "light";
-let currentLanguage = window.localStorage.getItem("drawingOcrLanguage") || "zh";
+let currentLanguage = languagePreference.get();
 let currentStatusKey = "status.idle";
 let statusSuccessTimer = null;
 let bubbleStyle = window.localStorage.getItem("drawingOcrBubbleStyle") || "teardrop"; // "teardrop" | "circle"
@@ -1200,7 +1198,6 @@ idleSampleButton?.addEventListener("click", requestSampleDrawing);
 sidebarIdleSampleButton?.addEventListener("click", requestSampleDrawing);
 idleUploadZone?.addEventListener("click", requestDrawingUpload);
 idleHistoryButton?.addEventListener("click", openHistoryLibrary);
-idleGuideButton?.addEventListener("click", toggleIdleGuide);
 headerHistoryLibraryButton?.addEventListener("click", openHistoryLibrary);
 newDrawingButton?.addEventListener("click", requestDrawingUpload);
 feedbackOpenButton?.addEventListener("click", openFeedbackPanel);
@@ -1773,20 +1770,6 @@ async function openHistoryLibrary() {
   setHidden(historyLibraryModal, false);
   historyLibrarySearch?.focus();
   await refreshHistoryLibrary();
-}
-
-function toggleIdleGuide() {
-  if (!idleGuidePanel || !idleGuideButton) {
-    return;
-  }
-  const show = idleGuidePanel.hidden;
-  idleGuidePanel.hidden = !show;
-  idleGuideButton.setAttribute("aria-expanded", String(show));
-  if (show) {
-    requestAnimationFrame(() => {
-      idleGuidePanel.scrollIntoView({ behavior: "smooth", block: "end" });
-    });
-  }
 }
 
 async function refreshHistoryLibrary() {
@@ -8200,7 +8183,11 @@ function applyLanguage({ rerender = true } = {}) {
   document.querySelectorAll("[data-i18n-alt]").forEach((element) => {
     element.setAttribute("alt", t(element.dataset.i18nAlt));
   });
-  document.title = language === "en" ? "Drawing OCR Workbench" : "Drawing OCR Workbench";
+  document.title = t("brand.workbenchTitle");
+  const localVlmBadge = document.querySelector("#local-vlm-status-badge");
+  if (localVlmBadge?.dataset.model) {
+    localVlmBadge.textContent = t("models.vlmOnline", { model: localVlmBadge.dataset.model });
+  }
   languageToggleLabel.textContent = language === "en" ? "中" : "EN";
   if (languageToggleGlyph) {
     languageToggleGlyph.textContent = language === "en" ? "中" : "文";
@@ -8261,7 +8248,7 @@ function applyLanguage({ rerender = true } = {}) {
 
 function toggleLanguage() {
   currentLanguage = currentLanguage === "en" ? "zh" : "en";
-  window.localStorage.setItem("drawingOcrLanguage", currentLanguage);
+  languagePreference.save(currentLanguage);
   applyLanguage();
 }
 

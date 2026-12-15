@@ -31,6 +31,11 @@ def test_save_annotation_state_persists_bubble_style_and_scale(monkeypatch, tmp_
         result=result,
     )
 
+    from app import job_store
+    path = tmp_path / "jobs.sqlite3"
+    job_store.init_job_store(path)
+    job_store.save_job(record, path)
+    monkeypatch.setattr(main, "save_annotation_revision", lambda *args: job_store.save_annotation_revision(*args, db_path=path))
     with main.jobs_lock:
         previous = main.jobs.get(job_id)
         main.jobs[job_id] = record
@@ -97,6 +102,11 @@ def test_save_annotation_state_preserves_extended_annotation_properties(monkeypa
         result=result,
     )
 
+    from app import job_store
+    path = tmp_path / "jobs.sqlite3"
+    job_store.init_job_store(path)
+    job_store.save_job(record, path)
+    monkeypatch.setattr(main, "save_annotation_revision", lambda *args: job_store.save_annotation_revision(*args, db_path=path))
     with main.jobs_lock:
         previous = main.jobs.get(job_id)
         main.jobs[job_id] = record
@@ -163,8 +173,10 @@ def test_save_characteristics_also_populates_legacy_hits_and_audit(monkeypatch, 
         result=result,
     )
     revisions = []
-    monkeypatch.setattr(main, "save_annotation_revision", lambda *args: revisions.append(args))
-    monkeypatch.setattr(main, "save_job", lambda _record: None)
+    def save_revision(job_id, user_id, before, after, record):
+        revisions.append((job_id, user_id, before, after))
+        record.annotation_state = after
+    monkeypatch.setattr(main, "save_annotation_revision", save_revision)
 
     with main.jobs_lock:
         previous = main.jobs.get(job_id)

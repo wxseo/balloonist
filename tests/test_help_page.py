@@ -38,6 +38,8 @@ def test_help_header_links_home_without_showing_a_login_button() -> None:
     assert 'id="help-login-button"' not in html
     assert '<a class="brand" href="/"' in html
     assert '<a class="app-link" href="/app"><span data-i18n="backWorkbench">返回工作台</span>' in html
+    assert 'href="https://github.com/wxseo/balloonist" target="_blank"' in html
+    assert 'class="nav-github-icon"' in html
     assert "const loginButton" not in script
 
 

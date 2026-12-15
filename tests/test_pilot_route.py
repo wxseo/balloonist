@@ -43,8 +43,7 @@ def test_legacy_edit_and_delete_replace_initial_v2_snapshot(tmp_path, monkeypatc
     record = install_record('pilotedit', user, tmp_path)
     record.result.inspection_items_v2 = main.v2_items_for_record(record)
     events = []
-    monkeypatch.setattr(main, 'save_job', lambda *args: None)
-    monkeypatch.setattr(main, 'save_annotation_revision', lambda *args: None)
+    monkeypatch.setattr(main, 'persist_annotations', lambda record, state: setattr(record, 'annotation_state', state))
     monkeypatch.setattr(main, 'append_training_feedback', lambda *args: events.append(args))
     try:
         edited = record.result.gdt_dimensions[0].model_copy(deep=True)
