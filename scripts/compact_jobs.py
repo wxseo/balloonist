@@ -23,7 +23,7 @@ def check_offline(path):
             try:
                 if fd.samefile(path):
                     raise RuntimeError("database open by PID " + fd.parts[2])
-            except FileNotFoundError:
+            except OSError:
                 pass
 
 
