@@ -206,3 +206,69 @@ def test_hybrid_mode_keeps_model_and_full_page_legacy_results(tmp_path: Path, mo
     assert any(hit.annotation_type == "note" for hit in result.gdt_dimensions)
     assert any(hit.annotation_type != "note" for hit in result.gdt_dimensions)
     assert result.page_artifacts[0].ocr_strategy.startswith("hybrid+")
+
+
+def test_protected_area_excludes_only_the_selected_vector_page(tmp_path, monkeypatch):
+    import pymupdf
+
+    path = tmp_path / "two-pages.pdf"
+    with pymupdf.open() as doc:
+        for _ in range(2):
+            page = doc.new_page(width=300, height=200)
+            page.insert_text((40, 60), "R12")
+            page.insert_text((190, 60), "R25")
+        doc.save(path)
+    monkeypatch.setattr("app.pipeline.PILOT_REVIEW_ONLY", False)
+    monkeypatch.setattr("app.pipeline.OUTPUT_DIR", tmp_path)
+    options = ProcessingOptions(ocr=OcrOptions(provider="mock"))
+    options.rules.protected_areas = [{"page": 1, "bbox": [0, 0, 300, 300]}]
+
+    result = process_drawing(path, path.name, options)
+    assert [(box.page, box.text) for box in result.ocr_items] == [(1, "R25"), (2, "R12"), (2, "R25")]
+    assert [(hit.bubble_number, hit.text) for hit in result.gdt_dimensions] == [(1, "R25"), (2, "R12"), (3, "R25")]
+    assert len(result.inspection_items_v2) == len(result.standard_characteristics) == 3
+
+
+def test_scaled_protected_area_masks_and_filters_supplemental_hits(tmp_path, monkeypatch):
+    from app.models import GdtDimensionHit
+
+    path = tmp_path / "drawing.png"
+    image = Image.new("RGB", (400, 200), "white")
+    image.paste("black", (60, 50, 80, 65))
+    image.paste("black", (30, 25, 40, 32))
+    image.save(path)
+    monkeypatch.setattr("app.pipeline.OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr("app.pipeline.should_run_vertical_ocr", lambda path: False)
+    monkeypatch.setattr("app.pipeline.recognize_fcf_regions", lambda *args, **kwargs: [
+        GdtDimensionHit(page=1, bubble_number=0, text="R5", source_text="R5", category="radius", bbox=[60, 50, 80, 65])
+    ])
+    options = ProcessingOptions(ocr=OcrOptions(provider="mock"), preprocess=PreprocessOptions(enabled=True, scale=2))
+    options.rules.protected_areas = [{"page": 1, "bbox": [45, 45, 95, 70]}]
+
+    result = process_drawing(path, path.name, options)
+    assert [box.text for box in result.ocr_items] == ["7.95±0.04"]
+    assert [hit.bubble_number for hit in result.gdt_dimensions] == [1]
+    with Image.open(tmp_path / result.job_id / "preprocessed/page-1-masked.png") as masked:
+        assert masked.getpixel((140, 115)) == (255, 255, 255)
+        assert masked.getpixel((70, 57)) == (0, 0, 0)
+
+
+def test_protected_area_renumbers_detector_results_before_export(tmp_path, monkeypatch):
+    path = tmp_path / "drawing.png"
+    Image.new("RGB", (400, 200), "white").save(path)
+    notes = [
+        parse_note_characteristic(text, page=1, bbox=[20, y, 180, y + 20],
+                                  detector_confidence=0.95, ocr_confidence=0.9, model_version="test")
+        for text, y in [("1. REMOVE ALL BURRS", 20), ("2. BREAK SHARP EDGES", 90)]
+    ]
+    for index, note in enumerate(notes, 1):
+        note.bubble_number = index
+    monkeypatch.setattr("app.pipeline.OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr("app.pipeline.RECOGNITION_ENGINE", "model")
+    monkeypatch.setattr("app.pipeline.recognize_pages_with_model", lambda *args: ModelRecognitionOutcome(notes, {}))
+    options = ProcessingOptions(ocr=OcrOptions(provider="mock"))
+    options.rules.protected_areas = [{"page": 1, "bbox": [0, 0, 200, 60]}]
+
+    result = process_drawing(path, path.name, options)
+    assert [hit.text for hit in result.gdt_dimensions] == ["2. BREAK SHARP EDGES"]
+    assert [item["balloon_number"] for item in result.standard_characteristics] == ["1"]

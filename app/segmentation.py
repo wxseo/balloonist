@@ -458,12 +458,33 @@ def dedupe_regions(regions: list[SegmentationRegion]) -> list[SegmentationRegion
     return unique
 
 
+def in_protected_area(page: int, bbox: list[float], areas: list[dict]) -> bool:
+    """Use the text center in original page coordinates so neighboring labels can touch the mask."""
+    if not areas or len(bbox) != 4:
+        return False
+    x, y = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
+    for area in areas:
+        if int(area.get("page") or page) != page:
+            continue
+        polygon = area.get("polygon")
+        rect = area.get("bbox")
+        if isinstance(polygon, list) and len(polygon) >= 3:
+            if cv2.pointPolygonTest(np.asarray(polygon, dtype=np.float32), (x, y), False) >= 0:
+                return True
+        elif isinstance(rect, list) and len(rect) == 4:
+            left, top, right, bottom = map(float, rect)
+            if min(left, right) <= x <= max(left, right) and min(top, bottom) <= y <= max(top, bottom):
+                return True
+    return False
+
+
 def create_white_masked_work_copy(
     image_path: Path,
     regions: list[SegmentationRegion],
     output_path: Path,
     *,
     protected_areas: list[dict] | None = None,
+    protected_area_scale: float = 1.0,
     mask_tables: bool = True,
     mask_gdt_frames: bool = True,
     mask_frame_zones: bool = True,
@@ -520,12 +541,12 @@ def create_white_masked_work_copy(
         polygon = area.get("polygon")
         bbox = area.get("bbox")
         if isinstance(polygon, list) and len(polygon) >= 3:
-            pts = np.array([[int(round(p[0])), int(round(p[1]))] for p in polygon if len(p) >= 2], dtype=np.int32)
+            pts = np.array([[round(p[0] * protected_area_scale), round(p[1] * protected_area_scale)] for p in polygon if len(p) >= 2], dtype=np.int32)
             if len(pts) >= 3:
                 cv2.fillPoly(masked, [pts], (255, 255, 255))
                 protected_count += 1
         elif isinstance(bbox, list) and len(bbox) == 4:
-            x1, y1, x2, y2 = [int(round(v)) for v in bbox]
+            x1, y1, x2, y2 = [round(v * protected_area_scale) for v in bbox]
             cv2.rectangle(masked, (max(0, x1), max(0, y1)), (min(w, x2), min(h, y2)), (255, 255, 255), -1)
             protected_count += 1
 

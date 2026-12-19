@@ -599,14 +599,7 @@ function initBatchQueueTool() {
     if (nameInput?.value?.trim()) {
       fd.append("name", nameInput.value.trim());
     }
-    const providerEl = document.getElementById("recognition-route");
-    if (providerEl?.value) {
-      fd.append("ocr_provider", providerEl.value);
-    }
-    const vlmToggle = document.getElementById("vlm-crop-reread-toggle");
-    if (vlmToggle) {
-      fd.append("vlm_crop_reread", vlmToggle.checked ? "uncertain" : "off");
-    }
+    appendRecognitionEngine(fd);
 
     if (submitBtn) submitBtn.disabled = true;
     setStatusHint(statusEl, `正在提交 ${files.length} 张图纸至批量队列…`);

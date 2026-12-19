@@ -38,6 +38,7 @@ from app.model_recognition import (
     bbox_overlap_over_smaller,
     fuse_model_and_legacy,
     fuse_model_and_legacy_hits,
+    number_characteristics,
     recognize_pages_with_model,
 )
 from app.miss_detection import find_suspected_misses
@@ -58,7 +59,7 @@ from app.region_ocr import refine_suspicious_vertical_dimensions
 from app.rules.confidence import summarize_quality_gates
 from app.rules.custom_dictionary import apply_custom_dictionary_to_boxes
 from app.schema.characteristic import build_standard_characteristics
-from app.segmentation import create_white_masked_work_copy, segment_drawing_regions
+from app.segmentation import create_white_masked_work_copy, in_protected_area, segment_drawing_regions
 from app.source_analysis import analyze_document_sources, analyze_image_quality
 from app.spatial_association import attach_leader_candidates
 from app.vision.gdt_fcf_pipeline import recognize_fcf_regions
@@ -260,6 +261,7 @@ def process_drawing(
     }
     model_outcome = None
     use_model_results = False
+    protected_areas = options.rules.protected_areas
     if RECOGNITION_ENGINE in {"model", "hybrid"}:
         for image_path in page_image_map.values():
             validate_source_pixels(*image_size(image_path))
@@ -362,7 +364,7 @@ def process_drawing(
             # Phase 2.1: White-mask border zones, tables, FCF boxes, and user Protected Areas before regular OCR
             page_protected = [
                 area
-                for area in (options.rules.protected_areas or [])
+                for area in protected_areas
                 if int(area.get("page") or page_number) == page_number
             ]
             if page_protected or any(r.kind in {"frame_zone", "table", "gdt_frame"} for r in segmentation_regions):
@@ -372,6 +374,7 @@ def process_drawing(
                     segmentation_regions,
                     masked_path,
                     protected_areas=page_protected,
+                    protected_area_scale=actual_scale,
                 )
                 if mask_stats.get("masked_regions") or mask_stats.get("protected_areas"):
                     page_notices.append(
@@ -494,7 +497,8 @@ def process_drawing(
                         diagnostics["title_block_metadata"] = tb_meta
                         if tb_meta.get("general_tolerance_standard") and not options.rules.general_tolerance_standard:
                             options.rules.general_tolerance_standard = tb_meta["general_tolerance_standard"]
-        ocr_items.extend(page_items)
+        # Vector text and recovery passes can bypass the raster mask.
+        ocr_items.extend(item for item in page_items if not in_protected_area(page_number, item.bbox, protected_areas))
         diagnostics["notices"].extend(page_notices)
         page_diagnostics = {
             "page": page_number,
@@ -584,6 +588,8 @@ def process_drawing(
                 provider_name=options.ocr.provider if options.ocr.provider == "rapidocr" else "rapidocr",
             )
             selected_hits.extend(fcf_hits)
+    if protected_areas:
+        selected_hits = [hit for hit in selected_hits if not in_protected_area(hit.page, hit.bbox, protected_areas)]
     gdt_dimensions = number_gdt_hits(dedupe_gdt_dimensions(selected_hits))
 
     # Phase 2.4: Optional lightweight VLM title-block semantic extraction (only when configured)
@@ -608,6 +614,11 @@ def process_drawing(
 
     legacy_gdt_dimensions = gdt_dimensions
     characteristics = characteristics_from_gdt(legacy_gdt_dimensions)
+    if model_outcome is not None and protected_areas:
+        model_outcome.characteristics = number_characteristics([
+            item for item in model_outcome.characteristics
+            if not in_protected_area(item.page, item.bbox, protected_areas)
+        ])
     if RECOGNITION_ENGINE == "hybrid" and model_outcome is not None and model_outcome.characteristics:
         characteristics = fuse_model_and_legacy(model_outcome.characteristics, legacy_gdt_dimensions)
         gdt_dimensions = number_gdt_hits(

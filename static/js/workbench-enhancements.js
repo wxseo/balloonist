@@ -18,6 +18,26 @@ import {
 } from "./quality-gate.js?v=20261202-coss-v6";
 
 let clickBalloonMode = false;
+const providerKey = "drawingOcrProvider";
+const vlmToggleKey = "drawingOcrVlmEnabled";
+
+function initEnginePreferences() {
+  const route = document.getElementById("recognition-route");
+  const provider = document.getElementById("ocr-provider");
+  const toggle = document.getElementById("vlm-crop-reread-toggle");
+  // The idle selector forwards changes to the main route. Config refreshes set both together.
+  route.addEventListener("change", () => {
+    if (route.value === provider.value) return;
+    provider.value = route.value;
+    localStorage.setItem(providerKey, route.value);
+  });
+  provider.addEventListener("change", () => {
+    route.value = provider.value;
+    localStorage.setItem(providerKey, route.value);
+    route.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  toggle.addEventListener("change", () => localStorage.setItem(vlmToggleKey, String(toggle.checked)));
+}
 
 async function syncEditionConfig() {
   try {
@@ -42,11 +62,12 @@ async function syncEditionConfig() {
     const preferredProvider = availableList.includes(cfg.default_ocr_provider)
       ? cfg.default_ocr_provider
       : availableList[0];
+    const savedProvider = localStorage.getItem(providerKey);
+    const selectedProvider = availableList.includes(savedProvider) ? savedProvider : preferredProvider;
 
     ["ocr-provider", "recognition-route", "coss-idle-route-mirror"].forEach((id) => {
       const select = document.getElementById(id);
       if (!select) return;
-      const previous = select.value;
       select.replaceChildren();
       availableList.forEach((providerId) => {
         const opt = document.createElement("option");
@@ -60,10 +81,14 @@ async function syncEditionConfig() {
         }
         select.appendChild(opt);
       });
-      select.value = availableList.includes(previous) ? previous : preferredProvider;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
+      select.value = selectedProvider;
     });
+    document.getElementById("recognition-route").dispatchEvent(new Event("change", { bubbles: true }));
     const vlmWrap = document.getElementById("vlm-crop-reread-wrap");
+    const toggle = document.getElementById("vlm-crop-reread-toggle");
+    const enabled = localStorage.getItem(vlmToggleKey);
+    toggle.value = cfg.vlm_crop_reread === "all" ? "all" : "uncertain";
+    toggle.checked = enabled === null ? ["uncertain", "all"].includes(cfg.vlm_crop_reread) : enabled === "true";
     const vlmBadge = document.getElementById("local-vlm-status-badge");
     if (vlmWrap) {
       if (cfg.local_vlm?.available) {
@@ -121,6 +146,7 @@ function initModelSettingsModal() {
     modelInput.value = data.vlm_model || "";
     apiKeyInput.value = "";
     cropModeSelect.value = data.vlm_crop_reread || "off";
+    cropModeSelect.dataset.savedMode = cropModeSelect.value;
     clearVlmCheck.checked = false;
     clearVlmWrap.hidden = !data.has_vlm_api_key;
     vlmKeyHint.dataset.i18n = data.has_vlm_api_key ? "models.savedKey" : "models.localKey";
@@ -289,6 +315,9 @@ function initModelSettingsModal() {
         throw new Error(errPayload.detail || `保存失败（${resp.status}）`);
       }
       const updated = await resp.json();
+      if (updated.vlm_crop_reread !== cropModeSelect.dataset.savedMode) {
+        localStorage.removeItem(vlmToggleKey);
+      }
       renderSettings(updated);
       await syncEditionConfig();
       saveStatus.textContent = "已保存并立即生效";
@@ -461,6 +490,7 @@ function initQualityGateHooks() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initEnginePreferences();
   syncEditionConfig();
   initModelSettingsModal();
   initTranslucentBubblesToggle();

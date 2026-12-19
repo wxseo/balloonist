@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from typing import Annotated
 
+from app import config
 from app.auth import CurrentUser, init_auth_store
 from app.config import (
     ALLOWED_EXTENSIONS,
@@ -378,6 +379,7 @@ def app_config(request: Request) -> dict[str, object]:
             "yellow": QUALITY_GATE_YELLOW_THRESHOLD,
         },
         "local_vlm": probe_local_vlm_status(),
+        "vlm_crop_reread": config.VLM_CROP_REREAD,
         "gdt_symbols": gdt_symbol_catalog(),
         "free_daily_job_limit": FREE_DAILY_JOB_LIMIT,
         "free_max_pages_per_job": FREE_MAX_PAGES_PER_JOB,

@@ -85,3 +85,61 @@ def test_help_page_documents_ocr_and_vlm_roles() -> None:
     assert "标题栏与技术要求抽取" in resp.text
     assert "疑难标注切片复读" in resp.text
     assert "红灯规则冲突定向复核" in resp.text
+
+
+def test_engine_preferences_survive_reload_and_upload():
+    import subprocess
+
+    static = Path(__file__).resolve().parents[1] / "static"
+    app = (static / "app.js").read_text(encoding="utf-8")
+    module = (static / "js/workbench-enhancements.js").read_text(encoding="utf-8")
+    runner = module[module.index("const providerKey"):module.index("function initModelSettingsModal")]
+    runner += app[app.index("function appendRecognitionEngine"):app.index("async function loadHistory")]
+    runner += """
+const assert = require("node:assert/strict");
+const storage = new Map();
+const localStorage = {getItem: key => storage.get(key) ?? null, setItem: (k,v) => storage.set(k,v)};
+const cfg = {available_ocr_providers: ["rapidocr", "local_paddle"], default_ocr_provider: "rapidocr",
+             local_vlm: {available: true}, vlm_crop_reread: "off"};
+const fetch = async () => ({ok: true, json: async () => cfg});
+const I18N = {zh: {}}, t = key => key;
+const defaultOcrProvider = cfg.default_ocr_provider;
+let elements;
+const document = {getElementById: id => elements[id], querySelector: key => elements[key.slice(1)],
+                  createElement: () => ({})};
+async function reload() {
+  elements = {};
+  for (const id of ["recognition-route", "ocr-provider", "coss-idle-route-mirror",
+                    "vlm-crop-reread-toggle", "vlm-crop-reread-wrap"]) {
+    elements[id] = Object.assign(new EventTarget(), {replaceChildren(){}, appendChild(){}});
+  }
+  initEnginePreferences();
+  await syncEditionConfig();
+}
+function submit() {
+  applyAutomaticRecognitionParameters();
+  const data = new Map();
+  appendRecognitionEngine({append: (k,v) => data.set(k,v)});
+  return [data.get("ocr_provider"), data.get("vlm_crop_reread")];
+}
+(async () => {
+  await reload();
+  const route = elements["recognition-route"], toggle = elements["vlm-crop-reread-toggle"];
+  route.value = "local_paddle";
+  route.dispatchEvent(new Event("change"));
+  toggle.checked = true;
+  toggle.dispatchEvent(new Event("change"));
+  assert.deepEqual(submit(), ["local_paddle", "uncertain"]);
+  await reload();
+  assert.deepEqual(submit(), ["local_paddle", "uncertain"]);
+  cfg.available_ocr_providers = ["rapidocr"];
+  cfg.vlm_crop_reread = "all";
+  await reload();
+  assert.deepEqual(submit(), ["rapidocr", "all"]);
+  elements["vlm-crop-reread-toggle"].checked = false;
+  elements["vlm-crop-reread-toggle"].dispatchEvent(new Event("change"));
+  await reload();
+  assert.deepEqual(submit(), ["rapidocr", "off"]);
+})();
+"""
+    subprocess.run(["node", "-e", runner], check=True)

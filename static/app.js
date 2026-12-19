@@ -565,7 +565,6 @@ let sampleExperienceSession = false;
 let authRequired = true;
 let wechatAuthEnabled = false;
 let adminPanelEnabled = false;
-let availableOcrProviders = [];
 let pendingSampleReplacement = null;
 let authPollTimer = null;
 let authStartTimer = null;
@@ -590,11 +589,8 @@ async function loadAppConfig() {
     authRequired = Boolean(config.auth_required);
     wechatAuthEnabled = Boolean(config.enable_wechat_auth);
     adminPanelEnabled = Boolean(config.enable_admin_panel);
-    availableOcrProviders = Array.isArray(config.available_ocr_providers) ? config.available_ocr_providers : [];
     if (config.default_ocr_provider) {
       defaultOcrProvider = config.default_ocr_provider;
-      setSelectValue("#recognition-route", defaultOcrProvider);
-      setSelectValue("#ocr-provider", defaultOcrProvider);
     }
     hydrateGdtSymbolConfig(config.gdt_symbols);
   } catch (_) {
@@ -1467,12 +1463,7 @@ async function startRecognition({ sampleExperience = false, replaceSample = fals
   } else {
     formData.append("file", fileInput.files[0]);
   }
-  const recognitionRoute = document.querySelector("#recognition-route")?.value;
-  formData.append("ocr_provider", recognitionRoute || defaultOcrProvider);
-  const vlmRereadToggle = document.querySelector("#vlm-crop-reread-toggle");
-  if (vlmRereadToggle && !document.querySelector("#vlm-crop-reread-wrap")?.hidden) {
-    formData.append("vlm_crop_reread", vlmRereadToggle.checked ? "uncertain" : "off");
-  }
+  appendRecognitionEngine(formData);
   formData.append("lang", document.querySelector("#lang").value);
   formData.append("ocr_version", "PP-OCRv5");
   formData.append("device", document.querySelector("#device").value);
@@ -1569,9 +1560,15 @@ async function startRecognition({ sampleExperience = false, replaceSample = fals
   }
 }
 
+function appendRecognitionEngine(formData) {
+  formData.append("ocr_provider", document.querySelector("#recognition-route")?.value || defaultOcrProvider);
+  const toggle = document.querySelector("#vlm-crop-reread-toggle");
+  if (toggle && !document.querySelector("#vlm-crop-reread-wrap")?.hidden) {
+    formData.append("vlm_crop_reread", toggle.checked ? toggle.value : "off");
+  }
+}
+
 function applyAutomaticRecognitionParameters() {
-  setSelectValue("#recognition-route", defaultOcrProvider);
-  setSelectValue("#ocr-provider", defaultOcrProvider);
   setSelectValue("#lang", "ch");
   setSelectValue("#device", "cpu");
   setSelectValue("#scale", "1");

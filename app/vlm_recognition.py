@@ -794,7 +794,7 @@ def process_vlm_pages(page_images, *, job_id, original_filename, options, progre
     from app.config import OUTPUT_DIR
     from app.excel import write_excel
     from app.pipeline import report_progress, validate_source_pixels
-    from app.segmentation import segment_drawing_regions
+    from app.segmentation import in_protected_area, segment_drawing_regions
     provider = options.ocr.provider
     config = settings(provider)
     hits, artifacts, diagnostics = [], [], []
@@ -834,6 +834,10 @@ def process_vlm_pages(page_images, *, job_id, original_filename, options, progre
             source_width, source_height = source.size
             source_image = source.convert('RGB') if provider == 'deepseek_ocr' else source.convert('L') if provider == 'qwen3_vl_30b_a3b' else None
             mask_regions = qwen_pre_mask_regions(segmentation_regions, source_width, source_height) if provider == 'qwen3_vl_30b_a3b' else []
+            mask_regions.extend(
+                area['bbox'] for area in options.rules.protected_areas
+                if int(area.get('page') or page) == page and isinstance(area.get('bbox'), list) and len(area['bbox']) == 4
+            )
             if mask_regions:
                 masked_source = source.convert('RGB')
                 draw = ImageDraw.Draw(masked_source)
@@ -879,6 +883,8 @@ def process_vlm_pages(page_images, *, job_id, original_filename, options, progre
                 a,b,c,d = item.bbox
                 bbox = [(x+a*(right-x))/input_scale, (y+b*(bottom-y))/input_scale,
                         (x+c*(right-x))/input_scale, (y+d*(bottom-y))/input_scale]
+                if in_protected_area(page, bbox, options.rules.protected_areas):
+                    continue
                 candidates_by_tile[index].append({'item':item,'bbox':bbox,'tile':index,'input_scale':input_scale,
                                                   'tile_bbox':[value/input_scale for value in tiles[index]]})
             # Stable tile order makes final fusion independent of request completion order.

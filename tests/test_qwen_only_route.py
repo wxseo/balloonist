@@ -212,3 +212,22 @@ def test_qwen_region_failure_does_not_invoke_legacy_ocr(monkeypatch, tmp_path):
     monkeypatch.setattr(vlm, 'request_tile', fail)
     with pytest.raises(RuntimeError, match='model unavailable'):
         region_ocr.recognize_region('qwen-failed', 1, [0, 0, 200, 100], OcrOptions(provider='qwen3_vl_30b_a3b'))
+
+
+def test_qwen_protected_area_filters_partial_and_final_results(monkeypatch, tmp_path):
+    path = tmp_path / 'drawing.png'
+    image = Image.new('RGB', (300, 200), 'white')
+    ImageDraw.Draw(image).rectangle((40, 50, 70, 60), fill='black')
+    image.save(path)
+    monkeypatch.setenv('SILICONFLOW_API_KEY', 'test-key')
+    monkeypatch.setattr(config, 'OUTPUT_DIR', tmp_path)
+    monkeypatch.setattr(vlm, 'request_tile', lambda *args: json.dumps({
+        'items': [{'text': 'R5', 'bbox': [100, 200, 300, 400]}]
+    }))
+    options = _qwen_options()
+    options.rules.protected_areas = [{'page': 1, 'bbox': [20, 35, 100, 85]}]
+    previews = []
+    result = pipeline.process_drawing(path, path.name, options,
+        partial_result_callback=lambda partial, *_: previews.append(partial))
+    assert previews and all(not partial.gdt_dimensions for partial in previews)
+    assert not result.gdt_dimensions and not result.standard_characteristics
